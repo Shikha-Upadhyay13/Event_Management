@@ -1,0 +1,57 @@
+import { z } from "zod";
+
+export const createEventSchema = z.object({
+  title: z.string().trim().min(2).max(120),
+  coupleNames: z.string().trim().max(120).optional().or(z.literal("")),
+  city: z.string().trim().max(80).optional().or(z.literal("")),
+  startsOn: z.string().optional().or(z.literal("")),
+  includeDefaults: z.boolean().default(true),
+});
+
+export const updateInviteSchema = z.object({
+  eventId: z.string().cuid(),
+  message: z.string().trim().max(1000).optional().or(z.literal("")),
+  posterTheme: z.enum(["marigold", "ink", "jade"]),
+  isActive: z.boolean().optional(),
+});
+
+export const updateBufferSchema = z.object({
+  eventId: z.string().cuid(),
+  bufferPercent: z.number().int().min(0).max(25),
+});
+
+export const updateCeremonySchema = z.object({
+  ceremonyId: z.string().cuid(),
+  eventId: z.string().cuid(),
+  label: z.string().trim().min(1).max(80).optional(),
+  venue: z.string().trim().max(200).optional().or(z.literal("")),
+  startsAt: z.string().optional().or(z.literal("")),
+});
+
+const attendanceInput = z.object({
+  ceremonyId: z.string().cuid(),
+  attending: z.enum(["YES", "NO", "MAYBE"]),
+  mealPreference: z
+    .enum(["VEG", "NON_VEG", "JAIN", "CHILD", "OTHER"])
+    .optional()
+    .nullable(),
+  allergyNote: z.string().trim().max(200).optional().or(z.literal("")),
+});
+
+export const rsvpSchema = z.object({
+  token: z.string().min(16).max(64),
+  respondentName: z.string().trim().min(2).max(100),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .regex(/^[+0-9\s-]*$/, "Use digits only")
+    .optional()
+    .or(z.literal("")),
+  partySize: z.number().int().min(1).max(30),
+  notes: z.string().trim().max(500).optional().or(z.literal("")),
+  attendances: z.array(attendanceInput).min(1),
+});
+
+export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type RsvpInput = z.infer<typeof rsvpSchema>;

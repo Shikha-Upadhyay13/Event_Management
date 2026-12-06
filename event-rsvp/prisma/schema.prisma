@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CeremonyType {
+  HALDI
+  MEHENDI
+  SANGEET
+  WEDDING
+  RECEPTION
+  CUSTOM
+}
+
+enum AttendanceStatus {
+  YES
+  NO
+  MAYBE
+}
+
+enum MealPreference {
+  VEG
+  NON_VEG
+  JAIN
+  CHILD
+  OTHER
+}
+
+enum EventStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  events        Event[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Event {
+  id            String      @id @default(cuid())
+  hostId        String
+  title         String
+  coupleNames   String?
+  city          String?
+  timezone      String      @default("Asia/Kolkata")
+  startsOn      DateTime?
+  endsOn        DateTime?
+  status        EventStatus @default(DRAFT)
+  bufferPercent Int         @default(7)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  host          User        @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  ceremonies    Ceremony[]
+  invite        Invite?
+
+  @@index([hostId])
+}
+
+model Ceremony {
+  id          String                @id @default(cuid())
+  eventId     String
+  type        CeremonyType
+  label       String
+  startsAt    DateTime?
+  venue       String?
+  sortOrder   Int                   @default(0)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  event       Event                 @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  attendances CeremonyAttendance[]
+
+  @@index([eventId])
+}
+
+model Invite {
+  id          String          @id @default(cuid())
+  eventId     String          @unique
+  publicToken String          @unique
+  message     String?         @db.Text
+  posterTheme String          @default("marigold")
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  event       Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  responses   GuestResponse[]
+
+  @@index([publicToken])
+}
+
+model GuestResponse {
+  id              String                @id @default(cuid())
+  inviteId        String
+  respondentName  String
+  phone           String?
+  partySize       Int                   @default(1)
+  notes           String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  invite          Invite                @relation(fields: [inviteId], references: [id], onDelete: Cascade)
+  attendances     CeremonyAttendance[]
+
+  @@index([inviteId])
+  @@index([inviteId, phone])
+}
+
+model CeremonyAttendance {
+  id               String          @id @default(cuid())
+  guestResponseId  String
+  ceremonyId       String
+  attending        AttendanceStatus
+  mealPreference   MealPreference?
+  allergyNote      String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  guestResponse    GuestResponse   @relation(fields: [guestResponseId], references: [id], onDelete: Cascade)
+  ceremony         Ceremony        @relation(fields: [ceremonyId], references: [id], onDelete: Cascade)
+
+  @@unique([guestResponseId, ceremonyId])
+  @@index([ceremonyId])
+}

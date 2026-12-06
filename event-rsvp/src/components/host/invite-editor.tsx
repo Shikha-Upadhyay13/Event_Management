@@ -1,0 +1,126 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { rotateInviteTokenAction, updateInviteAction } from "@/actions/invites";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { POSTER_THEMES } from "@/lib/ceremonies";
+
+export function InviteEditor({
+  eventId,
+  message,
+  posterTheme,
+  isActive,
+  publicToken,
+  title,
+  inviteUrl,
+}: {
+  eventId: string;
+  message: string;
+  posterTheme: string;
+  isActive: boolean;
+  publicToken: string;
+  title: string;
+  inviteUrl: string;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [copied, setCopied] = useState(false);
+  const waText = encodeURIComponent(
+    `You're invited to ${title}. Open the card and reply with your food preference: ${inviteUrl}`,
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+        <p className="text-sm text-[var(--muted)]">Public invite link</p>
+        <p className="mt-1 break-all text-sm font-medium">{inviteUrl}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={async () => {
+              await navigator.clipboard.writeText(inviteUrl);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            }}
+          >
+            {copied ? "Copied" : "Copy link"}
+          </Button>
+          <Button asChild size="sm">
+            <a
+              href={`https://wa.me/?text=${waText}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Share on WhatsApp
+            </a>
+          </Button>
+        </div>
+      </div>
+
+      <form
+        className="space-y-4"
+        action={(formData) => {
+          startTransition(async () => {
+            await updateInviteAction(formData);
+          });
+        }}
+      >
+        <input type="hidden" name="eventId" value={eventId} />
+        <div>
+          <Label htmlFor="message">Invite message</Label>
+          <Textarea
+            id="message"
+            name="message"
+            defaultValue={message}
+            className="mt-1.5"
+          />
+        </div>
+        <div>
+          <Label htmlFor="posterTheme">Poster theme</Label>
+          <select
+            id="posterTheme"
+            name="posterTheme"
+            defaultValue={posterTheme}
+            className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+          >
+            {POSTER_THEMES.map((theme) => (
+              <option key={theme.id} value={theme.id}>
+                {theme.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="isActive">Reply status</Label>
+          <select
+            id="isActive"
+            name="isActive"
+            defaultValue={isActive ? "true" : "false"}
+            className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+          >
+            <option value="true">Accepting replies</option>
+            <option value="false">Closed</option>
+          </select>
+        </div>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save invite"}
+        </Button>
+      </form>
+
+      <form
+        action={() => {
+          startTransition(async () => {
+            await rotateInviteTokenAction(eventId);
+          });
+        }}
+      >
+        <Button type="submit" variant="outline" disabled={pending}>
+          Rotate link (old link stops working)
+        </Button>
+      </form>
+    </div>
+  );
+}
