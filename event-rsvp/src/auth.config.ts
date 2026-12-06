@@ -29,6 +29,8 @@ export const authConfig = {
   providers,
   pages: {
     signIn: "/login",
+    verifyRequest: "/login/check-email",
+    error: "/login",
   },
   session: { strategy: "jwt" },
   callbacks: {

@@ -25,6 +25,7 @@ export default async function LoginPage({
 
   const hasGoogle =
     !!process.env.AUTH_GOOGLE_ID && !!process.env.AUTH_GOOGLE_SECRET;
+  const localDevLogin = !process.env.AUTH_RESEND_KEY;
 
   return (
     <div className="mx-auto max-w-md py-10">
@@ -41,6 +42,46 @@ export default async function LoginPage({
             <p className="text-sm text-red-700" role="alert">
               Could not sign in. Check your email link or try again.
             </p>
+          )}
+
+          {localDevLogin && (
+            <form
+              className="space-y-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-4"
+              action={async (formData) => {
+                "use server";
+                const email = String(formData.get("email") || "");
+                try {
+                  await signIn("dev-login", {
+                    email,
+                    redirectTo: params.callbackUrl || "/dashboard",
+                  });
+                } catch (error) {
+                  if (error instanceof AuthError) {
+                    redirect(`/login?error=${error.type}`);
+                  }
+                  throw error;
+                }
+              }}
+            >
+              <p className="text-sm font-medium">Local development</p>
+              <p className="text-xs text-[var(--muted)]">
+                No email is sent. Enter any email and continue.
+              </p>
+              <div>
+                <Label htmlFor="dev-email">Email</Label>
+                <Input
+                  id="dev-email"
+                  name="email"
+                  type="email"
+                  required
+                  defaultValue="host@gathercount.local"
+                  className="mt-1.5"
+                />
+              </div>
+              <Button type="submit" className="w-full">
+                Continue without email
+              </Button>
+            </form>
           )}
 
           <form
@@ -62,7 +103,7 @@ export default async function LoginPage({
             }}
           >
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Email magic link</Label>
               <Input
                 id="email"
                 name="email"
@@ -72,12 +113,17 @@ export default async function LoginPage({
                 className="mt-1.5"
               />
             </div>
-            <Button type="submit" className="w-full">
+            <Button
+              type="submit"
+              variant={localDevLogin ? "outline" : "default"}
+              className="w-full"
+            >
               Email me a magic link
             </Button>
-            {!process.env.AUTH_RESEND_KEY && (
+            {localDevLogin && (
               <p className="text-xs text-[var(--muted)]">
-                Local mode: the magic link is printed in the server console.
+                Without Resend, the link is printed in the server terminal as
+                <code> [dev-auth] Magic link</code>.
               </p>
             )}
           </form>
