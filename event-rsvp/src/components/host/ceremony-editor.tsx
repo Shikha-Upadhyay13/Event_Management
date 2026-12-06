@@ -1,10 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState } from "react";
 import { updateCeremonyAction } from "@/actions/events";
-import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Ceremony = {
   id: string;
@@ -28,18 +29,23 @@ export function CeremonyEditor({
   eventId: string;
   ceremonies: Ceremony[];
 }) {
-  const [pending, startTransition] = useTransition();
+  const [messages, setMessages] = useState<Record<string, string | null>>({});
 
   return (
     <div className="space-y-4">
       {ceremonies.map((ceremony) => (
         <form
           key={ceremony.id}
-          className="grid gap-3 rounded-xl border border-[var(--border)] p-4 sm:grid-cols-4"
-          action={(formData) => {
-            startTransition(async () => {
-              await updateCeremonyAction(formData);
-            });
+          className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-4"
+          action={async (formData) => {
+            const result = await updateCeremonyAction(formData);
+            setMessages((prev) => ({
+              ...prev,
+              [ceremony.id]:
+                result && "error" in result && result.error
+                  ? result.error
+                  : "Saved",
+            }));
           }}
         >
           <input type="hidden" name="eventId" value={eventId} />
@@ -69,10 +75,18 @@ export function CeremonyEditor({
               className="mt-1.5"
             />
           </div>
-          <div className="sm:col-span-4">
-            <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-4">
+            <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
               Save {ceremony.label}
-            </Button>
+            </SubmitButton>
+            <FormMessage
+              message={messages[ceremony.id] ?? null}
+              tone={
+                messages[ceremony.id] && messages[ceremony.id] !== "Saved"
+                  ? "error"
+                  : "success"
+              }
+            />
           </div>
         </form>
       ))}

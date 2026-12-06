@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { rotateInviteTokenAction, updateInviteAction } from "@/actions/invites";
-import { Button } from "@/components/ui/button";
+import { FormMessage } from "@/components/ui/form-message";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { POSTER_THEMES } from "@/lib/ceremonies";
 
 export function InviteEditor({
@@ -22,8 +24,9 @@ export function InviteEditor({
   title: string;
   inviteUrl: string;
 }) {
-  const [pending, startTransition] = useTransition();
   const [copied, setCopied] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [rotateMessage, setRotateMessage] = useState<string | null>(null);
   const waText = encodeURIComponent(
     `You're invited to ${title}. Open the card and reply with your food preference: ${inviteUrl}`,
   );
@@ -60,10 +63,13 @@ export function InviteEditor({
 
       <form
         className="space-y-4"
-        action={(formData) => {
-          startTransition(async () => {
-            await updateInviteAction(formData);
-          });
+        action={async (formData) => {
+          const result = await updateInviteAction(formData);
+          setSaveMessage(
+            result && "error" in result && result.error
+              ? result.error
+              : "Invite saved",
+          );
         }}
       >
         <input type="hidden" name="eventId" value={eventId} />
@@ -103,21 +109,29 @@ export function InviteEditor({
             <option value="false">Closed</option>
           </select>
         </div>
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save invite"}
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <SubmitButton pendingLabel="Saving…">Save invite</SubmitButton>
+          <FormMessage
+            message={saveMessage}
+            tone={
+              saveMessage && saveMessage !== "Invite saved" ? "error" : "success"
+            }
+          />
+        </div>
       </form>
 
       <form
-        action={() => {
-          startTransition(async () => {
-            await rotateInviteTokenAction(eventId);
-          });
+        action={async () => {
+          await rotateInviteTokenAction(eventId);
+          setRotateMessage("New link created. Old link no longer works.");
         }}
       >
-        <Button type="submit" variant="outline" disabled={pending}>
-          Rotate link (old link stops working)
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <SubmitButton variant="outline" pendingLabel="Rotating…">
+            Rotate link (old link stops working)
+          </SubmitButton>
+          <FormMessage message={rotateMessage} />
+        </div>
       </form>
     </div>
   );

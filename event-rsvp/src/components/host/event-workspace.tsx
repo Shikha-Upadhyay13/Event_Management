@@ -1,0 +1,232 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { CeremonyEditor } from "@/components/host/ceremony-editor";
+import { CateringPanel } from "@/components/host/catering-panel";
+import { InviteEditor } from "@/components/host/invite-editor";
+import { ShareInviteBar } from "@/components/host/share-invite-bar";
+import type { CeremonyCateringSummary } from "@/lib/catering";
+import { cn } from "@/lib/utils";
+
+type Ceremony = {
+  id: string;
+  label: string;
+  venue: string | null;
+  startsAt: Date | string | null;
+};
+
+type Attendance = {
+  ceremonyId: string;
+  attending: string;
+  mealPreference: string | null;
+};
+
+type Response = {
+  id: string;
+  respondentName: string;
+  partySize: number;
+  attendances: Attendance[];
+};
+
+const TABS = [
+  "overview",
+  "ceremonies",
+  "invite",
+  "catering",
+  "replies",
+] as const;
+
+type Tab = (typeof TABS)[number];
+
+export function EventWorkspace({
+  event,
+  summaries,
+  responseCount,
+  inviteUrl,
+  posterUrl,
+  responses,
+}: {
+  event: {
+    id: string;
+    title: string;
+    coupleNames: string | null;
+    city: string | null;
+    startsOn: Date | string | null;
+    bufferPercent: number;
+    ceremonies: Ceremony[];
+    invite: {
+      message: string | null;
+      posterTheme: string;
+      isActive: boolean;
+      publicToken: string;
+    } | null;
+  };
+  summaries: CeremonyCateringSummary[];
+  responseCount: number;
+  inviteUrl: string | null;
+  posterUrl: string | null;
+  responses: Response[];
+}) {
+  const [tab, setTab] = useState<Tab>("overview");
+
+  return (
+    <div>
+      <div className="mb-4">
+        <p className="text-sm text-[var(--muted)]">
+          <Link href="/dashboard" className="hover:underline">
+            Events
+          </Link>{" "}
+          / {event.title}
+        </p>
+        <h1 className="mt-1 font-[family-name:var(--font-display)] text-3xl">
+          {event.title}
+        </h1>
+        <p className="text-[var(--muted)]">
+          {[event.coupleNames, event.city].filter(Boolean).join(" · ") ||
+            "Add couple names and city in Invite"}
+        </p>
+      </div>
+
+      {inviteUrl && (
+        <ShareInviteBar title={event.title} inviteUrl={inviteUrl} />
+      )}
+
+      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-[var(--border)] pb-px">
+        {TABS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={cn(
+              "whitespace-nowrap border-b-2 px-3 py-2 text-sm capitalize transition-colors",
+              tab === id
+                ? "border-[var(--accent)] text-[var(--foreground)]"
+                : "border-transparent text-[var(--muted)] hover:text-[var(--foreground)]",
+            )}
+          >
+            {id}
+          </button>
+        ))}
+      </div>
+
+      {tab === "overview" && (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <p className="text-sm text-[var(--muted)]">Household replies</p>
+            <p className="mt-1 text-3xl font-semibold">{responseCount}</p>
+          </div>
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <p className="text-sm text-[var(--muted)]">Ceremonies</p>
+            <p className="mt-1 text-3xl font-semibold">
+              {event.ceremonies.length}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <p className="text-sm text-[var(--muted)]">Invite</p>
+            <p className="mt-1 text-lg font-semibold">
+              {event.invite?.isActive ? "Accepting replies" : "Closed"}
+            </p>
+          </div>
+          <div className="sm:col-span-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <p className="text-sm text-[var(--muted)]">Next steps</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+              <li>Edit ceremony venues and times</li>
+              <li>Share the invite link on WhatsApp</li>
+              <li>Watch catering counts fill in, then download CSV</li>
+            </ol>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="rounded-md bg-[var(--accent)] px-3 py-2 text-sm text-[var(--accent-foreground)]"
+                onClick={() => setTab("invite")}
+              >
+                Open invite
+              </button>
+              <button
+                type="button"
+                className="rounded-md border border-[var(--border)] px-3 py-2 text-sm"
+                onClick={() => setTab("catering")}
+              >
+                View catering
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "ceremonies" && (
+        <CeremonyEditor eventId={event.id} ceremonies={event.ceremonies} />
+      )}
+
+      {tab === "invite" && event.invite && inviteUrl && (
+        <div className="grid gap-8 lg:grid-cols-2">
+          <InviteEditor
+            eventId={event.id}
+            message={event.invite.message ?? ""}
+            posterTheme={event.invite.posterTheme}
+            isActive={event.invite.isActive}
+            title={event.title}
+            inviteUrl={inviteUrl}
+          />
+          {posterUrl && (
+            <div>
+              <p className="mb-3 text-sm text-[var(--muted)]">Poster preview</p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={posterUrl}
+                alt={`Invite poster for ${event.title}`}
+                className="w-full rounded-2xl border border-[var(--border)]"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === "catering" && (
+        <CateringPanel
+          eventId={event.id}
+          bufferPercent={event.bufferPercent}
+          summaries={summaries}
+          responseCount={responseCount}
+        />
+      )}
+
+      {tab === "replies" && (
+        <div className="space-y-3">
+          {responses.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
+              No replies yet. Share the invite link on WhatsApp.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+              {responses.map((response) => (
+                <li key={response.id} className="px-4 py-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium">{response.respondentName}</span>
+                    <span className="text-[var(--muted)]">
+                      {response.partySize}{" "}
+                      {response.partySize === 1 ? "person" : "people"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[var(--muted)]">
+                    {response.attendances
+                      .map((a) => {
+                        const ceremony = event.ceremonies.find(
+                          (c) => c.id === a.ceremonyId,
+                        );
+                        return `${ceremony?.label ?? "Ceremony"}: ${a.attending}${
+                          a.mealPreference ? ` (${a.mealPreference})` : ""
+                        }`;
+                      })
+                      .join(" · ")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { InvitePoster } from "@/components/guest/invite-poster";
 import { RsvpForm } from "@/components/guest/rsvp-form";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/utils";
@@ -65,16 +66,14 @@ export default async function PublicInvitePage({
   const posterUrl = absoluteUrl(`/api/og/${token}`);
 
   return (
-    <div className="mx-auto max-w-xl space-y-6 pb-16">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+    <div className="space-y-6">
+      <InvitePoster
         src={posterUrl}
         alt={`Invitation for ${invite.event.title}`}
-        className="w-full rounded-2xl border border-[var(--border)]"
       />
 
       {!invite.isActive ? (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
           <h1 className="font-[family-name:var(--font-display)] text-2xl">
             Replies are closed
           </h1>

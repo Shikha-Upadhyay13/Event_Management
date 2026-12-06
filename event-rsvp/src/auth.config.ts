@@ -2,11 +2,6 @@ import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
 
-/**
- * Edge-safe auth config (middleware).
- * Email/Resend is only registered when AUTH_RESEND_KEY is set, because
- * email login requires a DB adapter that cannot run on the Edge.
- */
 const providers: NextAuthConfig["providers"] = [];
 
 if (process.env.AUTH_RESEND_KEY) {
@@ -27,6 +22,15 @@ if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) {
   );
 }
 
+const hostPrefixes = [
+  "/dashboard",
+  "/events",
+  "/vendors",
+  "/assistant",
+  "/people",
+  "/settings",
+];
+
 export const authConfig = {
   providers,
   pages: {
@@ -38,8 +42,9 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request }) {
       const { pathname } = request.nextUrl;
-      const isHostArea =
-        pathname.startsWith("/dashboard") || pathname.startsWith("/events");
+      const isHostArea = hostPrefixes.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+      );
       if (isHostArea) {
         return !!auth?.user;
       }

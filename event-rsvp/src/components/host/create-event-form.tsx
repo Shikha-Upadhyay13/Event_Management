@@ -1,23 +1,16 @@
-"use client";
-
-import { useTransition } from "react";
 import { createEventAction } from "@/actions/events";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function CreateEventForm() {
-  const [pending, startTransition] = useTransition();
+async function createEventFormAction(formData: FormData) {
+  "use server";
+  await createEventAction(formData);
+}
 
+export function CreateEventForm() {
   return (
-    <form
-      className="space-y-5"
-      action={(formData) => {
-        startTransition(async () => {
-          await createEventAction(formData);
-        });
-      }}
-    >
+    <form action={createEventFormAction} className="space-y-5">
       <div>
         <Label htmlFor="title">Event title</Label>
         <Input
@@ -52,9 +45,9 @@ export function CreateEventForm() {
         We will add Haldi, Mehendi, Sangeet, Wedding, and Reception. You can edit
         venues and times next.
       </p>
-      <Button type="submit" disabled={pending} size="lg">
-        {pending ? "Creating…" : "Create wedding"}
-      </Button>
+      <SubmitButton size="lg" pendingLabel="Creating…">
+        Create wedding
+      </SubmitButton>
     </form>
   );
 }

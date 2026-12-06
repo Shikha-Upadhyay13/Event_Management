@@ -1,11 +1,13 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState } from "react";
 import { updateBufferAction } from "@/actions/events";
 import type { CeremonyCateringSummary } from "@/lib/catering";
+import { FormMessage } from "@/components/ui/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function CateringPanel({
   eventId,
@@ -18,7 +20,7 @@ export function CateringPanel({
   summaries: CeremonyCateringSummary[];
   responseCount: number;
 }) {
-  const [pending, startTransition] = useTransition();
+  const [message, setMessage] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
@@ -28,8 +30,8 @@ export function CateringPanel({
             Catering sheet
           </h2>
           <p className="text-sm text-[var(--muted)]">
-            {responseCount} household {responseCount === 1 ? "reply" : "replies"} so
-            far. Guarantee uses confirmed guests plus your buffer.
+            {responseCount} household {responseCount === 1 ? "reply" : "replies"}{" "}
+            so far. Guarantee uses confirmed guests plus your buffer.
           </p>
         </div>
         <Button asChild variant="secondary">
@@ -39,10 +41,13 @@ export function CateringPanel({
 
       <form
         className="flex flex-wrap items-end gap-3"
-        action={(formData) => {
-          startTransition(async () => {
-            await updateBufferAction(formData);
-          });
+        action={async (formData) => {
+          const result = await updateBufferAction(formData);
+          setMessage(
+            result && "error" in result && result.error
+              ? result.error
+              : "Buffer updated",
+          );
         }}
       >
         <input type="hidden" name="eventId" value={eventId} />
@@ -58,12 +63,16 @@ export function CateringPanel({
             className="mt-1.5 w-28"
           />
         </div>
-        <Button type="submit" variant="outline" disabled={pending}>
+        <SubmitButton variant="outline" pendingLabel="Updating…">
           Update buffer
-        </Button>
+        </SubmitButton>
+        <FormMessage
+          message={message}
+          tone={message && message !== "Buffer updated" ? "error" : "success"}
+        />
       </form>
 
-      <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+      <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
         <table className="min-w-full text-left text-sm">
           <thead className="bg-[var(--surface-muted)] text-[var(--muted)]">
             <tr>
