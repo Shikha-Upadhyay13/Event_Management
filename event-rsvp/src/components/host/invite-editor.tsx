@@ -12,7 +12,6 @@ export function InviteEditor({
   message,
   posterTheme,
   isActive,
-  publicToken,
   title,
   inviteUrl,
 }: {
@@ -20,7 +19,6 @@ export function InviteEditor({
   message: string;
   posterTheme: string;
   isActive: boolean;
-  publicToken: string;
   title: string;
   inviteUrl: string;
 }) {

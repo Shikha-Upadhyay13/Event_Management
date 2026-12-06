@@ -49,7 +49,6 @@ export default async function InvitePage({
             message={event.invite.message ?? ""}
             posterTheme={event.invite.posterTheme}
             isActive={event.invite.isActive}
-            publicToken={event.invite.publicToken}
             title={event.title}
             inviteUrl={absoluteUrl(`/i/${event.invite.publicToken}`)}
           />

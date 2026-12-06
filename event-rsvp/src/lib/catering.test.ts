@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { buildCateringSheet, cateringToCsv } from "@/lib/catering";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { buildCateringSheet, cateringToCsv } from "./catering";
 
 describe("buildCateringSheet", () => {
   it("sums confirmed guests and meal preferences per ceremony", () => {
@@ -30,12 +31,12 @@ describe("buildCateringSheet", () => {
       7,
     );
 
-    expect(summaries).toHaveLength(1);
-    expect(summaries[0].confirmedGuests).toBe(6);
-    expect(summaries[0].maybeGuests).toBe(3);
-    expect(summaries[0].meals.VEG).toBe(4);
-    expect(summaries[0].meals.NON_VEG).toBe(2);
-    expect(summaries[0].recommendedGuarantee).toBe(7); // ceil(6 * 1.07)
+    assert.equal(summaries.length, 1);
+    assert.equal(summaries[0].confirmedGuests, 6);
+    assert.equal(summaries[0].maybeGuests, 3);
+    assert.equal(summaries[0].meals.VEG, 4);
+    assert.equal(summaries[0].meals.NON_VEG, 2);
+    assert.equal(summaries[0].recommendedGuarantee, 7);
   });
 
   it("exports a CSV header and row", () => {
@@ -59,7 +60,7 @@ describe("buildCateringSheet", () => {
       },
     ]);
 
-    expect(csv.split("\n")[0]).toContain("Recommended guarantee");
-    expect(csv).toContain("Haldi,10,1,2,7,2,1,0,0,0,7,11");
+    assert.match(csv.split("\n")[0]!, /Recommended guarantee/);
+    assert.match(csv, /Haldi,10,1,2,7,2,1,0,0,0,7,11/);
   });
 });
