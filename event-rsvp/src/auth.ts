@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 
 const providers = [...authConfig.providers];
 
-// Local/dev host login when Resend is not configured — no email required.
+// Local host login when Resend is not configured.
 if (!process.env.AUTH_RESEND_KEY) {
   providers.push(
     Credentials({
@@ -35,7 +35,7 @@ if (!process.env.AUTH_RESEND_KEY) {
 
         return {
           id: user.id,
-          email: user.email,
+          email: user.email ?? email,
           name: user.name,
           image: user.image,
         };

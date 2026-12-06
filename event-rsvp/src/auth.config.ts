@@ -2,19 +2,21 @@ import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
 
-const providers: NextAuthConfig["providers"] = [
-  Resend({
-    apiKey: process.env.AUTH_RESEND_KEY || "re_placeholder",
-    from: process.env.EMAIL_FROM ?? "Event RSVP <onboarding@resend.dev>",
-    ...(process.env.AUTH_RESEND_KEY
-      ? {}
-      : {
-          sendVerificationRequest: async ({ identifier, url }) => {
-            console.info(`[dev-auth] Magic link for ${identifier}: ${url}`);
-          },
-        }),
-  }),
-];
+/**
+ * Edge-safe auth config (middleware).
+ * Email/Resend is only registered when AUTH_RESEND_KEY is set, because
+ * email login requires a DB adapter that cannot run on the Edge.
+ */
+const providers: NextAuthConfig["providers"] = [];
+
+if (process.env.AUTH_RESEND_KEY) {
+  providers.push(
+    Resend({
+      apiKey: process.env.AUTH_RESEND_KEY,
+      from: process.env.EMAIL_FROM ?? "Event RSVP <onboarding@resend.dev>",
+    }),
+  );
+}
 
 if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) {
   providers.push(
@@ -44,7 +46,7 @@ export const authConfig = {
       return true;
     },
     jwt({ token, user }) {
-      if (user) {
+      if (user?.id) {
         token.sub = user.id;
       }
       return token;
