@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
 import { AuthError } from "next-auth";
 import { devLoginAction, magicLinkAction } from "@/actions/auth";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -12,6 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
+function loginErrorMessage(code?: string) {
+  if (!code) return null;
+  if (code === "CallbackRouteError" || code === "CredentialsSignin") {
+    return "Sign-in failed — the database may still be waking up. Wait a moment and try again.";
+  }
+  return `Could not sign in (${code}). Try again.`;
+}
 
 export default async function LoginPage({
   searchParams,
@@ -28,6 +36,7 @@ export default async function LoginPage({
     !!process.env.AUTH_GOOGLE_ID && !!process.env.AUTH_GOOGLE_SECRET;
   const hasResend = !!process.env.AUTH_RESEND_KEY;
   const callbackUrl = params.callbackUrl || "/dashboard";
+  const errorMessage = loginErrorMessage(params.error);
 
   return (
     <div className="mx-auto max-w-md py-10">
@@ -40,9 +49,9 @@ export default async function LoginPage({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {params.error && (
-            <p className="text-sm text-red-700" role="alert">
-              Could not sign in ({params.error}). Try again.
+          {errorMessage && (
+            <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+              {errorMessage}
             </p>
           )}
 
@@ -60,9 +69,9 @@ export default async function LoginPage({
                   className="mt-1.5"
                 />
               </div>
-              <Button type="submit" className="w-full">
+              <SubmitButton className="w-full" pendingLabel="Signing in…">
                 Continue without email
-              </Button>
+              </SubmitButton>
               <p className="text-xs text-[var(--muted)]">
                 Local mode: signs you in immediately. No inbox required.
               </p>
@@ -83,9 +92,9 @@ export default async function LoginPage({
                   className="mt-1.5"
                 />
               </div>
-              <Button type="submit" className="w-full">
+              <SubmitButton className="w-full" pendingLabel="Sending…">
                 Email me a magic link
-              </Button>
+              </SubmitButton>
             </form>
           )}
 
@@ -103,9 +112,9 @@ export default async function LoginPage({
                 }
               }}
             >
-              <Button type="submit" variant="outline" className="w-full">
+              <SubmitButton variant="outline" className="w-full" pendingLabel="Redirecting…">
                 Continue with Google
-              </Button>
+              </SubmitButton>
             </form>
           )}
         </CardContent>

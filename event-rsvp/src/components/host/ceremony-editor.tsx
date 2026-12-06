@@ -38,14 +38,21 @@ export function CeremonyEditor({
           key={ceremony.id}
           className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-4"
           action={async (formData) => {
-            const result = await updateCeremonyAction(formData);
-            setMessages((prev) => ({
-              ...prev,
-              [ceremony.id]:
-                result && "error" in result && result.error
-                  ? result.error
-                  : "Saved",
-            }));
+            try {
+              const result = await updateCeremonyAction(formData);
+              setMessages((prev) => ({
+                ...prev,
+                [ceremony.id]:
+                  result && "error" in result && result.error
+                    ? result.error
+                    : "Saved",
+              }));
+            } catch {
+              setMessages((prev) => ({
+                ...prev,
+                [ceremony.id]: "Save failed. Try again.",
+              }));
+            }
           }}
         >
           <input type="hidden" name="eventId" value={eventId} />

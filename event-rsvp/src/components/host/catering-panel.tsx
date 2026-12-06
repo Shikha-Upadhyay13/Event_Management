@@ -42,12 +42,16 @@ export function CateringPanel({
       <form
         className="flex flex-wrap items-end gap-3"
         action={async (formData) => {
-          const result = await updateBufferAction(formData);
-          setMessage(
-            result && "error" in result && result.error
-              ? result.error
-              : "Buffer updated",
-          );
+          try {
+            const result = await updateBufferAction(formData);
+            setMessage(
+              result && "error" in result && result.error
+                ? result.error
+                : "Buffer updated",
+            );
+          } catch {
+            setMessage("Update failed. Try again.");
+          }
         }}
       >
         <input type="hidden" name="eventId" value={eventId} />

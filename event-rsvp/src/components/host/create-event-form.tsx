@@ -1,16 +1,17 @@
+"use client";
+
+import { useActionState } from "react";
 import { createEventAction } from "@/actions/events";
+import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-async function createEventFormAction(formData: FormData) {
-  "use server";
-  await createEventAction(formData);
-}
-
 export function CreateEventForm() {
+  const [state, formAction] = useActionState(createEventAction, null);
+
   return (
-    <form action={createEventFormAction} className="space-y-5">
+    <form action={formAction} className="space-y-5">
       <div>
         <Label htmlFor="title">Event title</Label>
         <Input
@@ -45,6 +46,7 @@ export function CreateEventForm() {
         We will add Haldi, Mehendi, Sangeet, Wedding, and Reception. You can edit
         venues and times next.
       </p>
+      {state?.error && <FormMessage message={state.error} tone="error" />}
       <SubmitButton size="lg" pendingLabel="Creating…">
         Create wedding
       </SubmitButton>

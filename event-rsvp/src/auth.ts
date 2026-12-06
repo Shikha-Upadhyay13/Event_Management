@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { authConfig } from "@/auth.config";
+import { withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
 
 const providers = [...authConfig.providers];
@@ -23,15 +24,17 @@ if (!process.env.AUTH_RESEND_KEY) {
           return null;
         }
 
-        const user = await prisma.user.upsert({
-          where: { email },
-          update: {},
-          create: {
-            email,
-            name: email.split("@")[0] || "Host",
-            emailVerified: new Date(),
-          },
-        });
+        const user = await withDbRetry(() =>
+          prisma.user.upsert({
+            where: { email },
+            update: {},
+            create: {
+              email,
+              name: email.split("@")[0] || "Host",
+              emailVerified: new Date(),
+            },
+          }),
+        );
 
         return {
           id: user.id,

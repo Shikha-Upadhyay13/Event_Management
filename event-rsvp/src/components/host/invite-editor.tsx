@@ -64,12 +64,16 @@ export function InviteEditor({
       <form
         className="space-y-4"
         action={async (formData) => {
-          const result = await updateInviteAction(formData);
-          setSaveMessage(
-            result && "error" in result && result.error
-              ? result.error
-              : "Invite saved",
-          );
+          try {
+            const result = await updateInviteAction(formData);
+            setSaveMessage(
+              result && "error" in result && result.error
+                ? result.error
+                : "Invite saved",
+            );
+          } catch {
+            setSaveMessage("Save failed. Try again.");
+          }
         }}
       >
         <input type="hidden" name="eventId" value={eventId} />
