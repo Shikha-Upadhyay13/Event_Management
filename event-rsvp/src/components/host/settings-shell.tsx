@@ -112,16 +112,16 @@ export function SettingsShell({
     icon: typeof Sun;
   }> = [
     {
-      id: "system",
-      label: "System",
-      description: "Match your device",
-      icon: Monitor,
-    },
-    {
       id: "light",
       label: "Light",
-      description: "Warm ivory surfaces",
+      description: "GatherCount system theme",
       icon: Sun,
+    },
+    {
+      id: "system",
+      label: "System",
+      description: "Uses the light system theme",
+      icon: Monitor,
     },
     {
       id: "dark",
@@ -184,8 +184,8 @@ export function SettingsShell({
             <CardHeader>
               <CardTitle>Appearance</CardTitle>
               <CardDescription>
-                Choose System (default), Light, or Dark. Applies across GatherCount
-                on this device.
+                Light is the GatherCount system theme. Choose Light, System, or
+                Dark — applies across the app on this device.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -215,9 +215,9 @@ export function SettingsShell({
                       />
                       <p className="text-sm font-semibold text-[var(--foreground)]">
                         {option.label}
-                        {option.id === "system" ? (
+                        {option.id === "light" ? (
                           <span className="ml-1.5 text-xs font-normal text-[var(--muted)]">
-                            default
+                            system default
                           </span>
                         ) : null}
                       </p>
@@ -235,7 +235,12 @@ export function SettingsShell({
                   {resolvedTheme}
                 </span>{" "}
                 mode
-                {theme === "system" ? " from your system preference" : ""}.
+                {theme === "system"
+                  ? " (system uses GatherCount light)"
+                  : theme === "light"
+                    ? " (system default)"
+                    : ""}
+                .
               </div>
 
               <div className="flex items-start justify-between gap-4 border-t border-[var(--border)] pt-5">

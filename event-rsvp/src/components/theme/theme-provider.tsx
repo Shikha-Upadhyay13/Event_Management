@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  DEFAULT_THEME_PREFERENCE,
   THEME_STORAGE_KEY,
   applyResolvedTheme,
   isThemePreference,
@@ -27,7 +28,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function readStoredTheme(): ThemePreference {
   if (typeof window === "undefined") {
-    return "system";
+    return DEFAULT_THEME_PREFERENCE;
   }
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -37,11 +38,13 @@ function readStoredTheme(): ThemePreference {
   } catch {
     /* ignore */
   }
-  return "system";
+  return DEFAULT_THEME_PREFERENCE;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemePreference>("system");
+  const [theme, setThemeState] = useState<ThemePreference>(
+    DEFAULT_THEME_PREFERENCE,
+  );
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -53,15 +56,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => {
-      const resolved = resolveTheme(theme);
-      setResolvedTheme(resolved);
-      applyResolvedTheme(resolved);
-    };
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
+    const resolved = resolveTheme(theme);
+    setResolvedTheme(resolved);
+    applyResolvedTheme(resolved);
   }, [theme]);
 
   const setTheme = useCallback((next: ThemePreference) => {
