@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { InvitePoster } from "@/components/guest/invite-poster";
 import { RsvpForm } from "@/components/guest/rsvp-form";
 import { prisma } from "@/lib/prisma";
-import { absoluteUrl } from "@/lib/utils";
+import { absoluteUrl } from "@/lib/absolute-url";
 
 async function getInvite(token: string) {
   return prisma.invite.findUnique({
@@ -33,7 +33,7 @@ export async function generateMetadata({
   const description =
     invite.message ||
     "Please reply with who is coming and what your household prefers to eat.";
-  const og = absoluteUrl(`/api/og/${token}`);
+  const og = await absoluteUrl(`/api/og/${token}`);
 
   return {
     title,
@@ -63,7 +63,7 @@ export default async function PublicInvitePage({
     notFound();
   }
 
-  const posterUrl = absoluteUrl(`/api/og/${token}`);
+  const posterUrl = await absoluteUrl(`/api/og/${token}`);
 
   return (
     <div className="space-y-6">

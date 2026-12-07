@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { EventWorkspace } from "@/components/host/event-workspace";
 import { getEventCatering } from "@/lib/catering-query";
-import { absoluteUrl } from "@/lib/utils";
+import { absoluteUrl } from "@/lib/absolute-url";
 
 export default async function EventDetailPage({
   params,
@@ -22,10 +22,10 @@ export default async function EventDetailPage({
 
   const { event, summaries, responseCount } = catering;
   const inviteUrl = event.invite
-    ? absoluteUrl(`/i/${event.invite.publicToken}`)
+    ? await absoluteUrl(`/i/${event.invite.publicToken}`)
     : null;
   const posterUrl = event.invite
-    ? absoluteUrl(`/api/og/${event.invite.publicToken}`)
+    ? await absoluteUrl(`/api/og/${event.invite.publicToken}`)
     : null;
 
   return (
