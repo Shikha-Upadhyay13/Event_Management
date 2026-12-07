@@ -1,13 +1,10 @@
+/**
+ * Optional Sentry bootstrap. Left as a no-op so local/free runs do not pull
+ * @sentry/nextjs → OpenTelemetry optional peers through Turbopack.
+ *
+ * To enable later: set SENTRY_DSN and restore dynamic imports of
+ * ../sentry.server.config and ../sentry.edge.config (plus install OTEL peers).
+ */
 export async function register() {
-  if (!process.env.SENTRY_DSN && !process.env.NEXT_PUBLIC_SENTRY_DSN) {
-    return;
-  }
-
-  if (process.env.NEXT_RUNTIME === "nodejs") {
-    await import("../sentry.server.config");
-  }
-
-  if (process.env.NEXT_RUNTIME === "edge") {
-    await import("../sentry.edge.config");
-  }
+  return;
 }
