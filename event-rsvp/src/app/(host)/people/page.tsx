@@ -1,17 +1,48 @@
+import Link from "next/link";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
-export default async function PeoplePage() {
+export default async function PeoplePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; eventId?: string }>;
+}) {
   const session = await auth();
   if (!session?.user?.id) return null;
 
+  const params = await searchParams;
+  const q = params.q?.trim() ?? "";
+  const eventId = params.eventId?.trim() || undefined;
+
+  const events = await prisma.event.findMany({
+    where: { hostId: session.user.id },
+    select: { id: true, title: true },
+    orderBy: { updatedAt: "desc" },
+  });
+
   const responses = await prisma.guestResponse.findMany({
-    where: { invite: { event: { hostId: session.user.id } } },
+    where: {
+      invite: {
+        event: {
+          hostId: session.user.id,
+          ...(eventId ? { id: eventId } : {}),
+        },
+      },
+      ...(q
+        ? {
+            OR: [
+              { respondentName: { contains: q, mode: "insensitive" } },
+              { phone: { contains: q } },
+            ],
+          }
+        : {}),
+    },
     include: {
       invite: { include: { event: { select: { id: true, title: true } } } },
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: { updatedAt: "desc" },
     take: 100,
   });
 
@@ -22,24 +53,70 @@ export default async function PeoplePage() {
           People
         </h1>
         <p className="text-[var(--muted)]">
-          Households that replied to your invites. Vendor profiles come later.
+          Households that replied to your invites.
         </p>
       </div>
 
+      <form className="flex flex-wrap items-end gap-3" method="get">
+        <div className="min-w-[12rem] flex-1">
+          <label htmlFor="q" className="text-sm text-[var(--muted)]">
+            Search name or phone
+          </label>
+          <Input
+            id="q"
+            name="q"
+            defaultValue={q}
+            placeholder="Priya or 98…"
+            className="mt-1.5"
+          />
+        </div>
+        <div className="min-w-[12rem]">
+          <label htmlFor="eventId" className="text-sm text-[var(--muted)]">
+            Event
+          </label>
+          <select
+            id="eventId"
+            name="eventId"
+            defaultValue={eventId ?? ""}
+            className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+          >
+            <option value="">All events</option>
+            {events.map((event) => (
+              <option key={event.id} value={event.id}>
+                {event.title}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Button type="submit" variant="secondary">
+          Filter
+        </Button>
+      </form>
+
       {responses.length === 0 ? (
         <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
-          No guest replies yet. Share an invite from an event.
+          No matching households. Share an invite from an event.
         </p>
       ) : (
         <ul className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           {responses.map((response) => (
-            <li key={response.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+            <li
+              key={response.id}
+              className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
+            >
               <div>
-                <p className="font-medium">{response.respondentName}</p>
+                <Link
+                  href={`/people/${response.id}`}
+                  className="font-medium hover:underline"
+                >
+                  {response.respondentName}
+                </Link>
                 <p className="text-[var(--muted)]">
                   {response.partySize}{" "}
                   {response.partySize === 1 ? "person" : "people"}
                   {response.phone ? ` · ${response.phone}` : ""}
+                  {" · "}
+                  updated {response.updatedAt.toLocaleDateString("en-IN")}
                 </p>
               </div>
               <Link

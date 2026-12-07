@@ -50,15 +50,24 @@ export const authConfig = {
       }
       return true;
     },
-    jwt({ token, user }) {
+    jwt({ token, user, trigger, session }) {
       if (user?.id) {
         token.sub = user.id;
+      }
+      if (user?.name) {
+        token.name = user.name;
+      }
+      if (trigger === "update" && session?.user?.name) {
+        token.name = session.user.name;
       }
       return token;
     },
     session({ session, token }) {
       if (session.user && token.sub) {
         session.user.id = token.sub;
+      }
+      if (session.user && typeof token.name === "string") {
+        session.user.name = token.name;
       }
       return session;
     },

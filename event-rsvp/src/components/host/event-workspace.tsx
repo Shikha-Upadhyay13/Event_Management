@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CeremonyEditor } from "@/components/host/ceremony-editor";
 import { CateringPanel } from "@/components/host/catering-panel";
 import { InviteEditor } from "@/components/host/invite-editor";
+import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { ShareInviteBar } from "@/components/host/share-invite-bar";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ export function EventWorkspace({
   inviteUrl,
   posterUrl,
   responses,
+  emailConfigured,
 }: {
   event: {
     id: string;
@@ -67,6 +69,7 @@ export function EventWorkspace({
   inviteUrl: string | null;
   posterUrl: string | null;
   responses: Response[];
+  emailConfigured: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("overview");
 
@@ -151,6 +154,12 @@ export function EventWorkspace({
                 View catering
               </button>
             </div>
+            <div className="mt-4">
+              <ReplyDigestBar
+                eventId={event.id}
+                emailConfigured={emailConfigured}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -194,6 +203,10 @@ export function EventWorkspace({
 
       {tab === "replies" && (
         <div className="space-y-3">
+          <ReplyDigestBar
+            eventId={event.id}
+            emailConfigured={emailConfigured}
+          />
           {responses.length === 0 ? (
             <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
               No replies yet. Share the invite link on WhatsApp.
@@ -203,7 +216,12 @@ export function EventWorkspace({
               {responses.map((response) => (
                 <li key={response.id} className="px-4 py-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium">{response.respondentName}</span>
+                    <Link
+                      href={`/people/${response.id}`}
+                      className="font-medium hover:underline"
+                    >
+                      {response.respondentName}
+                    </Link>
                     <span className="text-[var(--muted)]">
                       {response.partySize}{" "}
                       {response.partySize === 1 ? "person" : "people"}

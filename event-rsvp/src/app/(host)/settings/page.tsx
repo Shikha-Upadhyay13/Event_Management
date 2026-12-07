@@ -1,4 +1,5 @@
 import { auth, signOut } from "@/auth";
+import { ProfileForm } from "@/components/host/profile-form";
 import { Button } from "@/components/ui/button";
 
 export default async function SettingsPage() {
@@ -12,26 +13,22 @@ export default async function SettingsPage() {
         </h1>
         <p className="text-[var(--muted)]">Host account for this workspace.</p>
       </div>
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-        <div>
-          <p className="text-sm text-[var(--muted)]">Signed in as</p>
-          <p className="font-medium">{session?.user?.email}</p>
-        </div>
-        <div>
-          <p className="text-sm text-[var(--muted)]">Name</p>
-          <p className="font-medium">{session?.user?.name || "—"}</p>
-        </div>
-        <form
-          action={async () => {
-            "use server";
-            await signOut({ redirectTo: "/" });
-          }}
-        >
-          <Button type="submit" variant="outline">
-            Sign out
-          </Button>
-        </form>
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <ProfileForm
+          email={session?.user?.email ?? ""}
+          name={session?.user?.name ?? ""}
+        />
       </div>
+      <form
+        action={async () => {
+          "use server";
+          await signOut({ redirectTo: "/" });
+        }}
+      >
+        <Button type="submit" variant="outline">
+          Sign out
+        </Button>
+      </form>
     </div>
   );
 }

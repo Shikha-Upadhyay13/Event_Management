@@ -63,6 +63,7 @@ export default async function EventDetailPage({
           })),
         })) ?? []
       }
+      emailConfigured={Boolean(process.env.AUTH_RESEND_KEY)}
     />
   );
 }

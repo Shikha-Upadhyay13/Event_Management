@@ -7,6 +7,74 @@ import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { rsvpSchema } from "@/lib/validations";
 
+export type LookupRsvpResult =
+  | {
+      found: true;
+      respondentName: string;
+      phone: string;
+      partySize: number;
+      notes: string;
+      attendances: Array<{
+        ceremonyId: string;
+        attending: "YES" | "NO" | "MAYBE";
+        mealPreference: "VEG" | "NON_VEG" | "JAIN" | "CHILD" | "OTHER" | null;
+        allergyNote: string;
+      }>;
+    }
+  | { found: false }
+  | { error: string };
+
+export async function lookupRsvpAction(
+  token: string,
+  phone: string,
+): Promise<LookupRsvpResult> {
+  try {
+    const cleaned = phone.trim();
+    if (!cleaned) return { found: false };
+
+    const invite = await withDbRetry(() =>
+      prisma.invite.findUnique({
+        where: { publicToken: token },
+        select: { id: true, isActive: true },
+      }),
+    );
+
+    if (!invite || !invite.isActive) {
+      return { error: "This invite link is no longer active." };
+    }
+
+    const existing = await withDbRetry(() =>
+      prisma.guestResponse.findFirst({
+        where: { inviteId: invite.id, phone: cleaned },
+        include: { attendances: true },
+      }),
+    );
+
+    if (!existing) return { found: false };
+
+    return {
+      found: true,
+      respondentName: existing.respondentName,
+      phone: existing.phone ?? cleaned,
+      partySize: existing.partySize,
+      notes: existing.notes ?? "",
+      attendances: existing.attendances.map((a) => ({
+        ceremonyId: a.ceremonyId,
+        attending: a.attending,
+        mealPreference: a.mealPreference,
+        allergyNote: a.allergyNote ?? "",
+      })),
+    };
+  } catch (error) {
+    return {
+      error: friendlyDbError(
+        error,
+        "Could not look up your reply. Try again.",
+      ),
+    };
+  }
+}
+
 export async function submitRsvpAction(input: unknown) {
   try {
     const parsed = rsvpSchema.safeParse(input);
@@ -108,6 +176,7 @@ export async function submitRsvpAction(input: unknown) {
     );
 
     revalidatePath(`/events/${invite.eventId}`);
+    revalidatePath("/people");
     return { ok: true as const, responseId: response.id };
   } catch (error) {
     return {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { submitRsvpAction } from "@/actions/rsvp";
+import { lookupRsvpAction, submitRsvpAction } from "@/actions/rsvp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +20,19 @@ type AttendanceDraft = {
   allergyNote: string;
 };
 
+function defaultAttendance(ceremonies: Ceremony[]) {
+  return Object.fromEntries(
+    ceremonies.map((c) => [
+      c.id,
+      {
+        attending: "YES" as const,
+        mealPreference: "VEG" as const,
+        allergyNote: "",
+      },
+    ]),
+  );
+}
+
 export function RsvpForm({
   token,
   ceremonies,
@@ -34,21 +47,21 @@ export function RsvpForm({
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [isUpdate, setIsUpdate] = useState(false);
+  const [lookingUp, setLookingUp] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const [attendance, setAttendance] = useState<Record<string, AttendanceDraft>>(
-    () =>
-      Object.fromEntries(
-        ceremonies.map((c) => [
-          c.id,
-          { attending: "YES", mealPreference: "VEG", allergyNote: "" },
-        ]),
-      ),
+    () => defaultAttendance(ceremonies),
   );
 
   const steps = useMemo(
-    () => ["Household", "Ceremonies", "Confirm"],
-    [],
+    () => [
+      "Household",
+      "Ceremonies",
+      isUpdate ? "Update reply" : "Confirm",
+    ],
+    [isUpdate],
   );
 
   function updateAttendance(id: string, patch: Partial<AttendanceDraft>) {
@@ -56,6 +69,48 @@ export function RsvpForm({
       ...prev,
       [id]: { ...prev[id], ...patch },
     }));
+  }
+
+  async function continueFromHousehold() {
+    setError(null);
+    const cleaned = phone.trim();
+    if (!cleaned) {
+      setIsUpdate(false);
+      setStep(1);
+      return;
+    }
+
+    setLookingUp(true);
+    try {
+      const result = await lookupRsvpAction(token, cleaned);
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+      if (result.found === true) {
+        setIsUpdate(true);
+        setName(result.respondentName);
+        setPhone(result.phone);
+        setPartySize(result.partySize);
+        setNotes(result.notes);
+        setAttendance((prev) => {
+          const next = { ...prev };
+          for (const a of result.attendances) {
+            next[a.ceremonyId] = {
+              attending: a.attending,
+              mealPreference: a.mealPreference ?? "",
+              allergyNote: a.allergyNote,
+            };
+          }
+          return next;
+        });
+      } else {
+        setIsUpdate(false);
+      }
+      setStep(1);
+    } finally {
+      setLookingUp(false);
+    }
   }
 
   function submit() {
@@ -90,11 +145,23 @@ export function RsvpForm({
     return (
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
         <h2 className="font-[family-name:var(--font-display)] text-3xl">
-          Reply received
+          {isUpdate ? "Reply updated" : "Reply received"}
         </h2>
         <p className="mt-3 text-[var(--muted)]">
           Thank you, {name}. The hosts will use this for catering.
         </p>
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-6"
+          onClick={() => {
+            setDone(false);
+            setStep(2);
+            setIsUpdate(true);
+          }}
+        >
+          Edit reply
+        </Button>
       </div>
     );
   }
@@ -118,6 +185,12 @@ export function RsvpForm({
           />
         ))}
       </div>
+
+      {isUpdate && step > 0 && (
+        <p className="mb-4 rounded-md bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--accent)]">
+          Updating your previous reply for this phone number.
+        </p>
+      )}
 
       <div className="pb-24">
         {step === 0 && (
@@ -156,7 +229,7 @@ export function RsvpForm({
                 className="mt-1.5"
               />
               <p className="mt-1 text-xs text-[var(--muted)]">
-                Same phone later updates your previous reply.
+                Same phone later finds and updates your previous reply.
               </p>
             </div>
           </div>
@@ -301,22 +374,32 @@ export function RsvpForm({
           <Button
             type="button"
             variant="outline"
-            disabled={step === 0 || pending}
+            disabled={step === 0 || pending || lookingUp}
             onClick={() => setStep((s) => Math.max(0, s - 1))}
           >
             Back
           </Button>
-          {step < 2 ? (
+          {step === 0 ? (
             <Button
               type="button"
-              disabled={step === 0 && name.trim().length < 2}
-              onClick={() => setStep((s) => s + 1)}
+              disabled={name.trim().length < 2 || lookingUp}
+              onClick={() => void continueFromHousehold()}
             >
+              {lookingUp ? "Looking up…" : "Continue"}
+            </Button>
+          ) : step < 2 ? (
+            <Button type="button" onClick={() => setStep((s) => s + 1)}>
               Continue
             </Button>
           ) : (
             <Button type="button" disabled={pending} onClick={submit}>
-              {pending ? "Submitting…" : "Submit reply"}
+              {pending
+                ? isUpdate
+                  ? "Updating…"
+                  : "Submitting…"
+                : isUpdate
+                  ? "Update reply"
+                  : "Submit reply"}
             </Button>
           )}
         </div>

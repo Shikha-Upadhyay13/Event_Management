@@ -148,6 +148,7 @@ model GuestResponse {
 
   @@index([inviteId])
   @@index([inviteId, phone])
+  // Partial unique enforced in SQL migration (phone IS NOT NULL).
 }
 
 model CeremonyAttendance {

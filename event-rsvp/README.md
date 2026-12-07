@@ -108,6 +108,13 @@ npx prisma migrate deploy
 - Public RSVP submits are rate-limited per IP + token (in-memory; swap for Redis/Upstash on multi-instance).
 - Zod validates all writes.
 
-## Out of scope for v1
+## People, digests, and Assistant
 
-Vendor marketplace, AI chat, birthday/corporate templates, WhatsApp Business API, payments.
+- `/people` — search/filter households; `/people/[id]` for ceremony detail
+- Event Overview/Replies — **Copy WhatsApp summary** (and email digest when `AUTH_RESEND_KEY` is set)
+- `/assistant` — grounded chat via Neon AI Gateway (`neon env pull --service ai-gateway` + prepaid credits)
+- Guests can update a reply by entering the same phone on `/i/[token]`
+
+## Still later
+
+Vendor marketplace, WhatsApp Business API, birthday/corporate templates, payments.

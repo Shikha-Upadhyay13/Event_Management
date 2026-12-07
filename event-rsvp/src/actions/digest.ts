@@ -1,0 +1,106 @@
+"use server";
+
+import { Resend } from "resend";
+import { auth } from "@/auth";
+import { buildReplyDigest } from "@/lib/digest";
+import { friendlyDbError, withDbRetry } from "@/lib/db";
+import { assertEventOwner } from "@/lib/ownership";
+import { prisma } from "@/lib/prisma";
+
+async function loadDigestPayload(eventId: string, userId: string) {
+  await assertEventOwner(eventId, userId);
+
+  const event = await withDbRetry(() =>
+    prisma.event.findFirst({
+      where: { id: eventId, hostId: userId },
+      include: {
+        ceremonies: { orderBy: { sortOrder: "asc" } },
+        invite: {
+          include: {
+            responses: {
+              orderBy: { updatedAt: "desc" },
+              include: {
+                attendances: true,
+              },
+            },
+          },
+        },
+      },
+    }),
+  );
+
+  if (!event) {
+    throw new Error("Event not found");
+  }
+
+  const ceremonyLabel = new Map(
+    event.ceremonies.map((c) => [c.id, c.label] as const),
+  );
+
+  const text = buildReplyDigest({
+    eventTitle: event.title,
+    coupleNames: event.coupleNames,
+    responses:
+      event.invite?.responses.map((response) => ({
+        respondentName: response.respondentName,
+        partySize: response.partySize,
+        phone: response.phone,
+        notes: response.notes,
+        attendances: response.attendances.map((a) => ({
+          ceremonyLabel: ceremonyLabel.get(a.ceremonyId) ?? "Ceremony",
+          attending: a.attending,
+          mealPreference: a.mealPreference,
+        })),
+      })) ?? [],
+  });
+
+  return { event, text };
+}
+
+export async function getReplyDigestAction(eventId: string) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return { error: "Please sign in again." };
+    }
+    const { text } = await loadDigestPayload(eventId, session.user.id);
+    return { ok: true as const, text };
+  } catch (error) {
+    return {
+      error: friendlyDbError(error, "Could not build the summary. Try again."),
+    };
+  }
+}
+
+export async function sendHostDigestAction(eventId: string) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id || !session.user.email) {
+      return { error: "Please sign in again." };
+    }
+
+    if (!process.env.AUTH_RESEND_KEY) {
+      return {
+        error: "Add AUTH_RESEND_KEY to email digests from this workspace.",
+      };
+    }
+
+    const { event, text } = await loadDigestPayload(eventId, session.user.id);
+    const resend = new Resend(process.env.AUTH_RESEND_KEY);
+    const from =
+      process.env.EMAIL_FROM ?? "GatherCount <onboarding@resend.dev>";
+
+    await resend.emails.send({
+      from,
+      to: session.user.email,
+      subject: `Reply summary — ${event.title}`,
+      text,
+    });
+
+    return { ok: true as const };
+  } catch (error) {
+    return {
+      error: friendlyDbError(error, "Could not email the digest. Try again."),
+    };
+  }
+}
