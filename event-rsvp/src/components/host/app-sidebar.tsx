@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import {
+  HOST_PREFERENCES_EVENT,
+  readHostPreferences,
+} from "@/lib/host-preferences";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -34,10 +39,27 @@ const NAV = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setCompact(readHostPreferences().compactSidebar);
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener(HOST_PREFERENCES_EVENT, sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(HOST_PREFERENCES_EVENT, sync);
+    };
+  }, []);
 
   return (
-    <aside className="flex w-full flex-col border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur lg:w-60 lg:border-b-0 lg:border-r">
-      <div className="flex h-16 items-center px-5">
+    <aside
+      className={cn(
+        "flex w-full flex-col border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur lg:border-b-0 lg:border-r",
+        compact ? "lg:w-48" : "lg:w-60",
+      )}
+    >
+      <div className={cn("flex h-16 items-center", compact ? "px-4" : "px-5")}>
         <Link
           href="/dashboard"
           className="font-[family-name:var(--font-display)] text-lg tracking-tight text-[var(--foreground)]"
@@ -45,7 +67,12 @@ export function AppSidebar() {
           GatherCount
         </Link>
       </div>
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-6">
+      <nav
+        className={cn(
+          "flex gap-1 overflow-x-auto pb-3 lg:flex-col lg:overflow-visible lg:pb-6",
+          compact ? "px-2 lg:px-2" : "px-3 lg:px-3",
+        )}
+      >
         {NAV.map((item) => {
           const active = item.match(pathname);
           return (
@@ -54,7 +81,8 @@ export function AppSidebar() {
               href={item.href}
               prefetch
               className={cn(
-                "gc-nav-link whitespace-nowrap px-3 py-2.5 text-sm",
+                "gc-nav-link whitespace-nowrap text-sm",
+                compact ? "px-2.5 py-2" : "px-3 py-2.5",
                 active && "gc-nav-link-active",
               )}
             >

@@ -39,6 +39,35 @@ html {
   color-scheme: light;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
+.dark {
+  --background: #12161c;
+  --foreground: #e8ecef;
+  --surface: #1a2028;
+  --surface-muted: #232a34;
+  --surface-strong: #2c3542;
+  --surface-hover: #242c36;
+  --border: #343e4c;
+  --border-strong: #465364;
+  --muted: #9aa3b0;
+  --accent: #2bb89a;
+  --accent-hover: #3dceb0;
+  --accent-foreground: #061612;
+  --accent-soft: #16352e;
+  --accent-soft-border: #2a5c4f;
+  --ink: #e8ecef;
+  --ink-soft: #2a323c;
+  --danger: #f97066;
+  --danger-soft: #3b1c1c;
+  --ring: #2bb89a;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+  --hero-glow: rgba(43, 184, 154, 0.16);
+}
+
 body {
   background:
     radial-gradient(circle at top left, var(--hero-glow), transparent 42%),
@@ -47,6 +76,13 @@ body {
   font-family: var(--font-body), "Segoe UI", sans-serif;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+}
+
+.dark body,
+html.dark body {
+  background:
+    radial-gradient(circle at top left, var(--hero-glow), transparent 44%),
+    linear-gradient(180deg, #151a21 0%, var(--background) 48%, #101820 100%);
 }
 
 a {
@@ -59,12 +95,11 @@ a {
   color: var(--foreground);
 }
 
-/* Keep native controls readable even when OS is in dark mode */
 input,
 textarea,
 select,
 button {
-  color-scheme: light;
+  color-scheme: inherit;
 }
 
 input:not([type="checkbox"]):not([type="radio"]),
