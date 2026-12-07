@@ -81,11 +81,17 @@ select:hover {
 }
 
 input:focus-visible,
-textarea:focus-visible,
 select:focus-visible,
 button:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--ring) 55%, white);
   outline-offset: 2px;
+}
+
+/* Chat composer: no green focus rectangle */
+textarea:focus,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .gc-panel {

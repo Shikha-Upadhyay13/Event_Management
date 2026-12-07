@@ -249,7 +249,7 @@ export function AssistantChat() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] min-h-[32rem] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
+    <div className="flex h-[calc(100vh-4rem)] min-h-[32rem] w-full overflow-hidden border-t border-[var(--border)] bg-[var(--surface)]">
       <aside
         className={cn(
           "w-64 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface-hover)]/60",
@@ -422,9 +422,9 @@ export function AssistantChat() {
 
         <form
           onSubmit={onSubmit}
-          className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3"
+          className="w-full border-t border-[var(--border)] bg-[var(--surface)] px-3 py-3 sm:px-4"
         >
-          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--shadow-sm)] focus-within:border-[var(--accent-soft-border)]">
+          <div className="flex w-full items-end gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
             <textarea
               ref={textareaRef}
               value={input}
@@ -436,7 +436,7 @@ export function AssistantChat() {
               rows={1}
               placeholder="Message GatherCount Assistant…"
               disabled={busy}
-              className="max-h-44 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)]"
+              className="max-h-44 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[var(--foreground)] outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 placeholder:text-[var(--muted)]"
             />
             {busy ? (
               <Button type="button" size="sm" variant="outline" onClick={() => stop()}>
@@ -448,7 +448,7 @@ export function AssistantChat() {
               </Button>
             )}
           </div>
-          <p className="mx-auto mt-2 max-w-3xl text-center text-xs text-[var(--muted)]">
+          <p className="mt-2 text-center text-xs text-[var(--muted)]">
             Enter to send · Shift+Enter for a new line · Grounded on your wedding data only
           </p>
         </form>
