@@ -16,6 +16,7 @@ export default async function SettingsPage() {
             name: true,
             emailVerified: true,
             createdAt: true,
+            twoFactorEnabled: true,
           },
         }),
       )
@@ -55,6 +56,7 @@ export default async function SettingsPage() {
       name={user?.name ?? session?.user?.name ?? ""}
       emailVerified={Boolean(user?.emailVerified)}
       accountCreatedAt={user?.createdAt?.toISOString() ?? null}
+      twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
       authMethods={authMethods}
       signOutAction={signOutAction}
     />

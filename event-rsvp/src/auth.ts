@@ -51,4 +51,34 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(prisma),
   providers,
+  callbacks: {
+    ...authConfig.callbacks,
+    async jwt({ token, user, trigger, session }) {
+      if (user?.id) {
+        token.sub = user.id;
+        const dbUser = await withDbRetry(() =>
+          prisma.user.findUnique({
+            where: { id: user.id },
+            select: { twoFactorEnabled: true, name: true },
+          }),
+        );
+        token.twoFactorVerified = !dbUser?.twoFactorEnabled;
+        if (dbUser?.name) {
+          token.name = dbUser.name;
+        }
+      }
+      if (user?.name) {
+        token.name = user.name;
+      }
+      if (trigger === "update") {
+        if (session?.user?.name) {
+          token.name = session.user.name;
+        }
+        if (typeof session?.twoFactorVerified === "boolean") {
+          token.twoFactorVerified = session.twoFactorVerified;
+        }
+      }
+      return token;
+    },
+  },
 });

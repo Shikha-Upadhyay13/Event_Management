@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
 import { AppSidebar } from "@/components/host/app-sidebar";
 import { Button } from "@/components/ui/button";
+import { withDbRetry } from "@/lib/db";
+import { prisma } from "@/lib/prisma";
 
 export default async function HostLayout({
   children,
@@ -12,6 +14,18 @@ export default async function HostLayout({
   const session = await auth();
   if (!session?.user) {
     redirect("/login");
+  }
+
+  if (!session.user.twoFactorVerified && session.user.id) {
+    const gated = await withDbRetry(() =>
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { twoFactorEnabled: true },
+      }),
+    );
+    if (gated?.twoFactorEnabled) {
+      redirect("/login/2fa");
+    }
   }
 
   return (

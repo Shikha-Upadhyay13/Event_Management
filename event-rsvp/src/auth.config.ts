@@ -53,12 +53,19 @@ export const authConfig = {
     jwt({ token, user, trigger, session }) {
       if (user?.id) {
         token.sub = user.id;
+        // Fresh sign-in must pass 2FA when enabled (checked in host layout).
+        token.twoFactorVerified = false;
       }
       if (user?.name) {
         token.name = user.name;
       }
-      if (trigger === "update" && session?.user?.name) {
-        token.name = session.user.name;
+      if (trigger === "update") {
+        if (session?.user?.name) {
+          token.name = session.user.name;
+        }
+        if (typeof session?.twoFactorVerified === "boolean") {
+          token.twoFactorVerified = session.twoFactorVerified;
+        }
       }
       return token;
     },
@@ -68,6 +75,9 @@ export const authConfig = {
       }
       if (session.user && typeof token.name === "string") {
         session.user.name = token.name;
+      }
+      if (session.user) {
+        session.user.twoFactorVerified = Boolean(token.twoFactorVerified);
       }
       return session;
     },
