@@ -17,26 +17,28 @@ export function ProfileForm({
   const [state, formAction] = useActionState(updateHostProfileAction, null);
 
   return (
-    <form action={formAction} className="space-y-4">
-      <div>
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          value={email}
-          disabled
-          className="mt-1.5 opacity-80"
-        />
-      </div>
-      <div>
-        <Label htmlFor="name">Display name</Label>
-        <Input
-          id="name"
-          name="name"
-          defaultValue={name}
-          required
-          maxLength={80}
-          className="mt-1.5"
-        />
+    <form action={formAction} className="w-full space-y-5">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            value={email}
+            disabled
+            className="mt-1.5 opacity-80"
+          />
+        </div>
+        <div>
+          <Label htmlFor="name">Display name</Label>
+          <Input
+            id="name"
+            name="name"
+            defaultValue={name}
+            required
+            maxLength={80}
+            className="mt-1.5"
+          />
+        </div>
       </div>
       {state?.error && <FormMessage message={state.error} tone="error" />}
       {state?.ok && <FormMessage message="Profile saved" />}

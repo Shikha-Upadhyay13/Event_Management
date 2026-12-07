@@ -132,24 +132,24 @@ export function SettingsShell({
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 lg:flex-row lg:gap-8">
-      <aside className="lg:w-56 lg:shrink-0">
-        <div className="mb-4">
-          <h1 className="font-[family-name:var(--font-display)] text-3xl">
+    <div className="-mx-4 -my-6 flex min-h-[calc(100vh-4rem)] w-[calc(100%+2rem)] flex-col border-t border-[var(--border)] bg-[var(--surface)] lg:-mx-8 lg:-my-8 lg:w-[calc(100%+4rem)] lg:flex-row">
+      <aside className="flex w-full flex-col border-b border-[var(--border)] bg-[var(--surface)] px-4 py-5 lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
+        <div className="mb-5">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl lg:text-4xl">
             Settings
           </h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <p className="mt-2 max-w-sm text-sm text-[var(--muted)]">
             Host account, appearance, and security for this workspace.
           </p>
         </div>
-        <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+        <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-1 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0">
           {nav.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setSection(item.id)}
               className={cn(
-                "min-w-[9.5rem] rounded-lg px-3 py-2 text-left transition-colors lg:min-w-0",
+                "min-w-[9.5rem] rounded-lg px-3 py-2.5 text-left transition-colors lg:min-w-0 lg:w-full",
                 section === item.id
                   ? "gc-chip-active"
                   : "gc-chip text-[var(--muted)]",
@@ -164,9 +164,9 @@ export function SettingsShell({
         </nav>
       </aside>
 
-      <div className="min-w-0 flex-1 space-y-4">
+      <div className="min-w-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
         {section === "profile" && (
-          <Card>
+          <Card className="w-full">
             <CardHeader>
               <CardTitle>Profile</CardTitle>
               <CardDescription>
@@ -180,7 +180,7 @@ export function SettingsShell({
         )}
 
         {section === "appearance" && (
-          <Card>
+          <Card className="w-full">
             <CardHeader>
               <CardTitle>Appearance</CardTitle>
               <CardDescription>
@@ -189,7 +189,7 @@ export function SettingsShell({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-3">
                 {themeOptions.map((option) => {
                   const Icon = option.icon;
                   const selected = theme === option.id;
@@ -199,7 +199,7 @@ export function SettingsShell({
                       type="button"
                       onClick={() => setTheme(option.id)}
                       className={cn(
-                        "rounded-xl border p-4 text-left transition-colors",
+                        "rounded-xl border p-5 text-left transition-colors",
                         selected
                           ? "border-[var(--accent)] bg-[var(--accent-soft)] shadow-[var(--shadow-sm)]"
                           : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]",
@@ -262,8 +262,8 @@ export function SettingsShell({
         )}
 
         {section === "authentication" && (
-          <div className="space-y-4">
-            <Card>
+          <div className="grid w-full gap-5 xl:grid-cols-2">
+            <Card className="w-full">
               <CardHeader>
                 <CardTitle>Authentication</CardTitle>
                 <CardDescription>
@@ -301,7 +301,7 @@ export function SettingsShell({
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="w-full">
               <CardHeader>
                 <CardTitle>Sign-in methods</CardTitle>
                 <CardDescription>
@@ -341,8 +341,8 @@ export function SettingsShell({
         )}
 
         {section === "security" && (
-          <div className="space-y-4">
-            <Card>
+          <div className="grid w-full gap-5">
+            <Card className="w-full">
               <CardHeader>
                 <CardTitle>Security</CardTitle>
                 <CardDescription>
@@ -356,7 +356,7 @@ export function SettingsShell({
                   session cookie for this device only.
                 </div>
 
-                <div className="space-y-3">
+                <div className="grid gap-3 md:grid-cols-3">
                   <SecurityTip
                     title="Protect your host inbox"
                     body="Anyone with access to your email can request a magic link. Use a private account and device lock."
@@ -389,7 +389,7 @@ export function SettingsShell({
               </CardContent>
             </Card>
 
-            <Card className="border-[var(--danger)]/40">
+            <Card className="w-full border-[var(--danger)]/40">
               <CardHeader>
                 <CardTitle className="text-[var(--danger)]">
                   Danger zone
@@ -409,7 +409,7 @@ export function SettingsShell({
         )}
 
         {section === "notifications" && (
-          <Card>
+          <Card className="w-full">
             <CardHeader>
               <CardTitle>Notifications</CardTitle>
               <CardDescription>
@@ -417,7 +417,7 @@ export function SettingsShell({
                 device until account sync ships.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-5">
+            <CardContent className="grid gap-5 lg:grid-cols-1 xl:max-w-none">
               <PrefRow
                 title="Reply digest emails"
                 description="When email delivery is configured, prefer emailing RSVP summary digests to your host inbox."
