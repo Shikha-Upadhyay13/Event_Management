@@ -57,7 +57,7 @@ export function AssistantChat() {
                 <button
                   key={suggestion}
                   type="button"
-                  className="rounded-md border border-[var(--border)] px-3 py-1.5 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
+                  className="gc-chip px-3 py-1.5 text-left text-sm"
                   onClick={() => void sendMessage({ text: suggestion })}
                 >
                   {suggestion}
@@ -72,8 +72,8 @@ export function AssistantChat() {
             key={message.id}
             className={`max-w-[90%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap ${
               message.role === "user"
-                ? "ml-auto bg-[var(--ink)] text-white"
-                : "bg-[var(--surface-muted)] text-[var(--foreground)]"
+                ? "ml-auto bg-[var(--accent-soft)] text-[var(--accent-hover)] border border-[var(--accent-soft-border)]"
+                : "bg-[var(--surface-muted)] text-[var(--foreground)] border border-transparent"
             }`}
           >
             {messageText(message)}

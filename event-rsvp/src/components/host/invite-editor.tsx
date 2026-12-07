@@ -33,9 +33,11 @@ export function InviteEditor({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+      <div className="gc-panel bg-[var(--accent-soft)] p-4">
         <p className="text-sm text-[var(--muted)]">Public invite link</p>
-        <p className="mt-1 break-all text-sm font-medium">{inviteUrl}</p>
+        <p className="mt-1 break-all text-sm font-medium text-[var(--foreground)]">
+          {inviteUrl}
+        </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
             type="button"
@@ -92,7 +94,7 @@ export function InviteEditor({
             id="posterTheme"
             name="posterTheme"
             defaultValue={posterTheme}
-            className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+            className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--foreground)] hover:border-[var(--border-strong)]"
           >
             {POSTER_THEMES.map((theme) => (
               <option key={theme.id} value={theme.id}>
@@ -107,7 +109,7 @@ export function InviteEditor({
             id="isActive"
             name="isActive"
             defaultValue={isActive ? "true" : "false"}
-            className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+            className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--foreground)] hover:border-[var(--border-strong)]"
           >
             <option value="true">Accepting replies</option>
             <option value="false">Closed</option>

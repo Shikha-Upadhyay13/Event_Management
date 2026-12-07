@@ -1,18 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3efe6;
-  --foreground: #1c2430;
-  --surface: #fffdf8;
-  --surface-muted: #ebe4d6;
-  --surface-strong: #ddd3c0;
-  --border: #d2c6b0;
-  --muted: #5f6b7a;
-  --accent: #0f6b5c;
-  --accent-foreground: #f7fffc;
-  --ink: #1c2430;
-  --ring: #0f6b5c;
-  --hero-glow: rgba(15, 107, 92, 0.12);
+  color-scheme: light;
+
+  --background: #f4f0e8;
+  --foreground: #1a2330;
+  --surface: #fffcf7;
+  --surface-muted: #efe8da;
+  --surface-strong: #e2d7c4;
+  --surface-hover: #f3eee4;
+  --border: #d5c9b4;
+  --border-strong: #c0b29a;
+  --muted: #5a6574;
+  --accent: #0d6b5c;
+  --accent-hover: #0a574b;
+  --accent-foreground: #f4fffb;
+  --accent-soft: #e4f3ef;
+  --accent-soft-border: #b7d9cf;
+  --ink: #1a2330;
+  --ink-soft: #e8ebef;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --ring: #0d6b5c;
+  --shadow-sm: 0 1px 2px rgba(26, 35, 48, 0.05);
+  --shadow-md: 0 8px 24px rgba(26, 35, 48, 0.06);
+  --hero-glow: rgba(13, 107, 92, 0.14);
+  --radius: 0.75rem;
 }
 
 @theme inline {
@@ -22,16 +35,158 @@
   --font-display: var(--font-display);
 }
 
+html {
+  color-scheme: light;
+}
+
 body {
   background:
-    radial-gradient(circle at top left, var(--hero-glow), transparent 40%),
-    linear-gradient(180deg, #f7f2e8 0%, var(--background) 45%, #e8efe9 100%);
+    radial-gradient(circle at top left, var(--hero-glow), transparent 42%),
+    linear-gradient(180deg, #faf6ee 0%, var(--background) 42%, #e9f1ec 100%);
   color: var(--foreground);
   font-family: var(--font-body), "Segoe UI", sans-serif;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--foreground);
+}
+
+/* Keep native controls readable even when OS is in dark mode */
+input,
+textarea,
+select,
+button {
+  color-scheme: light;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  background-color: var(--surface);
+  color: var(--foreground);
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--border-strong);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ring) 55%, white);
+  outline-offset: 2px;
+}
+
+.gc-panel {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  color: var(--foreground);
+}
+
+.gc-panel-interactive {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  color: var(--foreground);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.gc-panel-interactive:hover {
+  border-color: var(--accent-soft-border);
+  background: color-mix(in srgb, var(--surface) 88%, var(--accent-soft));
+  box-shadow: var(--shadow-md);
+}
+
+.gc-chip {
+  border: 1px solid transparent;
+  background: var(--surface-muted);
+  color: var(--foreground);
+  border-radius: 0.5rem;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.gc-chip:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.gc-chip-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft-border);
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+
+.gc-chip-active:hover {
+  background: color-mix(in srgb, var(--accent-soft) 80%, white);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.gc-nav-link {
+  color: var(--muted);
+  border-radius: 0.6rem;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.gc-nav-link:hover {
+  background: var(--surface-hover);
+  color: var(--foreground);
+}
+
+.gc-nav-link-active {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--accent-soft-border);
+}
+
+.gc-nav-link-active:hover {
+  background: color-mix(in srgb, var(--accent-soft) 75%, white);
+  color: var(--accent-hover);
+}
+
+.gc-tab {
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.gc-tab:hover {
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+
+.gc-tab-active {
+  color: var(--accent-hover);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.gc-tab-active:hover {
+  color: var(--accent-hover);
+  background: transparent;
 }

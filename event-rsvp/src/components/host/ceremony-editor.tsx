@@ -36,7 +36,7 @@ export function CeremonyEditor({
       {ceremonies.map((ceremony) => (
         <form
           key={ceremony.id}
-          className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-4"
+          className="gc-panel grid gap-3 p-4 sm:grid-cols-4"
           action={async (formData) => {
             try {
               const result = await updateCeremonyAction(formData);

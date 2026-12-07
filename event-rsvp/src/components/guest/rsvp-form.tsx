@@ -260,10 +260,8 @@ export function RsvpForm({
                         onClick={() =>
                           updateAttendance(ceremony.id, { attending: value })
                         }
-                        className={`rounded-md px-3 py-2 text-sm transition-colors ${
-                          draft.attending === value
-                            ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
-                            : "bg-[var(--surface-muted)]"
+                        className={`gc-chip px-3 py-2 text-sm ${
+                          draft.attending === value ? "gc-chip-active" : ""
                         }`}
                       >
                         {value === "YES"
@@ -296,10 +294,10 @@ export function RsvpForm({
                                   mealPreference: value,
                                 })
                               }
-                              className={`rounded-md px-3 py-2 text-sm transition-colors ${
+                              className={`gc-chip px-3 py-2 text-sm ${
                                 draft.mealPreference === value
-                                  ? "bg-[var(--ink)] text-white"
-                                  : "bg-[var(--surface-muted)]"
+                                  ? "gc-chip-active"
+                                  : ""
                               }`}
                             >
                               {label}

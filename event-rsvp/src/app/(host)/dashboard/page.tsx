@@ -23,11 +23,12 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight">
             Your events
           </h1>
-          <p className="text-[var(--muted)]">
-            Signed in as {session.user.email}
+          <p className="mt-1 text-[var(--muted)]">
+            Create a wedding, share the invite, and watch catering counts fill
+            in.
           </p>
         </div>
         <Button asChild>
@@ -36,9 +37,14 @@ export default async function DashboardPage() {
       </div>
 
       {events.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[var(--border)] p-10 text-center">
-          <p className="text-[var(--muted)]">No weddings yet.</p>
-          <Button asChild className="mt-4">
+        <div className="gc-panel border-dashed p-10 text-center">
+          <p className="font-[family-name:var(--font-display)] text-xl">
+            No weddings yet
+          </p>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            Start with ceremonies, an invite link, and a catering sheet.
+          </p>
+          <Button asChild className="mt-5">
             <Link href="/events/new">Create your first wedding</Link>
           </Button>
         </div>
@@ -48,13 +54,13 @@ export default async function DashboardPage() {
             <li key={event.id}>
               <Link
                 href={`/events/${event.id}`}
-                className="block rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:border-[var(--accent)]"
+                className="gc-panel-interactive block p-5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <h2 className="font-[family-name:var(--font-display)] text-xl">
+                  <h2 className="font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--foreground)]">
                     {event.title}
                   </h2>
-                  <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-xs uppercase tracking-wide text-[var(--muted)]">
+                  <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-[var(--accent-hover)]">
                     {event.status.toLowerCase()}
                   </span>
                 </div>

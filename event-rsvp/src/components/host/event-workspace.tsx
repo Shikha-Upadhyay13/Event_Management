@@ -95,17 +95,15 @@ export function EventWorkspace({
         <ShareInviteBar title={event.title} inviteUrl={inviteUrl} />
       )}
 
-      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-[var(--border)] pb-px">
+      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-[var(--border)]">
         {TABS.map((id) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              "whitespace-nowrap border-b-2 px-3 py-2 text-sm capitalize transition-colors",
-              tab === id
-                ? "border-[var(--accent)] text-[var(--foreground)]"
-                : "border-transparent text-[var(--muted)] hover:text-[var(--foreground)]",
+              "gc-tab rounded-t-md px-3 py-2.5 text-sm capitalize",
+              tab === id && "gc-tab-active",
             )}
           >
             {id}
@@ -115,25 +113,27 @@ export function EventWorkspace({
 
       {tab === "overview" && (
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="gc-panel p-5">
             <p className="text-sm text-[var(--muted)]">Household replies</p>
-            <p className="mt-1 text-3xl font-semibold">{responseCount}</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight">
+              {responseCount}
+            </p>
           </div>
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="gc-panel p-5">
             <p className="text-sm text-[var(--muted)]">Ceremonies</p>
-            <p className="mt-1 text-3xl font-semibold">
+            <p className="mt-1 text-3xl font-semibold tracking-tight">
               {event.ceremonies.length}
             </p>
           </div>
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="gc-panel p-5">
             <p className="text-sm text-[var(--muted)]">Invite</p>
-            <p className="mt-1 text-lg font-semibold">
+            <p className="mt-1 text-lg font-semibold text-[var(--accent-hover)]">
               {event.invite?.isActive ? "Accepting replies" : "Closed"}
             </p>
           </div>
-          <div className="sm:col-span-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="gc-panel p-5 sm:col-span-3">
             <p className="text-sm text-[var(--muted)]">Next steps</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-[var(--foreground)]">
               <li>Edit ceremony venues and times</li>
               <li>Share the invite link on WhatsApp</li>
               <li>Watch catering counts fill in, then download CSV</li>
@@ -141,14 +141,14 @@ export function EventWorkspace({
             <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
-                className="rounded-md bg-[var(--accent)] px-3 py-2 text-sm text-[var(--accent-foreground)]"
+                className="rounded-md bg-[var(--accent)] px-3 py-2 text-sm text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]"
                 onClick={() => setTab("invite")}
               >
                 Open invite
               </button>
               <button
                 type="button"
-                className="rounded-md border border-[var(--border)] px-3 py-2 text-sm"
+                className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] hover:bg-[var(--surface-hover)]"
                 onClick={() => setTab("catering")}
               >
                 View catering
@@ -212,13 +212,16 @@ export function EventWorkspace({
               No replies yet. Share the invite link on WhatsApp.
             </p>
           ) : (
-            <ul className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            <ul className="gc-panel divide-y divide-[var(--border)] overflow-hidden">
               {responses.map((response) => (
-                <li key={response.id} className="px-4 py-3 text-sm">
+                <li
+                  key={response.id}
+                  className="px-4 py-3 text-sm transition-colors hover:bg-[var(--surface-hover)]"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
                       href={`/people/${response.id}`}
-                      className="font-medium hover:underline"
+                      className="font-medium text-[var(--accent-hover)] hover:underline"
                     >
                       {response.respondentName}
                     </Link>

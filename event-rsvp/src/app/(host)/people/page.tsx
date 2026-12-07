@@ -98,11 +98,11 @@ export default async function PeoplePage({
           No matching households. Share an invite from an event.
         </p>
       ) : (
-        <ul className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+        <ul className="gc-panel divide-y divide-[var(--border)] overflow-hidden">
           {responses.map((response) => (
             <li
               key={response.id}
-              className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm transition-colors hover:bg-[var(--surface-hover)]"
             >
               <div>
                 <Link

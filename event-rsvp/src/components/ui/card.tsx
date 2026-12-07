@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)]",
+        "gc-panel text-[var(--foreground)]",
         className,
       )}
       {...props}

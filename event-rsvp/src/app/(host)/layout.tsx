@@ -18,12 +18,17 @@ export default async function HostLayout({
     <div className="min-h-screen lg:flex">
       <AppSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/80 px-4 backdrop-blur">
-          <p className="truncate text-sm text-[var(--muted)]">
-            {session.user.email}
-          </p>
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/90 px-4 backdrop-blur lg:px-8">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-[var(--foreground)]">
+              {session.user.name || "Host workspace"}
+            </p>
+            <p className="truncate text-xs text-[var(--muted)]">
+              {session.user.email}
+            </p>
+          </div>
           <div className="flex items-center gap-2">
-            <Button asChild size="sm" variant="outline">
+            <Button asChild size="sm" variant="secondary">
               <Link href="/events/new" prefetch>
                 New event
               </Link>
@@ -40,7 +45,7 @@ export default async function HostLayout({
             </form>
           </div>
         </header>
-        <main className="flex-1 px-4 py-6 lg:px-8">{children}</main>
+        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>
   );

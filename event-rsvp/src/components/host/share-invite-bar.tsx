@@ -16,13 +16,15 @@ export function ShareInviteBar({
   );
 
   return (
-    <div className="sticky top-0 z-10 -mx-4 mb-6 border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 py-3 backdrop-blur lg:mx-0 lg:rounded-xl lg:border">
+    <div className="gc-panel sticky top-16 z-10 -mx-4 mb-6 px-4 py-3 lg:mx-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-wide text-[var(--muted)]">
             Invite link
           </p>
-          <p className="truncate text-sm font-medium">{inviteUrl}</p>
+          <p className="truncate text-sm font-medium text-[var(--foreground)]">
+            {inviteUrl}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
