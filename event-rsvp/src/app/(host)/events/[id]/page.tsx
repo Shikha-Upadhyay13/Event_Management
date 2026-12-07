@@ -64,6 +64,8 @@ export default async function EventDetailPage({
         })) ?? []
       }
       emailConfigured={Boolean(process.env.AUTH_RESEND_KEY)}
+      posterAiEnabled={Boolean(process.env.GEMINI_API_KEY)}
+      hasAiPoster={Boolean(event.invite?.posterImage)}
     />
   );
 }

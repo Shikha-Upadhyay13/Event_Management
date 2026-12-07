@@ -81,10 +81,13 @@ export async function buildHostContext(userId: string) {
   };
 }
 
+export function assistantConfigured() {
+  return Boolean(process.env.GROQ_API_KEY);
+}
+
+/** @deprecated use assistantConfigured */
 export function assistantGatewayConfigured() {
-  return Boolean(
-    process.env.NEON_AI_GATEWAY_BASE_URL && process.env.NEON_AI_GATEWAY_TOKEN,
-  );
+  return assistantConfigured();
 }
 
 export const ASSISTANT_SYSTEM_PROMPT = `You are GatherCount Assistant for a wedding host.

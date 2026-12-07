@@ -124,13 +124,15 @@ model Invite {
   id          String          @id @default(cuid())
   eventId     String          @unique
   publicToken String          @unique
-  message     String?         @db.Text
-  posterTheme String          @default("marigold")
-  isActive    Boolean         @default(true)
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  event       Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  responses   GuestResponse[]
+  message        String?  @db.Text
+  posterTheme    String   @default("marigold")
+  posterImage    Bytes?
+  posterMimeType String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  event          Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  responses      GuestResponse[]
 
   @@index([publicToken])
 }

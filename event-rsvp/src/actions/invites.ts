@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
+import { saveInvitePoster } from "@/lib/gemini-poster";
 import { assertEventOwner } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { createPublicToken } from "@/lib/tokens";
@@ -71,6 +72,32 @@ export async function rotateInviteTokenAction(eventId: string) {
   } catch (error) {
     return {
       error: friendlyDbError(error, "Could not rotate link. Try again."),
+    };
+  }
+}
+
+export async function generatePosterAction(eventId: string) {
+  try {
+    const userId = await requireUserId();
+    if (!process.env.GEMINI_API_KEY) {
+      return {
+        error: "Add GEMINI_API_KEY to generate AI posters.",
+      };
+    }
+
+    await saveInvitePoster(eventId, userId);
+    revalidatePath(`/events/${eventId}`);
+    revalidatePath(`/events/${eventId}/invite`);
+    return { ok: true as const };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      error: friendlyDbError(
+        error,
+        message.includes("Gemini")
+          ? message
+          : "Could not generate poster. Try again.",
+      ),
     };
   }
 }

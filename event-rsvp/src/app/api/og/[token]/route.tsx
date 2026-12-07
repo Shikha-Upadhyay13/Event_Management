@@ -47,6 +47,15 @@ export async function GET(
     return new Response("Not found", { status: 404 });
   }
 
+  if (invite.posterImage && invite.posterImage.length > 0) {
+    return new Response(Buffer.from(invite.posterImage), {
+      headers: {
+        "Content-Type": invite.posterMimeType || "image/png",
+        "Cache-Control": "public, max-age=3600",
+      },
+    });
+  }
+
   const theme = THEMES[invite.posterTheme] ?? THEMES.marigold;
   const subtitle =
     invite.event.coupleNames ||

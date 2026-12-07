@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { rotateInviteTokenAction, updateInviteAction } from "@/actions/invites";
+import { useState, useTransition } from "react";
+import {
+  generatePosterAction,
+  rotateInviteTokenAction,
+  updateInviteAction,
+} from "@/actions/invites";
 import { FormMessage } from "@/components/ui/form-message";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -16,6 +20,8 @@ export function InviteEditor({
   isActive,
   title,
   inviteUrl,
+  posterAiEnabled,
+  hasAiPoster,
 }: {
   eventId: string;
   message: string;
@@ -23,10 +29,15 @@ export function InviteEditor({
   isActive: boolean;
   title: string;
   inviteUrl: string;
+  posterAiEnabled: boolean;
+  hasAiPoster: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [rotateMessage, setRotateMessage] = useState<string | null>(null);
+  const [posterMessage, setPosterMessage] = useState<string | null>(null);
+  const [posterTone, setPosterTone] = useState<"success" | "error">("success");
+  const [pendingPoster, startPoster] = useTransition();
   const waText = encodeURIComponent(
     `You're invited to ${title}. Open the card and reply with your food preference: ${inviteUrl}`,
   );
@@ -125,6 +136,44 @@ export function InviteEditor({
           />
         </div>
       </form>
+
+      <div className="gc-panel space-y-3 p-4">
+        <div>
+          <p className="font-medium">AI poster</p>
+          <p className="text-sm text-[var(--muted)]">
+            {hasAiPoster
+              ? "Using a Gemini-generated poster for the invite card."
+              : "Uses the designed template until you generate one with Gemini."}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={!posterAiEnabled || pendingPoster}
+            onClick={() => {
+              setPosterMessage(null);
+              startPoster(async () => {
+                const result = await generatePosterAction(eventId);
+                if (result.error) {
+                  setPosterTone("error");
+                  setPosterMessage(result.error);
+                  return;
+                }
+                setPosterTone("success");
+                setPosterMessage("Poster generated. Preview refreshed.");
+              });
+            }}
+          >
+            {pendingPoster
+              ? "Generating…"
+              : hasAiPoster
+                ? "Regenerate with Gemini"
+                : "Generate with Gemini"}
+          </Button>
+          <FormMessage message={posterMessage} tone={posterTone} />
+        </div>
+      </div>
 
       <form
         action={async () => {

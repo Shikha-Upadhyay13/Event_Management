@@ -1,18 +1,24 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { assistantGatewayConfigured } from "@/lib/assistant-context";
+
+export function assistantConfigured() {
+  return Boolean(process.env.GROQ_API_KEY);
+}
+
+export function posterAiConfigured() {
+  return Boolean(process.env.GEMINI_API_KEY);
+}
 
 export function getAssistantModel() {
-  if (!assistantGatewayConfigured()) {
+  if (!assistantConfigured()) {
     return null;
   }
 
-  const neon = createOpenAI({
-    baseURL: process.env.NEON_AI_GATEWAY_BASE_URL,
-    apiKey: process.env.NEON_AI_GATEWAY_TOKEN,
-    name: "neon-ai-gateway",
+  const groq = createOpenAI({
+    baseURL: "https://api.groq.com/openai/v1",
+    apiKey: process.env.GROQ_API_KEY,
+    name: "groq",
   });
 
-  // Neon catalog IDs; override with NEON_AI_MODEL when needed.
-  const modelId = process.env.NEON_AI_MODEL ?? "gpt-4o-mini";
-  return neon(modelId);
+  const modelId = process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile";
+  return groq(modelId);
 }

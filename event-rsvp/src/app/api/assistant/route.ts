@@ -6,7 +6,7 @@ import {
 import { auth } from "@/auth";
 import {
   ASSISTANT_SYSTEM_PROMPT,
-  assistantGatewayConfigured,
+  assistantConfigured,
   buildHostContext,
 } from "@/lib/assistant-context";
 import { getAssistantModel } from "@/lib/ai";
@@ -20,11 +20,11 @@ export async function POST(req: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!assistantGatewayConfigured()) {
+  if (!assistantConfigured()) {
     return Response.json(
       {
         error:
-          "Assistant is not configured. Run neon env pull --service ai-gateway and add AI Gateway credits in Neon Billing.",
+          "Assistant is not configured. Add GROQ_API_KEY to enable free chat.",
       },
       { status: 503 },
     );
@@ -63,17 +63,13 @@ export async function POST(req: Request) {
     return result.toUIMessageStreamResponse();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    const creditsHint =
-      message.includes("403") ||
-      message.includes("paid_plan_required") ||
-      message.includes("credits");
     return Response.json(
       {
-        error: creditsHint
-          ? "AI Gateway needs prepaid credits. Add a card and buy credits in Neon Billing, then try again."
+        error: message.includes("rate")
+          ? "Groq rate limit hit. Wait a moment and try again."
           : "Assistant failed to respond. Try again shortly.",
       },
-      { status: creditsHint ? 403 : 500 },
+      { status: 500 },
     );
   }
 }

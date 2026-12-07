@@ -48,6 +48,8 @@ export function EventWorkspace({
   posterUrl,
   responses,
   emailConfigured,
+  posterAiEnabled,
+  hasAiPoster,
 }: {
   event: {
     id: string;
@@ -70,6 +72,8 @@ export function EventWorkspace({
   posterUrl: string | null;
   responses: Response[];
   emailConfigured: boolean;
+  posterAiEnabled: boolean;
+  hasAiPoster: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("overview");
 
@@ -177,6 +181,8 @@ export function EventWorkspace({
             isActive={event.invite.isActive}
             title={event.title}
             inviteUrl={inviteUrl}
+            posterAiEnabled={posterAiEnabled}
+            hasAiPoster={hasAiPoster}
           />
           {posterUrl && (
             <div>
