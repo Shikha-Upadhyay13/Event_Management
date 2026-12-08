@@ -193,9 +193,10 @@ export default async function HomePage() {
 
       <section
         id="events"
-        className="scroll-mt-24 border-t border-[var(--border)] bg-[var(--ink)]"
+        className="landing-section-ink scroll-mt-24 relative overflow-hidden"
       >
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <div className="landing-section-glow pointer-events-none absolute inset-0" />
+        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <p className="text-sm font-medium tracking-[0.16em] text-[var(--accent)] uppercase">
             Any event
           </p>
@@ -240,7 +241,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--border)] bg-[var(--background)]">
+      <section className="landing-section-warm border-t border-[var(--border)]">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
             <p className="text-sm font-medium tracking-[0.16em] text-[var(--accent)] uppercase">
@@ -308,16 +309,17 @@ export default async function HomePage() {
 
       <section
         id="pricing"
-        className="landing-section-band scroll-mt-24 border-t border-[var(--border)]"
+        className="landing-section-ink scroll-mt-24 relative overflow-hidden"
       >
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <div className="landing-section-glow pointer-events-none absolute inset-0" />
+        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <p className="text-sm font-medium tracking-[0.16em] text-[var(--accent)] uppercase">
             For hosts & planners
           </p>
-          <h2 className="mt-3 max-w-2xl font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
+          <h2 className="mt-3 max-w-2xl font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--surface)] sm:text-4xl">
             Free to plan. Guests never pay.
           </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--muted)]">
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/70">
             Sign in as a host or event planner, create events, invite your team,
             and run the full loop — gather count through vendors and timing —
             without charging your guests an account.
@@ -330,7 +332,7 @@ export default async function HomePage() {
             ].map((line) => (
               <div
                 key={line}
-                className="rounded-2xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft)] px-5 py-5 text-sm font-medium text-[var(--accent-hover)]"
+                className="rounded-2xl border border-white/10 bg-white/5 px-5 py-5 text-sm font-medium text-[var(--surface)] backdrop-blur-sm"
               >
                 {line}
               </div>
@@ -342,7 +344,12 @@ export default async function HomePage() {
                 {session ? "Create an event" : "Create planner account"}
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="landing-cta">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="landing-cta border-white/25 bg-transparent !text-[var(--surface)] hover:border-white/40 hover:bg-white/10 hover:!text-[var(--surface)]"
+            >
               <Link href={secondaryHref}>
                 {session ? "Open workspace" : "Planner login"}
               </Link>
