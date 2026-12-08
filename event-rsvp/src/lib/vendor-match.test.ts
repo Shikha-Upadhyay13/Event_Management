@@ -23,6 +23,7 @@ function vendor(partial: Partial<Vendor> & Pick<Vendor, "name" | "slug" | "categ
     email: null,
     websiteUrl: null,
     instagramUrl: null,
+    avatarUrl: partial.avatarUrl ?? null,
     portfolioUrls: [],
     languages: [],
     isFeatured: partial.isFeatured ?? false,

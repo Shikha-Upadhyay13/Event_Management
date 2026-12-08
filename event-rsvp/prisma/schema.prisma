@@ -209,6 +209,7 @@ model Vendor {
   email            String?
   websiteUrl       String?
   instagramUrl     String?
+  avatarUrl        String?
   portfolioUrls    String[]       @default([])
   languages        String[]       @default([])
   isFeatured       Boolean        @default(false)

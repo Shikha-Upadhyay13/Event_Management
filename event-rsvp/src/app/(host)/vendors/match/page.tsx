@@ -2,22 +2,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
+import { VendorCard } from "@/components/host/vendor-card";
 import { withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
 import { getVendorMatchesForEvent } from "@/lib/vendor-match-query";
-import {
-  describeMatchProfile,
-} from "@/lib/vendor-match";
+import { describeMatchProfile } from "@/lib/vendor-match";
 import {
   BUDGET_BAND_LABELS,
   BUDGET_BANDS,
   VENDOR_CATEGORIES,
   VENDOR_CATEGORY_LABELS,
-  formatStartingPrice,
   isBudgetBand,
   isVendorCategory,
 } from "@/lib/vendors";
-import { cn } from "@/lib/utils";
 
 export default async function VendorMatchPage({
   searchParams,
@@ -64,17 +61,20 @@ export default async function VendorMatchPage({
 
   return (
     <div className="space-y-8">
-      <div className="max-w-2xl">
-        <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
-          Match · v3
-        </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
-          Match vendors to your counts
-        </h1>
-        <p className="mt-2 text-[var(--muted)]">
-          Shortlist from live peak plate guarantees, city, and budget — using
-          only curated GatherCount vendors. No invented listings.
-        </p>
+      <div className="relative overflow-hidden rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] px-6 py-8 shadow-[var(--shadow-sm)] sm:px-8">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,var(--hero-glow),transparent_45%)]" />
+        <div className="relative max-w-2xl">
+          <p className="text-xs font-medium tracking-[0.16em] text-[var(--accent-hover)] uppercase">
+            Match · v3
+          </p>
+          <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl tracking-tight">
+            Match vendors to your counts
+          </h1>
+          <p className="mt-2 text-[var(--muted)]">
+            Shortlist from live peak plate guarantees, city, and budget — using
+            only curated GatherCount vendor profiles.
+          </p>
+        </div>
       </div>
 
       {events.length === 0 ? (
@@ -202,77 +202,37 @@ export default async function VendorMatchPage({
                   same-city only.
                 </div>
               ) : (
-                <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 shadow-[var(--shadow-sm)]">
-                  {result.matches.map((match, index) => {
-                    const price = formatStartingPrice(
-                      match.vendor.startingPriceInr,
-                    );
-                    return (
-                      <li key={match.vendor.id}>
-                        <Link
-                          href={`/vendors/${match.vendor.slug}`}
-                          className="flex flex-col gap-3 px-5 py-5 transition-colors hover:bg-[var(--surface-hover)] sm:flex-row sm:justify-between sm:gap-8 sm:px-6"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-semibold text-[var(--muted)]">
-                                #{index + 1}
-                              </span>
-                              <h2 className="font-[family-name:var(--font-display)] text-xl">
-                                {match.vendor.name}
-                              </h2>
-                              <span
-                                className={cn(
-                                  "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                                  "bg-[var(--surface-muted)] text-[var(--foreground)]",
-                                )}
+                <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {result.matches.map((match, index) => (
+                    <li key={match.vendor.id}>
+                      <VendorCard
+                        vendor={match.vendor}
+                        eyebrow={`#${index + 1} · score ${match.score}`}
+                        footer={
+                          <ul className="space-y-1.5">
+                            {match.reasons.slice(0, 3).map((reason) => (
+                              <li
+                                key={reason}
+                                className="flex gap-2 text-xs text-[var(--muted)]"
                               >
-                                score {match.score}
-                              </span>
-                            </div>
-                            <p className="mt-1 text-sm text-[var(--muted)]">
-                              {VENDOR_CATEGORY_LABELS[match.vendor.category]} ·{" "}
-                              {match.vendor.city}
-                              {match.vendor.area
-                                ? ` · ${match.vendor.area}`
-                                : ""}{" "}
-                              · {BUDGET_BAND_LABELS[match.vendor.budgetBand]}
-                            </p>
-                            <ul className="mt-3 space-y-1">
-                              {match.reasons.map((reason) => (
-                                <li
-                                  key={reason}
-                                  className="flex gap-2 text-sm text-[var(--muted)]"
-                                >
-                                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-                                  {reason}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div className="shrink-0 sm:text-right">
-                            {price ? (
-                              <p className="text-sm text-[var(--muted)]">
-                                From {price}
-                                {match.vendor.category === "CATERING"
-                                  ? " / plate"
-                                  : ""}
-                              </p>
-                            ) : null}
+                                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                                {reason}
+                              </li>
+                            ))}
                             {match.estimatedCateringSpendInr != null ? (
-                              <p className="mt-1 text-sm font-medium text-[var(--foreground)]">
+                              <li className="pt-1 text-xs font-medium text-[var(--foreground)]">
                                 ~₹
                                 {match.estimatedCateringSpendInr.toLocaleString(
                                   "en-IN",
                                 )}{" "}
-                                peak
-                              </p>
+                                peak spend
+                              </li>
                             ) : null}
-                          </div>
-                        </Link>
-                      </li>
-                    );
-                  })}
+                          </ul>
+                        }
+                      />
+                    </li>
+                  ))}
                 </ul>
               )}
             </div>
