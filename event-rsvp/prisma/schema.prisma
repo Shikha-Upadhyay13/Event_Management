@@ -43,6 +43,12 @@ enum EventType {
   CORPORATE
 }
 
+enum EventMemberRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
 enum VendorCategory {
   PHOTOGRAPHY
   VIDEOGRAPHY
@@ -64,19 +70,20 @@ enum BudgetBand {
 }
 
 model User {
-  id                   String    @id @default(cuid())
+  id                   String         @id @default(cuid())
   name                 String?
-  email                String    @unique
+  email                String         @unique
   emailVerified        DateTime?
   image                String?
-  twoFactorEnabled     Boolean   @default(false)
+  twoFactorEnabled     Boolean        @default(false)
   twoFactorSecret      String?
-  twoFactorBackupCodes String[]  @default([])
+  twoFactorBackupCodes String[]       @default([])
   accounts             Account[]
   sessions             Session[]
   events               Event[]
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  eventMemberships     EventMember[]
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
 }
 
 model Account {
@@ -127,12 +134,29 @@ model Event {
   bufferPercent Int         @default(7)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
-  host          User        @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  host          User          @relation(fields: [hostId], references: [id], onDelete: Cascade)
   ceremonies    Ceremony[]
   invite        Invite?
+  members       EventMember[]
 
   @@index([hostId])
   @@index([eventType])
+}
+
+model EventMember {
+  id        String          @id @default(cuid())
+  eventId   String
+  userId    String
+  role      EventMemberRole @default(EDITOR)
+  invitedBy String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  event     Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+  @@index([eventId, role])
 }
 
 model Ceremony {

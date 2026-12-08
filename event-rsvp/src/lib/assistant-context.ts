@@ -1,5 +1,6 @@
 import { getEventCatering } from "@/lib/catering-query";
 import { withDbRetry } from "@/lib/db";
+import { accessibleEventsWhere } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import {
   compactVendorForAssistant,
@@ -15,7 +16,7 @@ import {
 export async function buildHostContext(userId: string) {
   const events = await withDbRetry(() =>
     prisma.event.findMany({
-      where: { hostId: userId },
+      where: accessibleEventsWhere(userId),
       orderBy: { updatedAt: "desc" },
       take: 8,
       select: {

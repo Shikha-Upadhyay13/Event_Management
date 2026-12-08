@@ -3,6 +3,10 @@ import { auth } from "@/auth";
 import { EventWorkspace } from "@/components/host/event-workspace";
 import { getEventCatering } from "@/lib/catering-query";
 import { absoluteUrl } from "@/lib/absolute-url";
+import { getEventAccess, roleAtLeast } from "@/lib/ownership";
+import { prisma } from "@/lib/prisma";
+import { whatsappCloudConfigured } from "@/lib/whatsapp";
+import { EventMemberRole } from "@prisma/client";
 
 export default async function EventDetailPage({
   params,
@@ -15,12 +19,26 @@ export default async function EventDetailPage({
   }
 
   const { id } = await params;
+  const access = await getEventAccess(id, session.user.id);
+  if (!access) {
+    notFound();
+  }
+
   const catering = await getEventCatering(id);
-  if (!catering || catering.event.hostId !== session.user.id) {
+  if (!catering) {
     notFound();
   }
 
   const { event, summaries, responseCount } = catering;
+  const members = await prisma.eventMember.findMany({
+    where: { eventId: id },
+    include: {
+      user: { select: { id: true, email: true, name: true } },
+    },
+    orderBy: [{ role: "asc" }, { createdAt: "asc" }],
+  });
+  const canEdit = roleAtLeast(access.role, EventMemberRole.EDITOR);
+  const canManageTeam = roleAtLeast(access.role, EventMemberRole.OWNER);
   const inviteUrl = event.invite
     ? await absoluteUrl(`/i/${event.invite.publicToken}`)
     : null;
@@ -67,6 +85,16 @@ export default async function EventDetailPage({
       emailConfigured={Boolean(process.env.AUTH_RESEND_KEY)}
       posterAiEnabled={Boolean(process.env.GEMINI_API_KEY)}
       hasAiPoster={Boolean(event.invite?.posterImage)}
+      members={members.map((member) => ({
+        id: member.id,
+        role: member.role,
+        user: member.user,
+      }))}
+      currentUserId={session.user.id}
+      hostId={event.hostId}
+      canEdit={canEdit}
+      canManageTeam={canManageTeam}
+      whatsappCloudConfigured={whatsappCloudConfigured()}
     />
   );
 }

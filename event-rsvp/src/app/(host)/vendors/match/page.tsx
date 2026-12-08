@@ -34,7 +34,12 @@ export default async function VendorMatchPage({
   const params = await searchParams;
   const events = await withDbRetry(() =>
     prisma.event.findMany({
-      where: { hostId: session.user.id },
+      where: {
+        OR: [
+          { hostId: session.user.id },
+          { members: { some: { userId: session.user.id } } },
+        ],
+      },
       orderBy: { updatedAt: "desc" },
       select: { id: true, title: true, city: true },
     }),

@@ -1,7 +1,9 @@
+import { EventMemberRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { cateringToCsv } from "@/lib/catering";
 import { getEventCatering } from "@/lib/catering-query";
+import { getEventAccess, roleAtLeast } from "@/lib/ownership";
 
 export async function GET(
   _request: Request,
@@ -13,8 +15,13 @@ export async function GET(
   }
 
   const { id } = await context.params;
+  const access = await getEventAccess(id, session.user.id);
+  if (!access || !roleAtLeast(access.role, EventMemberRole.VIEWER)) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   const catering = await getEventCatering(id);
-  if (!catering || catering.event.hostId !== session.user.id) {
+  if (!catering) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 

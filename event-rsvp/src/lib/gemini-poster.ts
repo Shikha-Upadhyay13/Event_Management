@@ -84,10 +84,13 @@ export async function generateInvitePosterPng(input: {
   return { mime, buffer };
 }
 
-export async function saveInvitePoster(eventId: string, hostId: string) {
+export async function saveInvitePoster(eventId: string, userId: string) {
   const event = await withDbRetry(() =>
     prisma.event.findFirst({
-      where: { id: eventId, hostId },
+      where: {
+        id: eventId,
+        OR: [{ hostId: userId }, { members: { some: { userId } } }],
+      },
       include: {
         invite: true,
         ceremonies: { orderBy: { sortOrder: "asc" }, take: 5 },

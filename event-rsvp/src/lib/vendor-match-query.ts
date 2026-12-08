@@ -11,7 +11,7 @@ import {
 
 export async function getVendorMatchesForEvent(
   eventId: string,
-  hostId: string,
+  userId: string,
   options?: {
     preferredBudget?: BudgetBand;
     category?: VendorCategory;
@@ -24,7 +24,10 @@ export async function getVendorMatchesForEvent(
 } | null> {
   const event = await withDbRetry(() =>
     prisma.event.findFirst({
-      where: { id: eventId, hostId },
+      where: {
+        id: eventId,
+        OR: [{ hostId: userId }, { members: { some: { userId } } }],
+      },
       select: {
         id: true,
         title: true,

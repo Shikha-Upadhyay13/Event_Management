@@ -138,13 +138,18 @@ Optional env:
 ## Security notes
 
 - Guests never authenticate; invite tokens are cryptographically random.
-- Host mutations check event ownership on every server action.
+- Host mutations check event access (OWNER / EDITOR / VIEWER via EventMember) on every server action.
 - Public RSVP submits are rate-limited per IP + token.
 - Zod validates writes.
 - Optional authenticator 2FA gates the host workspace after sign-in.
 
 ---
 
+## Ops (v5)
+
+- **Team tab** on each event: invite co-hosts by email (they must already have signed in). Roles: OWNER, EDITOR, VIEWER.
+- **WhatsApp digests**: copy text, open `wa.me`, email yourself, or optionally send via Meta Cloud API when `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` are set.
+
 ## Still later
 
-WhatsApp Business API, multi-host roles, payments, self-serve account deletion.
+Payments, self-serve account deletion, Meta WhatsApp onboarding wizard.

@@ -1,18 +1,23 @@
 "use server";
 
+import { EventMemberRole } from "@prisma/client";
 import { Resend } from "resend";
 import { auth } from "@/auth";
 import { buildReplyDigest } from "@/lib/digest";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
-import { assertEventOwner } from "@/lib/ownership";
+import { requireEventAccess } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
+import { sendWhatsAppCloudText, whatsappCloudConfigured } from "@/lib/whatsapp";
 
 async function loadDigestPayload(eventId: string, userId: string) {
-  await assertEventOwner(eventId, userId);
+  await requireEventAccess(eventId, userId, EventMemberRole.VIEWER);
 
   const event = await withDbRetry(() =>
     prisma.event.findFirst({
-      where: { id: eventId, hostId: userId },
+      where: {
+        id: eventId,
+        OR: [{ hostId: userId }, { members: { some: { userId } } }],
+      },
       include: {
         ceremonies: { orderBy: { sortOrder: "asc" } },
         invite: {
@@ -101,6 +106,45 @@ export async function sendHostDigestAction(eventId: string) {
   } catch (error) {
     return {
       error: friendlyDbError(error, "Could not email the digest. Try again."),
+    };
+  }
+}
+
+export async function sendWhatsAppDigestAction(
+  eventId: string,
+  phone: string,
+) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return { error: "Please sign in again." };
+    }
+
+    if (!whatsappCloudConfigured()) {
+      return {
+        error:
+          "WhatsApp Cloud API is not configured. Copy the summary or add WHATSAPP_TOKEN + WHATSAPP_PHONE_NUMBER_ID.",
+      };
+    }
+
+    await requireEventAccess(eventId, session.user.id, EventMemberRole.EDITOR);
+    const { text } = await loadDigestPayload(eventId, session.user.id);
+    const result = await sendWhatsAppCloudText({
+      toPhone: phone,
+      body: text,
+    });
+
+    if (!result.ok) {
+      return { error: result.error };
+    }
+
+    return { ok: true as const };
+  } catch (error) {
+    return {
+      error: friendlyDbError(
+        error,
+        "Could not send WhatsApp digest. Try again.",
+      ),
     };
   }
 }

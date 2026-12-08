@@ -38,7 +38,10 @@ export default async function VendorsPage({
 
   const hostCities = await prisma.event.findMany({
     where: {
-      hostId: session.user.id,
+      OR: [
+        { hostId: session.user.id },
+        { members: { some: { userId: session.user.id } } },
+      ],
       city: { not: null },
     },
     select: { city: true },

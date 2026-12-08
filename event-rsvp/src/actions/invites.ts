@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { saveInvitePoster } from "@/lib/gemini-poster";
-import { assertEventOwner } from "@/lib/ownership";
+import { assertEventEditor, assertEventOwner } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { createPublicToken } from "@/lib/tokens";
 import { updateInviteSchema } from "@/lib/validations";
@@ -31,7 +31,7 @@ export async function updateInviteAction(formData: FormData) {
       return { error: "Could not update invite." };
     }
 
-    await assertEventOwner(parsed.data.eventId, userId);
+    await assertEventEditor(parsed.data.eventId, userId);
 
     await withDbRetry(() =>
       prisma.invite.update({

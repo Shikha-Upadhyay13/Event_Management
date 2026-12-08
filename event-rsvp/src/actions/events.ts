@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { EventStatus, EventType } from "@prisma/client";
+import { EventMemberRole, EventStatus, EventType } from "@prisma/client";
 import { auth } from "@/auth";
 import {
   defaultCeremoniesForEventType,
@@ -10,7 +10,11 @@ import {
   defaultPosterTheme,
 } from "@/lib/ceremonies";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
-import { assertEventOwner, requireOwnedEvent } from "@/lib/ownership";
+import {
+  assertEventEditor,
+  assertEventOwner,
+  requireOwnedEvent,
+} from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { createPublicToken } from "@/lib/tokens";
 import {
@@ -83,6 +87,13 @@ export async function createEventAction(
               isActive: true,
             },
           },
+          members: {
+            create: {
+              userId,
+              role: EventMemberRole.OWNER,
+              invitedBy: userId,
+            },
+          },
         },
       }),
     );
@@ -120,7 +131,7 @@ export async function updateBufferAction(formData: FormData) {
       return { error: "Buffer must be between 0 and 25%." };
     }
 
-    await assertEventOwner(parsed.data.eventId, userId);
+    await assertEventEditor(parsed.data.eventId, userId);
     await withDbRetry(() =>
       prisma.event.update({
         where: { id: parsed.data.eventId },
@@ -152,7 +163,7 @@ export async function updateCeremonyAction(formData: FormData) {
       return { error: "Could not update ceremony." };
     }
 
-    await assertEventOwner(parsed.data.eventId, userId);
+    await assertEventEditor(parsed.data.eventId, userId);
 
     await withDbRetry(() =>
       prisma.ceremony.update({

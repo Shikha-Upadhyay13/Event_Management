@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { accessibleEventsWhere } from "@/lib/ownership";
+import { prisma } from "@/lib/prisma";
 
 export default async function PeoplePage({
   searchParams,
@@ -15,9 +16,10 @@ export default async function PeoplePage({
   const params = await searchParams;
   const q = params.q?.trim() ?? "";
   const eventId = params.eventId?.trim() || undefined;
+  const accessWhere = accessibleEventsWhere(session.user.id);
 
   const events = await prisma.event.findMany({
-    where: { hostId: session.user.id },
+    where: accessWhere,
     select: { id: true, title: true },
     orderBy: { updatedAt: "desc" },
   });
@@ -26,7 +28,7 @@ export default async function PeoplePage({
     where: {
       invite: {
         event: {
-          hostId: session.user.id,
+          ...accessWhere,
           ...(eventId ? { id: eventId } : {}),
         },
       },

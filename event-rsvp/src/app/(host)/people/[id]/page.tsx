@@ -17,7 +17,14 @@ export default async function PersonDetailPage({
   const response = await prisma.guestResponse.findFirst({
     where: {
       id,
-      invite: { event: { hostId: session.user.id } },
+      invite: {
+        event: {
+          OR: [
+            { hostId: session.user.id },
+            { members: { some: { userId: session.user.id } } },
+          ],
+        },
+      },
     },
     include: {
       attendances: {

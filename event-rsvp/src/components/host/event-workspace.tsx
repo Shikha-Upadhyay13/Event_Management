@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CeremonyEditor } from "@/components/host/ceremony-editor";
 import { CateringPanel } from "@/components/host/catering-panel";
+import { EventTeamPanel } from "@/components/host/event-team-panel";
 import { InviteEditor } from "@/components/host/invite-editor";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { ShareInviteBar } from "@/components/host/share-invite-bar";
@@ -32,12 +33,19 @@ type Response = {
   attendances: Attendance[];
 };
 
+type TeamMember = {
+  id: string;
+  role: "OWNER" | "EDITOR" | "VIEWER";
+  user: { id: string; email: string; name: string | null };
+};
+
 const TABS = [
   "overview",
   "ceremonies",
   "invite",
   "catering",
   "replies",
+  "team",
 ] as const;
 
 type Tab = (typeof TABS)[number];
@@ -52,6 +60,12 @@ export function EventWorkspace({
   emailConfigured,
   posterAiEnabled,
   hasAiPoster,
+  members,
+  currentUserId,
+  hostId,
+  canEdit,
+  canManageTeam,
+  whatsappCloudConfigured,
 }: {
   event: {
     id: string;
@@ -77,6 +91,12 @@ export function EventWorkspace({
   emailConfigured: boolean;
   posterAiEnabled: boolean;
   hasAiPoster: boolean;
+  members: TeamMember[];
+  currentUserId: string;
+  hostId: string;
+  canEdit: boolean;
+  canManageTeam: boolean;
+  whatsappCloudConfigured: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("overview");
 
@@ -96,6 +116,11 @@ export function EventWorkspace({
           <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-hover)]">
             {EVENT_TYPE_LABELS[event.eventType]}
           </span>
+          {!canEdit ? (
+            <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+              View only
+            </span>
+          ) : null}
         </div>
         <p className="text-[var(--muted)]">
           {[event.coupleNames, event.city].filter(Boolean).join(" · ") ||
@@ -183,28 +208,51 @@ export function EventWorkspace({
               <ReplyDigestBar
                 eventId={event.id}
                 emailConfigured={emailConfigured}
+                whatsappCloudConfigured={whatsappCloudConfigured}
               />
             </div>
           </div>
         </div>
       )}
 
-      {tab === "ceremonies" && (
-        <CeremonyEditor eventId={event.id} ceremonies={event.ceremonies} />
-      )}
+      {tab === "ceremonies" &&
+        (canEdit ? (
+          <CeremonyEditor eventId={event.id} ceremonies={event.ceremonies} />
+        ) : (
+          <ReadOnlyCeremonies
+            ceremonies={event.ceremonies}
+            wedding={event.eventType === "WEDDING"}
+          />
+        ))}
 
       {tab === "invite" && event.invite && inviteUrl && (
         <div className="grid gap-8 lg:grid-cols-2">
-          <InviteEditor
-            eventId={event.id}
-            message={event.invite.message ?? ""}
-            posterTheme={event.invite.posterTheme}
-            isActive={event.invite.isActive}
-            title={event.title}
-            inviteUrl={inviteUrl}
-            posterAiEnabled={posterAiEnabled}
-            hasAiPoster={hasAiPoster}
-          />
+          {canEdit ? (
+            <InviteEditor
+              eventId={event.id}
+              message={event.invite.message ?? ""}
+              posterTheme={event.invite.posterTheme}
+              isActive={event.invite.isActive}
+              title={event.title}
+              inviteUrl={inviteUrl}
+              posterAiEnabled={posterAiEnabled}
+              hasAiPoster={hasAiPoster}
+            />
+          ) : (
+            <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-5 text-sm shadow-[var(--shadow-sm)]">
+              <p className="text-[var(--muted)]">Invite message</p>
+              <p className="mt-2 whitespace-pre-wrap text-[var(--foreground)]">
+                {event.invite.message || "No message yet."}
+              </p>
+              <p className="mt-4 text-[var(--muted)]">
+                Theme: {event.invite.posterTheme} ·{" "}
+                {event.invite.isActive ? "Accepting replies" : "Closed"}
+              </p>
+              <p className="mt-2 text-xs text-[var(--muted)]">
+                View-only access — ask an owner to grant editor.
+              </p>
+            </div>
+          )}
           {posterUrl && (
             <div>
               <p className="mb-3 text-sm text-[var(--muted)]">Poster preview</p>
@@ -233,6 +281,7 @@ export function EventWorkspace({
           <ReplyDigestBar
             eventId={event.id}
             emailConfigured={emailConfigured}
+            whatsappCloudConfigured={whatsappCloudConfigured}
           />
           {responses.length === 0 ? (
             <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
@@ -275,6 +324,49 @@ export function EventWorkspace({
           )}
         </div>
       )}
+
+      {tab === "team" && (
+        <EventTeamPanel
+          eventId={event.id}
+          members={members}
+          currentUserId={currentUserId}
+          canManage={canManageTeam}
+          hostId={hostId}
+        />
+      )}
+    </div>
+  );
+}
+
+function ReadOnlyCeremonies({
+  ceremonies,
+  wedding,
+}: {
+  ceremonies: Ceremony[];
+  wedding: boolean;
+}) {
+  return (
+    <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-5 shadow-[var(--shadow-sm)]">
+      <h2 className="font-[family-name:var(--font-display)] text-xl">
+        {wedding ? "Ceremonies" : "Segments"}
+      </h2>
+      <p className="mt-1 text-sm text-[var(--muted)]">
+        View-only access — ask an owner to grant editor.
+      </p>
+      <ul className="mt-4 divide-y divide-[var(--border)]">
+        {ceremonies.map((ceremony) => (
+          <li key={ceremony.id} className="py-3 text-sm">
+            <p className="font-medium">{ceremony.label}</p>
+            <p className="text-[var(--muted)]">
+              {[ceremony.venue, ceremony.startsAt
+                ? new Date(ceremony.startsAt).toLocaleString("en-IN")
+                : null]
+                .filter(Boolean)
+                .join(" · ") || "Venue and time not set"}
+            </p>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

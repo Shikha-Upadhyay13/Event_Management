@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
+import { accessibleEventsWhere } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 
 export default async function DashboardPage() {
@@ -12,10 +13,15 @@ export default async function DashboardPage() {
   }
 
   const events = await prisma.event.findMany({
-    where: { hostId: session.user.id },
+    where: accessibleEventsWhere(session.user.id),
     orderBy: { createdAt: "desc" },
     include: {
       invite: true,
+      members: {
+        where: { userId: session.user.id },
+        select: { role: true },
+        take: 1,
+      },
       _count: { select: { ceremonies: true } },
     },
   });
@@ -69,6 +75,11 @@ export default async function DashboardPage() {
                   {EVENT_TYPE_LABELS[event.eventType]} ·{" "}
                   {event.city || "City not set"} · {event._count.ceremonies}{" "}
                   segments
+                  {event.members[0]?.role && event.members[0].role !== "OWNER"
+                    ? ` · ${event.members[0].role.toLowerCase()}`
+                    : event.hostId !== session.user.id
+                      ? " · shared"
+                      : ""}
                 </p>
               </Link>
             </li>
