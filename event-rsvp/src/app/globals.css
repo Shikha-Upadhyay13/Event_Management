@@ -378,12 +378,28 @@ textarea:focus-visible {
   animation: landing-sheet-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
-.landing-section-ink {
+/* Strict landing rhythm: light → dark → light → dark */
+.landing-tone-light {
   background:
-    radial-gradient(circle at top right, rgba(15, 107, 92, 0.45), transparent 42%),
-    radial-gradient(circle at bottom left, rgba(201, 131, 42, 0.22), transparent 36%),
+    radial-gradient(circle at 12% 0%, rgba(13, 107, 92, 0.08), transparent 38%),
+    #f7f1e6;
+  color: var(--ink);
+}
+
+.landing-tone-dark {
+  background:
+    radial-gradient(circle at top right, rgba(15, 107, 92, 0.4), transparent 42%),
+    radial-gradient(circle at bottom left, rgba(201, 131, 42, 0.18), transparent 36%),
     #152029;
   color: #fffcf7;
+}
+
+.landing-tone-dark .landing-muted {
+  color: rgba(255, 252, 247, 0.7);
+}
+
+.landing-tone-light .landing-muted {
+  color: var(--muted);
 }
 
 .landing-section-glow {
@@ -394,23 +410,17 @@ textarea:focus-visible {
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 90%);
 }
 
-.landing-section-warm {
+.dark .landing-tone-light {
   background:
-    radial-gradient(circle at 10% 20%, rgba(13, 107, 92, 0.12), transparent 40%),
-    linear-gradient(180deg, #f7f1e6 0%, #efe6d6 100%);
+    radial-gradient(circle at 12% 0%, rgba(43, 184, 154, 0.1), transparent 38%),
+    #1a2028;
+  color: var(--foreground);
 }
 
-.landing-section-band {
+.dark .landing-tone-dark {
   background:
-    radial-gradient(circle at 80% 0%, rgba(13, 107, 92, 0.14), transparent 35%),
-    linear-gradient(180deg, #f3eee4 0%, #e8f1ec 100%);
-}
-
-.dark .landing-section-warm,
-.dark .landing-section-band {
-  background:
-    radial-gradient(circle at 10% 20%, rgba(43, 184, 154, 0.12), transparent 40%),
-    linear-gradient(180deg, #151a21 0%, #12161c 100%);
+    radial-gradient(circle at top right, rgba(43, 184, 154, 0.22), transparent 42%),
+    #0e1218;
 }
 
 @media (prefers-reduced-motion: reduce) {

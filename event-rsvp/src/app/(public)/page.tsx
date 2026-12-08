@@ -10,7 +10,8 @@ export default async function HomePage() {
 
   return (
     <div className="landing-page">
-      <section className="relative isolate min-h-[calc(100vh-4rem)] overflow-hidden">
+      {/* 1 · LIGHT */}
+      <section className="landing-tone-light relative isolate min-h-[calc(100vh-4rem)] overflow-hidden">
         <div className="absolute inset-0">
           <Image
             src="/marketing/landing-hero.jpg"
@@ -24,7 +25,7 @@ export default async function HomePage() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(105deg, color-mix(in srgb, var(--background) 94%, transparent) 0%, color-mix(in srgb, var(--background) 82%, transparent) 36%, color-mix(in srgb, var(--background) 28%, transparent) 68%, transparent 100%), linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--background) 72%, transparent) 100%)",
+                "linear-gradient(105deg, #f7f1e6 0%, rgba(247,241,230,0.92) 34%, rgba(247,241,230,0.45) 62%, transparent 100%), linear-gradient(180deg, transparent 60%, #f7f1e6 100%)",
             }}
           />
         </div>
@@ -36,7 +37,7 @@ export default async function HomePage() {
           <h1 className="landing-rise landing-rise-delay-1 mt-5 max-w-2xl font-[family-name:var(--font-display)] text-3xl leading-[1.15] text-[var(--ink)] sm:text-4xl lg:text-[2.75rem]">
             End-to-end event planning — from gather count to a successful day.
           </h1>
-          <p className="landing-rise landing-rise-delay-2 mt-5 max-w-xl text-lg leading-relaxed text-[var(--muted)]">
+          <p className="landing-rise landing-rise-delay-2 landing-muted mt-5 max-w-xl text-lg leading-relaxed">
             Built for hosts and event planners. Start with accurate guest and
             meal counts, then plan rituals, vendors, and timelines in one
             workspace — without making guests create accounts.
@@ -56,9 +57,10 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* 2 · DARK */}
       <section
         id="journey"
-        className="landing-section-ink scroll-mt-24 relative overflow-hidden"
+        className="landing-tone-dark scroll-mt-24 relative overflow-hidden"
       >
         <div className="landing-section-glow pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -68,7 +70,7 @@ export default async function HomePage() {
           <h2 className="mt-3 max-w-3xl font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--surface)] sm:text-4xl">
             Gather count is the beginning — planning makes the event succeed
           </h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
+          <p className="landing-muted mt-4 max-w-2xl text-base leading-relaxed">
             Most families still invite on WhatsApp, guess headcount, scramble
             for vendors, and juggle rituals on scattered notes. GatherCount
             closes that loop: guest intent first, then rituals, vendors, and
@@ -107,7 +109,7 @@ export default async function HomePage() {
                 <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl text-[var(--surface)]">
                   {item.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-white/65">
+                <p className="landing-muted mt-3 text-sm leading-relaxed">
                   {item.body}
                 </p>
               </li>
@@ -116,38 +118,33 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section
-        id="platform"
-        className="landing-section-warm scroll-mt-24 relative overflow-hidden"
-      >
-        <div className="pointer-events-none absolute inset-0 opacity-50">
-          <Image
-            src="/marketing/landing-planning.jpg"
-            alt=""
-            fill
-            className="object-cover object-center"
-            sizes="100vw"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, color-mix(in srgb, var(--background) 92%, transparent) 0%, color-mix(in srgb, var(--background) 78%, transparent) 45%, color-mix(in srgb, var(--background) 55%, transparent) 100%)",
-            }}
-          />
-        </div>
-        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <p className="text-sm font-medium tracking-[0.16em] text-[var(--accent)] uppercase">
-            Platform
-          </p>
-          <h2 className="mt-3 max-w-3xl font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
-            One workspace for hosts and event planners
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--muted)]">
-            Whether you are the family hosting or the planner coordinating
-            vendors, GatherCount keeps guest answers, ritual plans, and vendor
-            shortlists attached to the same event.
-          </p>
+      {/* 3 · LIGHT */}
+      <section id="platform" className="landing-tone-light scroll-mt-24">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+            <div>
+              <p className="text-sm font-medium tracking-[0.16em] text-[var(--accent)] uppercase">
+                Platform
+              </p>
+              <h2 className="mt-3 max-w-xl font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
+                One workspace for hosts and event planners
+              </h2>
+              <p className="landing-muted mt-4 max-w-xl text-lg leading-relaxed">
+                Whether you are the family hosting or the planner coordinating
+                vendors, GatherCount keeps guest answers, ritual plans, and
+                vendor shortlists attached to the same event.
+              </p>
+            </div>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-[var(--border)] shadow-[var(--shadow-md)]">
+              <Image
+                src="/marketing/landing-planning.jpg"
+                alt="Event planning notes beside ritual setup"
+                fill
+                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 40vw"
+              />
+            </div>
+          </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
@@ -177,12 +174,12 @@ export default async function HomePage() {
             ].map((feature) => (
               <div
                 key={feature.title}
-                className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/92 px-5 py-6 shadow-[var(--shadow-md)] backdrop-blur-sm"
+                className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-6 shadow-[var(--shadow-sm)]"
               >
                 <h3 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
                   {feature.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
+                <p className="landing-muted mt-3 text-sm leading-relaxed">
                   {feature.body}
                 </p>
               </div>
@@ -191,9 +188,10 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* 4 · DARK */}
       <section
         id="events"
-        className="landing-section-ink scroll-mt-24 relative overflow-hidden"
+        className="landing-tone-dark scroll-mt-24 relative overflow-hidden"
       >
         <div className="landing-section-glow pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -203,7 +201,7 @@ export default async function HomePage() {
           <h2 className="mt-3 max-w-3xl font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--surface)] sm:text-4xl">
             Weddings, birthdays, corporate — same planning spine
           </h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">
+          <p className="landing-muted mt-4 max-w-2xl text-base leading-relaxed">
             Different rituals, same need: know who is coming, what they eat, who
             is supplying, and when each moment starts.
           </p>
@@ -232,7 +230,7 @@ export default async function HomePage() {
                 <h3 className="font-[family-name:var(--font-display)] text-2xl text-[var(--surface)]">
                   {item.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-white/70">
+                <p className="landing-muted mt-3 text-sm leading-relaxed">
                   {item.body}
                 </p>
               </div>
@@ -241,7 +239,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="landing-section-warm border-t border-[var(--border)]">
+      {/* 5 · LIGHT */}
+      <section className="landing-tone-light">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
             <p className="text-sm font-medium tracking-[0.16em] text-[var(--accent)] uppercase">
@@ -250,12 +249,12 @@ export default async function HomePage() {
             <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
               Stop guessing before you plan everything else
             </h2>
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-[var(--muted)]">
+            <p className="landing-muted mt-4 max-w-md text-lg leading-relaxed">
               Over-ordering starts with vague headcounts. Lock guest intent and
               meal mix early — then rituals, vendors, and timing have numbers
               they can trust.
             </p>
-            <ul className="mt-6 space-y-3 text-sm text-[var(--foreground)]">
+            <ul className="mt-6 space-y-3 text-sm text-[var(--ink)]">
               {[
                 "Per-ceremony confirmed and maybe counts",
                 "Meal mix split the way kitchens actually cook",
@@ -307,9 +306,10 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* 6 · DARK */}
       <section
         id="pricing"
-        className="landing-section-ink scroll-mt-24 relative overflow-hidden"
+        className="landing-tone-dark scroll-mt-24 relative overflow-hidden"
       >
         <div className="landing-section-glow pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -319,7 +319,7 @@ export default async function HomePage() {
           <h2 className="mt-3 max-w-2xl font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--surface)] sm:text-4xl">
             Free to plan. Guests never pay.
           </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/70">
+          <p className="landing-muted mt-4 max-w-2xl text-lg leading-relaxed">
             Sign in as a host or event planner, create events, invite your team,
             and run the full loop — gather count through vendors and timing —
             without charging your guests an account.
@@ -358,13 +358,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <footer className="border-t border-[var(--border)] bg-[var(--surface)]">
+      {/* 7 · LIGHT */}
+      <footer className="landing-tone-light border-t border-[var(--border)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="font-[family-name:var(--font-display)] text-lg text-[var(--ink)]">
               GatherCount
             </p>
-            <p className="mt-1 text-sm text-[var(--muted)]">
+            <p className="landing-muted mt-1 text-sm">
               End-to-end event planning for hosts and planners
             </p>
           </div>
