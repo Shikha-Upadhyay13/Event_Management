@@ -33,7 +33,7 @@ export default async function LoginPage({
   const errorMessage = loginErrorMessage(params.error);
 
   return (
-    <div className="-mx-0 min-h-[calc(100vh-4rem)] lg:grid lg:grid-cols-2">
+    <div className="min-h-screen lg:grid lg:grid-cols-2">
       <aside className="relative hidden overflow-hidden bg-[var(--ink)] px-10 py-12 text-[var(--surface)] lg:flex lg:flex-col lg:justify-between">
         <div
           className="pointer-events-none absolute inset-0 opacity-50"
