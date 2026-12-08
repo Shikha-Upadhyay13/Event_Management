@@ -31,12 +31,13 @@ export async function buildHostContext(userId: string) {
   );
 
   const eventBlocks = [];
+  let matchSlots = 2;
   for (const event of events) {
     const catering = await getEventCatering(event.id);
     if (!catering) continue;
 
     const households =
-      catering.event.invite?.responses.slice(0, 40).map((response) => ({
+      catering.event.invite?.responses.slice(0, 25).map((response) => ({
         id: response.id,
         name: response.respondentName,
         phone: response.phone,
@@ -55,9 +56,20 @@ export async function buildHostContext(userId: string) {
         }),
       })) ?? [];
 
-    const match = await getVendorMatchesForEvent(event.id, userId, {
-      limit: 6,
-    });
+    let vendorMatch = null;
+    if (matchSlots > 0) {
+      matchSlots -= 1;
+      const match = await getVendorMatchesForEvent(event.id, userId, {
+        limit: 5,
+      });
+      vendorMatch = match
+        ? {
+            summary: describeMatchProfile(match.profile),
+            suggestedBudget: BUDGET_BAND_LABELS[match.profile.suggestedBudget],
+            shortlist: match.matches.map(compactVendorForAssistant),
+          }
+        : null;
+    }
 
     eventBlocks.push({
       id: event.id,
@@ -83,13 +95,7 @@ export async function buildHostContext(userId: string) {
         child: s.meals.CHILD,
         guarantee: s.recommendedGuarantee,
       })),
-      vendorMatch: match
-        ? {
-            summary: describeMatchProfile(match.profile),
-            suggestedBudget: BUDGET_BAND_LABELS[match.profile.suggestedBudget],
-            shortlist: match.matches.map(compactVendorForAssistant),
-          }
-        : null,
+      vendorMatch,
       households,
     });
   }
@@ -98,7 +104,7 @@ export async function buildHostContext(userId: string) {
     prisma.vendor.findMany({
       where: { isActive: true },
       orderBy: [{ isFeatured: "desc" }, { name: "asc" }],
-      take: 40,
+      take: 24,
       select: {
         name: true,
         slug: true,

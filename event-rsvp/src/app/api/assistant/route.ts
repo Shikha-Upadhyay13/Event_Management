@@ -60,14 +60,27 @@ export async function POST(req: Request) {
       abortSignal: req.signal,
     });
 
-    return result.toUIMessageStreamResponse();
+    return result.toUIMessageStreamResponse({
+      onError: (error) => {
+        const message = error instanceof Error ? error.message : String(error);
+        if (/decommissioned|deprecated|not found|does not exist|model/i.test(message)) {
+          return "The Groq model is unavailable. Set GROQ_MODEL to openai/gpt-oss-120b (or another live model) and redeploy.";
+        }
+        if (/rate|429/i.test(message)) {
+          return "Groq rate limit hit. Wait a moment and try again.";
+        }
+        return message.slice(0, 240) || "Assistant failed to respond. Try again shortly.";
+      },
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return Response.json(
       {
-        error: message.includes("rate")
-          ? "Groq rate limit hit. Wait a moment and try again."
-          : "Assistant failed to respond. Try again shortly.",
+        error: /decommissioned|deprecated|not found|does not exist/i.test(message)
+          ? "The Groq model is unavailable. Set GROQ_MODEL to openai/gpt-oss-120b and redeploy."
+          : message.includes("rate")
+            ? "Groq rate limit hit. Wait a moment and try again."
+            : message.slice(0, 240) || "Assistant failed to respond. Try again shortly.",
       },
       { status: 500 },
     );
