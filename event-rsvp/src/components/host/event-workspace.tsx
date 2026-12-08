@@ -7,7 +7,9 @@ import { CateringPanel } from "@/components/host/catering-panel";
 import { InviteEditor } from "@/components/host/invite-editor";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { ShareInviteBar } from "@/components/host/share-invite-bar";
+import type { EventType } from "@prisma/client";
 import type { CeremonyCateringSummary } from "@/lib/catering";
+import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { cn } from "@/lib/utils";
 
 type Ceremony = {
@@ -54,6 +56,7 @@ export function EventWorkspace({
   event: {
     id: string;
     title: string;
+    eventType: EventType;
     coupleNames: string | null;
     city: string | null;
     startsOn: Date | string | null;
@@ -86,12 +89,17 @@ export function EventWorkspace({
           </Link>{" "}
           / {event.title}
         </p>
-        <h1 className="mt-1 font-[family-name:var(--font-display)] text-3xl">
-          {event.title}
-        </h1>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl">
+            {event.title}
+          </h1>
+          <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-hover)]">
+            {EVENT_TYPE_LABELS[event.eventType]}
+          </span>
+        </div>
         <p className="text-[var(--muted)]">
           {[event.coupleNames, event.city].filter(Boolean).join(" · ") ||
-            "Add couple names and city in Invite"}
+            "Add names and city on the invite"}
         </p>
       </div>
 
@@ -124,7 +132,9 @@ export function EventWorkspace({
             </p>
           </div>
           <div className="gc-panel p-5">
-            <p className="text-sm text-[var(--muted)]">Ceremonies</p>
+            <p className="text-sm text-[var(--muted)]">
+              {event.eventType === "WEDDING" ? "Ceremonies" : "Segments"}
+            </p>
             <p className="mt-1 text-3xl font-semibold tracking-tight">
               {event.ceremonies.length}
             </p>
@@ -138,7 +148,11 @@ export function EventWorkspace({
           <div className="gc-panel p-5 sm:col-span-3">
             <p className="text-sm text-[var(--muted)]">Next steps</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-[var(--foreground)]">
-              <li>Edit ceremony venues and times</li>
+              <li>
+                Edit{" "}
+                {event.eventType === "WEDDING" ? "ceremony" : "segment"} venues
+                and times
+              </li>
               <li>Share the invite link on WhatsApp</li>
               <li>Watch catering counts fill in, then download CSV</li>
               <li>Match curated vendors to your peak plate count</li>

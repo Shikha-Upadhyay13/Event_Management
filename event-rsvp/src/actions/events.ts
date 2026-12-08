@@ -2,9 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { EventStatus } from "@prisma/client";
+import { EventStatus, EventType } from "@prisma/client";
 import { auth } from "@/auth";
-import { DEFAULT_WEDDING_CEREMONIES } from "@/lib/ceremonies";
+import {
+  defaultCeremoniesForEventType,
+  defaultInviteMessage,
+  defaultPosterTheme,
+} from "@/lib/ceremonies";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { assertEventOwner, requireOwnedEvent } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
@@ -33,6 +37,7 @@ export async function createEventAction(
     const userId = await requireUserId();
     const parsed = createEventSchema.safeParse({
       title: formData.get("title"),
+      eventType: formData.get("eventType") || EventType.WEDDING,
       coupleNames: formData.get("coupleNames") || "",
       city: formData.get("city") || "",
       startsOn: formData.get("startsOn") || "",
@@ -45,19 +50,21 @@ export async function createEventAction(
 
     const data = parsed.data;
     const startsOn = data.startsOn ? new Date(data.startsOn) : null;
+    const ceremonies = defaultCeremoniesForEventType(data.eventType);
 
     const event = await withDbRetry(() =>
       prisma.event.create({
         data: {
           hostId: userId,
           title: data.title,
+          eventType: data.eventType,
           coupleNames: data.coupleNames || null,
           city: data.city || null,
           startsOn,
           status: EventStatus.ACTIVE,
           ceremonies: data.includeDefaults
             ? {
-                create: DEFAULT_WEDDING_CEREMONIES.map((c) => ({
+                create: ceremonies.map((c) => ({
                   type: c.type,
                   label: c.label,
                   sortOrder: c.sortOrder,
@@ -68,10 +75,11 @@ export async function createEventAction(
           invite: {
             create: {
               publicToken: createPublicToken(),
-              message: data.coupleNames
-                ? `You are invited to celebrate ${data.coupleNames}.`
-                : "You are invited. Please tell us if you can join, and what your household prefers to eat.",
-              posterTheme: "marigold",
+              message: defaultInviteMessage({
+                eventType: data.eventType,
+                peopleNames: data.coupleNames,
+              }),
+              posterTheme: defaultPosterTheme(data.eventType),
               isActive: true,
             },
           },
@@ -92,13 +100,10 @@ export async function createEventAction(
       throw error;
     }
     if (error instanceof Error && error.message === "Unauthorized") {
-      return { error: "Please sign in again, then create the wedding." };
+      return { error: "Please sign in again, then create the event." };
     }
     return {
-      error: friendlyDbError(
-        error,
-        "Could not create the wedding. Try again.",
-      ),
+      error: friendlyDbError(error, "Could not create the event. Try again."),
     };
   }
 }

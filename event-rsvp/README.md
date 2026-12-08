@@ -147,4 +147,4 @@ Optional env:
 
 ## Still later
 
-Birthday/corporate templates (v4), WhatsApp Business API, multi-host roles, payments, self-serve account deletion.
+WhatsApp Business API, multi-host roles, payments, self-serve account deletion.

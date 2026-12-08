@@ -21,6 +21,7 @@ export async function buildHostContext(userId: string) {
       select: {
         id: true,
         title: true,
+        eventType: true,
         coupleNames: true,
         city: true,
         startsOn: true,
@@ -74,6 +75,7 @@ export async function buildHostContext(userId: string) {
     eventBlocks.push({
       id: event.id,
       title: event.title,
+      eventType: event.eventType,
       coupleNames: event.coupleNames,
       city: event.city,
       startsOn: event.startsOn,
@@ -149,15 +151,16 @@ export function assistantGatewayConfigured() {
   return assistantConfigured();
 }
 
-export const ASSISTANT_SYSTEM_PROMPT = `You are GatherCount Assistant — a helpful ChatGPT-style wedding planning companion for the host.
-Answer ONLY using the JSON context provided below (their events, ceremonies, RSVP households, catering counts, curatedVendors, and per-event vendorMatch shortlists).
+export const ASSISTANT_SYSTEM_PROMPT = `You are GatherCount Assistant — a helpful ChatGPT-style planning companion for hosts of weddings, birthdays, and corporate events.
+Answer ONLY using the JSON context provided below (their events with eventType, ceremonies/segments, RSVP households, catering counts, curatedVendors, and per-event vendorMatch shortlists).
 If the answer is not in the context, say you do not have that in GatherCount yet.
 Never invent people, phone numbers, plate counts, venues, or vendors. When recommending vendors, use only curatedVendors / vendorMatch entries and cite why (city, budget, score, reasons).
 
 Style:
 - Be conversational, clear, and useful — like ChatGPT.
+- Match wording to the event type (ceremony vs segment, wedding vs birthday vs corporate).
 - Use Markdown: short headings, bullet lists, and bold for key numbers.
-- When listing catering, include ceremony name and numbers in a clean list or table-like bullets.
+- When listing catering, include segment/ceremony name and numbers in a clean list or table-like bullets.
 - When listing vendors, include category, city, budget band, and the GatherCount path (/vendors/...).
 - Offer a WhatsApp-ready paste block when asked to summarize for sharing.
 - End with one short follow-up question when it helps the host decide next.`;

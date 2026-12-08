@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const createEventSchema = z.object({
   title: z.string().trim().min(2).max(120),
+  eventType: z.enum(["WEDDING", "BIRTHDAY", "CORPORATE"]).default("WEDDING"),
   coupleNames: z.string().trim().max(120).optional().or(z.literal("")),
   city: z.string().trim().max(80).optional().or(z.literal("")),
   startsOn: z.string().optional().or(z.literal("")),

@@ -326,7 +326,7 @@ export function AssistantChat() {
           {messages.length === 0 ? (
             <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
               <h2 className="font-[family-name:var(--font-display)] text-3xl tracking-tight">
-                How can I help with your wedding?
+                How can I help with your event?
               </h2>
               <p className="mt-2 max-w-lg text-sm text-[var(--muted)]">
                 Ask in plain language. I’ll answer from your live guest replies
@@ -450,7 +450,7 @@ export function AssistantChat() {
             )}
           </div>
           <p className="mt-2 text-center text-xs text-[var(--muted)]">
-            Enter to send · Shift+Enter for a new line · Grounded on your wedding data only
+            Enter to send · Shift+Enter for a new line · Grounded on your event data only
           </p>
         </form>
       </section>

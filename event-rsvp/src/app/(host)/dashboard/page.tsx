@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
+import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { prisma } from "@/lib/prisma";
 
 export default async function DashboardPage() {
@@ -27,25 +28,25 @@ export default async function DashboardPage() {
             Your events
           </h1>
           <p className="mt-1 text-[var(--muted)]">
-            Create a wedding, share the invite, and watch catering counts fill
-            in.
+            Weddings, birthdays, or corporate gatherings — share an invite and
+            watch catering counts fill in.
           </p>
         </div>
         <Button asChild>
-          <Link href="/events/new">New wedding</Link>
+          <Link href="/events/new">New event</Link>
         </Button>
       </div>
 
       {events.length === 0 ? (
         <div className="gc-panel border-dashed p-10 text-center">
           <p className="font-[family-name:var(--font-display)] text-xl">
-            No weddings yet
+            No events yet
           </p>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            Start with ceremonies, an invite link, and a catering sheet.
+            Start with a template, an invite link, and a catering sheet.
           </p>
           <Button asChild className="mt-5">
-            <Link href="/events/new">Create your first wedding</Link>
+            <Link href="/events/new">Create your first event</Link>
           </Button>
         </div>
       ) : (
@@ -65,8 +66,9 @@ export default async function DashboardPage() {
                   </span>
                 </div>
                 <p className="mt-2 text-sm text-[var(--muted)]">
+                  {EVENT_TYPE_LABELS[event.eventType]} ·{" "}
                   {event.city || "City not set"} · {event._count.ceremonies}{" "}
-                  ceremonies
+                  segments
                 </p>
               </Link>
             </li>

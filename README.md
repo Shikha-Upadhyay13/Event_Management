@@ -29,7 +29,7 @@ Existing wedding sites and marketplaces focus on discovery, inspiration, or book
 
 | Need | How GatherCount helps |
 |------|------------------------|
-| Multi-ceremony wedding | Create an event with Haldi, Mehendi, Sangeet, Wedding, Reception (customizable) |
+| Event types | Wedding, birthday, or corporate templates with the right segments |
 | Easy guest reply | Share one public invite link (`/i/…`) — guests never create an account |
 | Household answers | Who is coming, party size, per-ceremony attendance, veg / non-veg / Jain / kids |
 | Catering sheet | Live plate counts + configurable buffer (default 7%) + CSV export |
@@ -71,7 +71,7 @@ Host browses curated vendors (and later: match by counts & budget)
 2. **v1.1 — Polish** — edit reply by phone, People, digests, Assistant, settings/2FA *(shipped)*
 3. **v2 — Vendors** — curated city directory *(shipped for Delhi)*
 4. **v3 — Match** — shortlist vendors using live plate counts and budget *(shipped)*
-5. **v4 — Event types** — birthday / corporate on the same shell
+5. **v4 — Event types** — birthday / corporate on the same shell *(shipped)*
 6. **v5 — Ops** — WhatsApp Business API, multi-host roles, payments if needed
 
 ---

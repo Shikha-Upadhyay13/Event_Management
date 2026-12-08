@@ -33,6 +33,7 @@ export default async function EventDetailPage({
       event={{
         id: event.id,
         title: event.title,
+        eventType: event.eventType,
         coupleNames: event.coupleNames,
         city: event.city,
         startsOn: event.startsOn,

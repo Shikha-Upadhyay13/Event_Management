@@ -15,14 +15,14 @@ export default async function HomePage() {
           Know who is coming — and what they will eat — before you tell the caterer.
         </h1>
         <p className="mt-5 max-w-lg text-lg text-[var(--muted)]">
-          Build a digital wedding card for Haldi, Mehendi, Sangeet, Wedding, and
-          Reception. Guests reply once for the household. You get a live catering
-          sheet instead of a guessed headcount.
+          Create a wedding, birthday, or corporate invite. Guests reply once for
+          the household. You get a live catering sheet instead of a guessed
+          headcount.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg">
             <Link href={session ? "/events/new" : "/login"}>
-              {session ? "Create a wedding" : "Start free as a host"}
+              {session ? "Create an event" : "Start free as a host"}
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">

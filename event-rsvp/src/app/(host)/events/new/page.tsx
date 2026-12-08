@@ -16,13 +16,13 @@ export default async function NewEventPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-3xl">
       <Card>
         <CardHeader>
-          <CardTitle>Create a wedding</CardTitle>
+          <CardTitle>Create an event</CardTitle>
           <CardDescription>
-            We set up the usual Indian ceremonies and an invite link you can share
-            on WhatsApp.
+            Choose wedding, birthday, or corporate. We seed the right segments
+            and an invite link you can share on WhatsApp.
           </CardDescription>
         </CardHeader>
         <CardContent>
