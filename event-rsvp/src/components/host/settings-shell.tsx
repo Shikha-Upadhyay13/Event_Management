@@ -96,22 +96,14 @@ export function SettingsShell({
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-[var(--background)] lg:flex-row">
-      <aside className="border-b border-[var(--border)] px-5 py-6 lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
-            Workspace
-          </p>
-          <Link
-            href="/dashboard"
-            className="text-sm text-[var(--accent-hover)] hover:underline"
-          >
-            Back to events
-          </Link>
-        </div>
+      <aside className="flex flex-col border-b border-[var(--border)] px-5 py-6 lg:min-h-screen lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
+        <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
+          Workspace
+        </p>
         <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--foreground)]">
           Settings
         </h1>
-        <nav className="mt-6 flex gap-1 overflow-x-auto lg:flex-col lg:gap-0.5 lg:overflow-visible">
+        <nav className="mt-6 flex gap-1 overflow-x-auto lg:flex-1 lg:flex-col lg:gap-0.5 lg:overflow-visible">
           {nav.map((item) => {
             const active = section === item.id;
             return (
@@ -134,6 +126,12 @@ export function SettingsShell({
             );
           })}
         </nav>
+        <Link
+          href="/dashboard"
+          className="mt-6 inline-flex w-fit items-center text-sm font-medium text-[var(--accent-hover)] hover:underline lg:mt-auto lg:pt-8"
+        >
+          ← Back to events
+        </Link>
       </aside>
 
       <div className="min-w-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
