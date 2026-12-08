@@ -141,6 +141,7 @@ export function EventWorkspace({
               <li>Edit ceremony venues and times</li>
               <li>Share the invite link on WhatsApp</li>
               <li>Watch catering counts fill in, then download CSV</li>
+              <li>Match curated vendors to your peak plate count</li>
             </ol>
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -157,6 +158,12 @@ export function EventWorkspace({
               >
                 View catering
               </button>
+              <Link
+                href={`/vendors/match?eventId=${event.id}`}
+                className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] hover:bg-[var(--surface-hover)]"
+              >
+                Match vendors
+              </Link>
             </div>
             <div className="mt-4">
               <ReplyDigestBar

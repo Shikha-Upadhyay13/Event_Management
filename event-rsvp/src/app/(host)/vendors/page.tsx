@@ -77,18 +77,23 @@ export default async function VendorsPage({
 
   return (
     <div className="space-y-8">
-      <div className="max-w-2xl">
-        <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
-          Curated · v2
-        </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
-          Vendors
-        </h1>
-        <p className="mt-2 text-[var(--muted)]">
-          Hand-picked photographers, caterers, decor, music, and more — starting
-          with Delhi. Filter by city, category, and budget. No marketplace
-          checkout yet.
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl">
+          <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
+            Curated · v2
+          </p>
+          <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
+            Vendors
+          </h1>
+          <p className="mt-2 text-[var(--muted)]">
+            Hand-picked photographers, caterers, decor, music, and more —
+            starting with Delhi. Filter by city, category, and budget — or match
+            to your live RSVP counts.
+          </p>
+        </div>
+        <Button asChild>
+          <Link href="/vendors/match">Match to my event</Link>
+        </Button>
       </div>
 
       <form

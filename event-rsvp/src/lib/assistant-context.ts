@@ -1,6 +1,15 @@
 import { getEventCatering } from "@/lib/catering-query";
 import { withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
+import {
+  compactVendorForAssistant,
+  describeMatchProfile,
+} from "@/lib/vendor-match";
+import { getVendorMatchesForEvent } from "@/lib/vendor-match-query";
+import {
+  BUDGET_BAND_LABELS,
+  VENDOR_CATEGORY_LABELS,
+} from "@/lib/vendors";
 
 /** Compact host-scoped snapshot for grounded chat. Cap keeps prompts small. */
 export async function buildHostContext(userId: string) {
@@ -46,6 +55,10 @@ export async function buildHostContext(userId: string) {
         }),
       })) ?? [];
 
+    const match = await getVendorMatchesForEvent(event.id, userId, {
+      limit: 6,
+    });
+
     eventBlocks.push({
       id: event.id,
       title: event.title,
@@ -70,14 +83,54 @@ export async function buildHostContext(userId: string) {
         child: s.meals.CHILD,
         guarantee: s.recommendedGuarantee,
       })),
+      vendorMatch: match
+        ? {
+            summary: describeMatchProfile(match.profile),
+            suggestedBudget: BUDGET_BAND_LABELS[match.profile.suggestedBudget],
+            shortlist: match.matches.map(compactVendorForAssistant),
+          }
+        : null,
       households,
     });
   }
+
+  const vendors = await withDbRetry(() =>
+    prisma.vendor.findMany({
+      where: { isActive: true },
+      orderBy: [{ isFeatured: "desc" }, { name: "asc" }],
+      take: 40,
+      select: {
+        name: true,
+        slug: true,
+        category: true,
+        city: true,
+        area: true,
+        budgetBand: true,
+        startingPriceInr: true,
+        shortBio: true,
+        phone: true,
+        isFeatured: true,
+      },
+    }),
+  );
 
   return {
     generatedAt: new Date().toISOString(),
     hostUserId: userId,
     events: eventBlocks,
+    curatedVendors: vendors.map((vendor) => ({
+      name: vendor.name,
+      slug: vendor.slug,
+      category: VENDOR_CATEGORY_LABELS[vendor.category],
+      city: vendor.city,
+      area: vendor.area,
+      budget: BUDGET_BAND_LABELS[vendor.budgetBand],
+      startingPriceInr: vendor.startingPriceInr,
+      shortBio: vendor.shortBio,
+      phone: vendor.phone,
+      featured: vendor.isFeatured,
+      path: `/vendors/${vendor.slug}`,
+    })),
   };
 }
 
@@ -91,13 +144,14 @@ export function assistantGatewayConfigured() {
 }
 
 export const ASSISTANT_SYSTEM_PROMPT = `You are GatherCount Assistant — a helpful ChatGPT-style wedding planning companion for the host.
-Answer ONLY using the JSON context provided below (their events, ceremonies, RSVP households, and catering counts).
+Answer ONLY using the JSON context provided below (their events, ceremonies, RSVP households, catering counts, curatedVendors, and per-event vendorMatch shortlists).
 If the answer is not in the context, say you do not have that in GatherCount yet.
-Never invent people, phone numbers, plate counts, venues, or vendors.
+Never invent people, phone numbers, plate counts, venues, or vendors. When recommending vendors, use only curatedVendors / vendorMatch entries and cite why (city, budget, score, reasons).
 
 Style:
 - Be conversational, clear, and useful — like ChatGPT.
 - Use Markdown: short headings, bullet lists, and bold for key numbers.
 - When listing catering, include ceremony name and numbers in a clean list or table-like bullets.
+- When listing vendors, include category, city, budget band, and the GatherCount path (/vendors/...).
 - Offer a WhatsApp-ready paste block when asked to summarize for sharing.
 - End with one short follow-up question when it helps the host decide next.`;

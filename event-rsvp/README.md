@@ -118,6 +118,7 @@ Optional env:
 | `/people` | Household search |
 | `/assistant` | Grounded host chat |
 | `/vendors` | Curated vendor directory |
+| `/vendors/match` | Match vendors to live RSVP counts |
 | `/vendors/[slug]` | Vendor detail + contact |
 | `/settings` | Profile, appearance, auth, 2FA, security |
 | `/api/og/[token]` | Dynamic invite poster |
@@ -146,4 +147,4 @@ Optional env:
 
 ## Still later
 
-Vendor↔RSVP matching (v3), birthday/corporate templates, WhatsApp Business API, multi-host roles, payments, self-serve account deletion.
+Birthday/corporate templates (v4), WhatsApp Business API, multi-host roles, payments, self-serve account deletion.

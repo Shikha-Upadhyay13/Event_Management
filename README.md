@@ -70,7 +70,7 @@ Host browses curated vendors (and later: match by counts & budget)
 1. **v1 — Guest loop** — invites, RSVPs, catering sheet *(shipped)*
 2. **v1.1 — Polish** — edit reply by phone, People, digests, Assistant, settings/2FA *(shipped)*
 3. **v2 — Vendors** — curated city directory *(shipped for Delhi)*
-4. **v3 — Match** — shortlist vendors using live plate counts, date, and budget
+4. **v3 — Match** — shortlist vendors using live plate counts and budget *(shipped)*
 5. **v4 — Event types** — birthday / corporate on the same shell
 6. **v5 — Ops** — WhatsApp Business API, multi-host roles, payments if needed
 

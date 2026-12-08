@@ -25,12 +25,13 @@ const SUGGESTIONS = [
     prompt: "List households that have replied so far, with party sizes.",
   },
   {
-    title: "WhatsApp summary",
-    prompt: "Write a WhatsApp-ready catering summary I can paste to my caterer.",
+    title: "Vendor match",
+    prompt:
+      "Using my live plate counts and city, which curated vendors should I shortlist and why?",
   },
   {
-    title: "Missing replies",
-    prompt: "What do I still need before I can lock catering numbers?",
+    title: "WhatsApp summary",
+    prompt: "Write a WhatsApp-ready catering summary I can paste to my caterer.",
   },
 ] as const;
 

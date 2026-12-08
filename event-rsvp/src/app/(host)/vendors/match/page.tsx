@@ -1,0 +1,284 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth } from "@/auth";
+import { Button } from "@/components/ui/button";
+import { withDbRetry } from "@/lib/db";
+import { prisma } from "@/lib/prisma";
+import { getVendorMatchesForEvent } from "@/lib/vendor-match-query";
+import {
+  describeMatchProfile,
+} from "@/lib/vendor-match";
+import {
+  BUDGET_BAND_LABELS,
+  BUDGET_BANDS,
+  VENDOR_CATEGORIES,
+  VENDOR_CATEGORY_LABELS,
+  formatStartingPrice,
+  isBudgetBand,
+  isVendorCategory,
+} from "@/lib/vendors";
+import { cn } from "@/lib/utils";
+
+export default async function VendorMatchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    eventId?: string;
+    budget?: string;
+    category?: string;
+    cityOnly?: string;
+  }>;
+}) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
+
+  const params = await searchParams;
+  const events = await withDbRetry(() =>
+    prisma.event.findMany({
+      where: { hostId: session.user.id },
+      orderBy: { updatedAt: "desc" },
+      select: { id: true, title: true, city: true },
+    }),
+  );
+
+  const eventId = params.eventId?.trim() || events[0]?.id;
+  const budget =
+    params.budget && isBudgetBand(params.budget) ? params.budget : undefined;
+  const category =
+    params.category && isVendorCategory(params.category)
+      ? params.category
+      : undefined;
+  const cityOnly = params.cityOnly === "1";
+
+  const result =
+    eventId != null
+      ? await getVendorMatchesForEvent(eventId, session.user.id, {
+          preferredBudget: budget,
+          category,
+          requireCity: cityOnly,
+          limit: 15,
+        })
+      : null;
+
+  return (
+    <div className="space-y-8">
+      <div className="max-w-2xl">
+        <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
+          Match · v3
+        </p>
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight">
+          Match vendors to your counts
+        </h1>
+        <p className="mt-2 text-[var(--muted)]">
+          Shortlist from live peak plate guarantees, city, and budget — using
+          only curated GatherCount vendors. No invented listings.
+        </p>
+      </div>
+
+      {events.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-[var(--border)] px-6 py-14 text-center">
+          <p className="font-[family-name:var(--font-display)] text-xl">
+            Create an event first
+          </p>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            Matching uses your RSVP catering sheet.
+          </p>
+          <Button asChild className="mt-5">
+            <Link href="/events/new">New wedding</Link>
+          </Button>
+        </div>
+      ) : (
+        <>
+          <form
+            method="get"
+            className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 p-4 shadow-[var(--shadow-sm)] sm:p-5"
+          >
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <div>
+                <label htmlFor="eventId" className="text-sm text-[var(--muted)]">
+                  Event
+                </label>
+                <select
+                  id="eventId"
+                  name="eventId"
+                  defaultValue={eventId}
+                  className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+                >
+                  {events.map((event) => (
+                    <option key={event.id} value={event.id}>
+                      {event.title}
+                      {event.city ? ` · ${event.city}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="budget" className="text-sm text-[var(--muted)]">
+                  Preferred budget
+                </label>
+                <select
+                  id="budget"
+                  name="budget"
+                  defaultValue={budget ?? result?.profile.suggestedBudget ?? ""}
+                  className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+                >
+                  <option value="">Auto from headcount</option>
+                  {BUDGET_BANDS.map((value) => (
+                    <option key={value} value={value}>
+                      {BUDGET_BAND_LABELS[value]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="category"
+                  className="text-sm text-[var(--muted)]"
+                >
+                  Category
+                </label>
+                <select
+                  id="category"
+                  name="category"
+                  defaultValue={category ?? ""}
+                  className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+                >
+                  <option value="">All categories</option>
+                  {VENDOR_CATEGORIES.map((value) => (
+                    <option key={value} value={value}>
+                      {VENDOR_CATEGORY_LABELS[value]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex items-end">
+                <label className="flex items-center gap-2 pb-2 text-sm text-[var(--foreground)]">
+                  <input
+                    type="checkbox"
+                    name="cityOnly"
+                    value="1"
+                    defaultChecked={cityOnly}
+                    className="h-4 w-4 rounded border-[var(--border)]"
+                  />
+                  Same city only
+                </label>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button type="submit" variant="secondary">
+                Update shortlist
+              </Button>
+              <Button asChild variant="ghost">
+                <Link href="/vendors">Browse all</Link>
+              </Button>
+            </div>
+          </form>
+
+          {result ? (
+            <div className="space-y-5">
+              <div className="rounded-3xl border border-[var(--border)] bg-[var(--accent-soft)]/40 px-5 py-4">
+                <p className="text-sm font-medium text-[var(--foreground)]">
+                  {result.profile.title}
+                </p>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  {describeMatchProfile(result.profile)}
+                  {!budget
+                    ? ` · auto budget ${BUDGET_BAND_LABELS[result.profile.suggestedBudget]}`
+                    : ""}
+                </p>
+                <p className="mt-2 text-xs text-[var(--muted)]">
+                  Meal mix from RSVPs: veg {result.profile.mealMix.veg} ·
+                  non-veg {result.profile.mealMix.nonVeg} · Jain{" "}
+                  {result.profile.mealMix.jain} · child{" "}
+                  {result.profile.mealMix.child}
+                </p>
+              </div>
+
+              {result.matches.length === 0 ? (
+                <div className="rounded-3xl border border-dashed border-[var(--border)] px-6 py-12 text-center text-sm text-[var(--muted)]">
+                  No vendors matched these filters. Broaden budget or turn off
+                  same-city only.
+                </div>
+              ) : (
+                <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 shadow-[var(--shadow-sm)]">
+                  {result.matches.map((match, index) => {
+                    const price = formatStartingPrice(
+                      match.vendor.startingPriceInr,
+                    );
+                    return (
+                      <li key={match.vendor.id}>
+                        <Link
+                          href={`/vendors/${match.vendor.slug}`}
+                          className="flex flex-col gap-3 px-5 py-5 transition-colors hover:bg-[var(--surface-hover)] sm:flex-row sm:justify-between sm:gap-8 sm:px-6"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs font-semibold text-[var(--muted)]">
+                                #{index + 1}
+                              </span>
+                              <h2 className="font-[family-name:var(--font-display)] text-xl">
+                                {match.vendor.name}
+                              </h2>
+                              <span
+                                className={cn(
+                                  "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                                  "bg-[var(--surface-muted)] text-[var(--foreground)]",
+                                )}
+                              >
+                                score {match.score}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-sm text-[var(--muted)]">
+                              {VENDOR_CATEGORY_LABELS[match.vendor.category]} ·{" "}
+                              {match.vendor.city}
+                              {match.vendor.area
+                                ? ` · ${match.vendor.area}`
+                                : ""}{" "}
+                              · {BUDGET_BAND_LABELS[match.vendor.budgetBand]}
+                            </p>
+                            <ul className="mt-3 space-y-1">
+                              {match.reasons.map((reason) => (
+                                <li
+                                  key={reason}
+                                  className="flex gap-2 text-sm text-[var(--muted)]"
+                                >
+                                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                                  {reason}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div className="shrink-0 sm:text-right">
+                            {price ? (
+                              <p className="text-sm text-[var(--muted)]">
+                                From {price}
+                                {match.vendor.category === "CATERING"
+                                  ? " / plate"
+                                  : ""}
+                              </p>
+                            ) : null}
+                            {match.estimatedCateringSpendInr != null ? (
+                              <p className="mt-1 text-sm font-medium text-[var(--foreground)]">
+                                ~₹
+                                {match.estimatedCateringSpendInr.toLocaleString(
+                                  "en-IN",
+                                )}{" "}
+                                peak
+                              </p>
+                            ) : null}
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
