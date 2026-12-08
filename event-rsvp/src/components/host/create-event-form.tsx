@@ -94,15 +94,15 @@ export function CreateEventForm() {
           />
         </div>
       </div>
+
       <input type="hidden" name="includeDefaults" value="true" />
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-6">
+
+      <div className="space-y-4 border-t border-[var(--border)] pt-6">
         <p className="text-sm text-[var(--muted)]">{option.segmentsBlurb}</p>
-        <div className="flex flex-col items-stretch gap-3 sm:items-end">
-          {state?.error && <FormMessage message={state.error} tone="error" />}
-          <SubmitButton size="lg" pendingLabel="Creating…">
-            Create {option.label.toLowerCase()} event
-          </SubmitButton>
-        </div>
+        {state?.error && <FormMessage message={state.error} tone="error" />}
+        <SubmitButton size="lg" className="w-full sm:w-auto" pendingLabel="Creating…">
+          Create {option.label.toLowerCase()} event
+        </SubmitButton>
       </div>
     </form>
   );

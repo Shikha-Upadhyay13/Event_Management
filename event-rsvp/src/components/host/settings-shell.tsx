@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { ProfileForm } from "@/components/host/profile-form";
 import { TwoFactorSettings } from "@/components/host/two-factor-settings";
@@ -94,11 +95,19 @@ export function SettingsShell({
   ];
 
   return (
-    <div className="-mx-4 -my-6 flex min-h-[calc(100vh-4rem)] w-[calc(100%+2rem)] flex-col bg-[var(--background)] lg:-mx-8 lg:-my-8 lg:w-[calc(100%+4rem)] lg:flex-row">
-      <aside className="border-b border-[var(--border)] px-5 py-6 lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
-        <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
-          Workspace
-        </p>
+    <div className="flex min-h-screen w-full flex-col bg-[var(--background)] lg:flex-row">
+      <aside className="border-b border-[var(--border)] px-5 py-6 lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
+            Workspace
+          </p>
+          <Link
+            href="/dashboard"
+            className="text-sm text-[var(--accent-hover)] hover:underline"
+          >
+            Back to events
+          </Link>
+        </div>
         <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--foreground)]">
           Settings
         </h1>

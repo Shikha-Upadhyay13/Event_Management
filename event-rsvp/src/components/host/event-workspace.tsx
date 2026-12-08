@@ -149,61 +149,97 @@ export function EventWorkspace({
       </div>
 
       {tab === "overview" && (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="gc-panel p-5">
-            <p className="text-sm text-[var(--muted)]">Household replies</p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight">
-              {responseCount}
-            </p>
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="gc-panel p-5">
+              <p className="text-sm text-[var(--muted)]">Household replies</p>
+              <p className="mt-1 text-3xl font-semibold tracking-tight">
+                {responseCount}
+              </p>
+            </div>
+            <div className="gc-panel p-5">
+              <p className="text-sm text-[var(--muted)]">
+                {event.eventType === "WEDDING" ? "Ceremonies" : "Segments"}
+              </p>
+              <p className="mt-1 text-3xl font-semibold tracking-tight">
+                {event.ceremonies.length}
+              </p>
+            </div>
+            <div className="gc-panel p-5">
+              <p className="text-sm text-[var(--muted)]">Invite</p>
+              <p className="mt-1 text-lg font-semibold text-[var(--accent-hover)]">
+                {event.invite?.isActive ? "Accepting replies" : "Closed"}
+              </p>
+            </div>
           </div>
-          <div className="gc-panel p-5">
-            <p className="text-sm text-[var(--muted)]">
-              {event.eventType === "WEDDING" ? "Ceremonies" : "Segments"}
+
+          <div>
+            <h2 className="font-[family-name:var(--font-display)] text-xl">
+              Next steps
+            </h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Jump into the part of the event you need next.
             </p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight">
-              {event.ceremonies.length}
-            </p>
-          </div>
-          <div className="gc-panel p-5">
-            <p className="text-sm text-[var(--muted)]">Invite</p>
-            <p className="mt-1 text-lg font-semibold text-[var(--accent-hover)]">
-              {event.invite?.isActive ? "Accepting replies" : "Closed"}
-            </p>
-          </div>
-          <div className="gc-panel p-5 sm:col-span-3">
-            <p className="text-sm text-[var(--muted)]">Next steps</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-[var(--foreground)]">
-              <li>
-                Edit{" "}
-                {event.eventType === "WEDDING" ? "ceremony" : "segment"} venues
-                and times
-              </li>
-              <li>Share the invite link on WhatsApp</li>
-              <li>Watch catering counts fill in, then download CSV</li>
-              <li>Match curated vendors to your peak plate count</li>
-            </ol>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <button
                 type="button"
-                className="rounded-md bg-[var(--accent)] px-3 py-2 text-sm text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]"
-                onClick={() => setTab("invite")}
+                onClick={() => setTab("ceremonies")}
+                className="gc-panel-interactive p-4 text-left"
               >
-                Open invite
+                <p className="text-sm font-semibold text-[var(--foreground)]">
+                  Set venues & times
+                </p>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  Edit{" "}
+                  {event.eventType === "WEDDING" ? "ceremony" : "segment"}{" "}
+                  details before sharing.
+                </p>
               </button>
               <button
                 type="button"
-                className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] hover:bg-[var(--surface-hover)]"
-                onClick={() => setTab("catering")}
+                onClick={() => setTab("invite")}
+                className="gc-panel-interactive p-4 text-left"
               >
-                View catering
+                <p className="text-sm font-semibold text-[var(--foreground)]">
+                  Share the invite
+                </p>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  Copy the link or open WhatsApp with your poster.
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("catering")}
+                className="gc-panel-interactive p-4 text-left"
+              >
+                <p className="text-sm font-semibold text-[var(--foreground)]">
+                  Check catering
+                </p>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  Watch plate counts and download the CSV.
+                </p>
               </button>
               <Link
                 href={`/vendors/match?eventId=${event.id}`}
-                className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] hover:bg-[var(--surface-hover)]"
+                className="gc-panel-interactive p-4"
               >
-                Match vendors
+                <p className="text-sm font-semibold text-[var(--foreground)]">
+                  Match vendors
+                </p>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  Shortlist vendors against your peak plate count.
+                </p>
               </Link>
             </div>
+          </div>
+
+          <div className="gc-panel p-5">
+            <p className="text-sm font-medium text-[var(--foreground)]">
+              Reply digest
+            </p>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Copy a WhatsApp summary or email yourself the latest replies.
+            </p>
             <div className="mt-4">
               <ReplyDigestBar
                 eventId={event.id}
@@ -226,44 +262,52 @@ export function EventWorkspace({
         ))}
 
       {tab === "invite" && event.invite && inviteUrl && (
-        <div className="grid gap-8 lg:grid-cols-2">
-          {canEdit ? (
-            <InviteEditor
-              eventId={event.id}
-              message={event.invite.message ?? ""}
-              posterTheme={event.invite.posterTheme}
-              isActive={event.invite.isActive}
-              title={event.title}
-              inviteUrl={inviteUrl}
-              posterAiEnabled={posterAiEnabled}
-              hasAiPoster={hasAiPoster}
-            />
-          ) : (
-            <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-5 text-sm shadow-[var(--shadow-sm)]">
-              <p className="text-[var(--muted)]">Invite message</p>
-              <p className="mt-2 whitespace-pre-wrap text-[var(--foreground)]">
-                {event.invite.message || "No message yet."}
-              </p>
-              <p className="mt-4 text-[var(--muted)]">
-                Theme: {event.invite.posterTheme} ·{" "}
-                {event.invite.isActive ? "Accepting replies" : "Closed"}
-              </p>
-              <p className="mt-2 text-xs text-[var(--muted)]">
-                View-only access — ask an owner to grant editor.
-              </p>
-            </div>
-          )}
-          {posterUrl && (
-            <div>
-              <p className="mb-3 text-sm text-[var(--muted)]">Poster preview</p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={posterUrl}
-                alt={`Invite poster for ${event.title}`}
-                className="w-full rounded-2xl border border-[var(--border)]"
+        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
+          <div className="order-2 xl:order-1">
+            {canEdit ? (
+              <InviteEditor
+                eventId={event.id}
+                message={event.invite.message ?? ""}
+                posterTheme={event.invite.posterTheme}
+                isActive={event.invite.isActive}
+                title={event.title}
+                inviteUrl={inviteUrl}
+                posterAiEnabled={posterAiEnabled}
+                hasAiPoster={hasAiPoster}
               />
-            </div>
-          )}
+            ) : (
+              <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-5 text-sm shadow-[var(--shadow-sm)]">
+                <p className="text-[var(--muted)]">Invite message</p>
+                <p className="mt-2 whitespace-pre-wrap text-[var(--foreground)]">
+                  {event.invite.message || "No message yet."}
+                </p>
+                <p className="mt-4 text-[var(--muted)]">
+                  Theme: {event.invite.posterTheme} ·{" "}
+                  {event.invite.isActive ? "Accepting replies" : "Closed"}
+                </p>
+                <p className="mt-2 text-xs text-[var(--muted)]">
+                  View-only access — ask an owner to grant editor.
+                </p>
+              </div>
+            )}
+          </div>
+          <div className="order-1 xl:order-2 xl:sticky xl:top-24">
+            <p className="mb-3 text-sm text-[var(--muted)]">Poster preview</p>
+            {posterUrl ? (
+              <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={posterUrl}
+                  alt={`Invite poster for ${event.title}`}
+                  className="block h-auto w-full object-contain"
+                />
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-5 py-10 text-center text-sm text-[var(--muted)]">
+                Poster preview appears here after the invite is ready.
+              </div>
+            )}
+          </div>
         </div>
       )}
 
