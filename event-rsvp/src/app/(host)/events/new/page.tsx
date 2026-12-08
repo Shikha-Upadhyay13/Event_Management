@@ -1,13 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { CreateEventForm } from "@/components/host/create-event-form";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 export default async function NewEventPage() {
   const session = await auth();
@@ -16,19 +9,22 @@ export default async function NewEventPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <Card>
-        <CardHeader>
-          <CardTitle>Create an event</CardTitle>
-          <CardDescription>
-            Choose wedding, birthday, or corporate. We seed the right segments
-            and an invite link you can share on WhatsApp.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CreateEventForm />
-        </CardContent>
-      </Card>
+    <div className="-mx-4 -my-6 min-h-[calc(100vh-4rem)] w-[calc(100%+2rem)] bg-[var(--background)] lg:-mx-8 lg:-my-8 lg:w-[calc(100%+4rem)]">
+      <div className="border-b border-[var(--border)] bg-[var(--surface)] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+        <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
+          New event
+        </p>
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight sm:text-4xl">
+          Create an event
+        </h1>
+        <p className="mt-2 max-w-2xl text-[var(--muted)]">
+          Choose wedding, birthday, or corporate. We seed the right segments
+          and an invite link you can share on WhatsApp.
+        </p>
+      </div>
+      <div className="px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+        <CreateEventForm />
+      </div>
     </div>
   );
 }
