@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · GatherCount",
   },
   description:
-    "Create a multi-ceremony wedding invite, collect household RSVPs and food preferences, and hand your caterer a real plate count.",
+    "Free host RSVP for weddings, birthdays, and corporate events. Guests reply once on WhatsApp — you get a live catering sheet.",
 };
 
 export default function RootLayout({

@@ -11,11 +11,11 @@ export default async function PublicLayout({
 
   return (
     <>
-      <header className="border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+      <header className="sticky top-0 z-30 border-b border-[var(--border)]/80 bg-[var(--surface)]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/"
-            className="font-[family-name:var(--font-display)] text-xl tracking-tight"
+            className="font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--ink)]"
           >
             GatherCount
           </Link>
@@ -32,9 +32,7 @@ export default async function PublicLayout({
           </div>
         </div>
       </header>
-      <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-6xl px-4 py-8">
-        {children}
-      </main>
+      <main className="min-h-[calc(100vh-4rem)]">{children}</main>
     </>
   );
 }
