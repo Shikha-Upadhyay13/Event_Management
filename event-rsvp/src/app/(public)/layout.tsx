@@ -3,9 +3,9 @@ import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
 
 const NAV_LINKS = [
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#features", label: "Features" },
-  { href: "/#events", label: "Event types" },
+  { href: "/#journey", label: "Journey" },
+  { href: "/#platform", label: "Platform" },
+  { href: "/#events", label: "Events" },
   { href: "/#pricing", label: "Pricing" },
 ] as const;
 
@@ -44,11 +44,16 @@ export default async function PublicLayout({
               </Button>
             ) : (
               <>
-                <Button asChild size="sm" variant="ghost" className="hidden sm:inline-flex">
-                  <Link href="/login">Host login</Link>
+                <Button
+                  asChild
+                  size="sm"
+                  variant="ghost"
+                  className="hidden sm:inline-flex"
+                >
+                  <Link href="/login">Planner login</Link>
                 </Button>
                 <Button asChild size="sm">
-                  <Link href="/login">Start free</Link>
+                  <Link href="/login">Start planning</Link>
                 </Button>
               </>
             )}

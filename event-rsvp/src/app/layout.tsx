@@ -16,11 +16,11 @@ const body = Source_Sans_3({
 
 export const metadata: Metadata = {
   title: {
-    default: "GatherCount — Wedding RSVP & catering counts",
+    default: "GatherCount — End-to-end event planning",
     template: "%s · GatherCount",
   },
   description:
-    "Free host RSVP for weddings, birthdays, and corporate events. Guests reply once on WhatsApp — you get a live catering sheet.",
+    "Plan any event from gather count to rituals, vendors, and timelines. Free for hosts and event planners — guests never need an account.",
 };
 
 export default function RootLayout({
