@@ -1,15 +1,33 @@
-# GatherCount (Event RSVP Platform v1)
+# GatherCount
 
-Production-oriented wedding RSVP app: hosts create multi-ceremony events, share a digital invite link, collect household replies (headcount + food preference), and export a catering sheet.
+Wedding RSVP + catering counts for hosts. Guests answer from a public link; hosts get live plate counts, digests, a grounded assistant, and a curated vendor directory.
+
+For the product story (problem → solution → roadmap), see the [repo root README](../README.md).
+
+**Production:** [gathercount.vercel.app](https://gathercount.vercel.app)
+
+---
+
+## Problem (short)
+
+Hosts invite relatives over WhatsApp or with cards, then guess headcount and veg/non-veg mix for the caterer. That guess becomes waste and overspend. Vendor discovery stays disconnected from those numbers.
+
+## Solution (short)
+
+GatherCount captures **per-ceremony household RSVPs** (attendance + meal preference), turns them into a **catering sheet** hosts can export or share, and adds a **hand-curated vendor list** (Delhi first) — without forcing guests to create accounts.
+
+---
 
 ## Stack
 
 - Next.js 15 (App Router) + TypeScript
-- PostgreSQL + Prisma
-- Auth.js (magic link + optional Google)
-- Tailwind CSS + shadcn-style UI primitives
-- Vitest + GitHub Actions CI
-- Optional Sentry
+- PostgreSQL + Prisma (Neon in production)
+- Auth.js (magic link / Google / local dev login) + optional TOTP 2FA
+- Tailwind CSS + shared UI primitives
+- Groq-backed assistant; optional Gemini poster generation
+- GitHub Actions CI; optional Sentry
+
+---
 
 ## Local setup
 
@@ -43,6 +61,12 @@ npx prisma generate
 npm run db:seed
 ```
 
+Optional vendors-only seed:
+
+```bash
+npm run db:seed:vendors
+```
+
 ### 4. Run
 
 ```bash
@@ -51,13 +75,18 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Host login uses a **magic link**. Without `AUTH_RESEND_KEY`, the link is printed in the server console.
+Host login uses a **magic link**. Without `AUTH_RESEND_KEY`, use **Continue without email** (dev login) or check the server console.
 
-Optional:
+Optional env:
 
-- `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` for Google sign-in
-- `AUTH_RESEND_KEY` + `EMAIL_FROM` for real email delivery
-- `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` for error tracking
+- `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` — Google sign-in
+- `AUTH_RESEND_KEY` + `EMAIL_FROM` — real magic links + email digests
+- `GROQ_API_KEY` — Assistant
+- `GEMINI_API_KEY` — AI invite posters
+- `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` — error tracking
+- `NEXT_PUBLIC_APP_URL` — public base URL for invite links
+
+---
 
 ## Scripts
 
@@ -70,7 +99,10 @@ Optional:
 | `npm test` | Unit tests |
 | `npm run db:migrate` | Create/apply migrations (dev) |
 | `npm run db:migrate:deploy` | Apply migrations (CI/prod) |
-| `npm run db:seed` | Demo wedding + sample RSVP |
+| `npm run db:seed` | Demo wedding + sample RSVP + vendors |
+| `npm run db:seed:vendors` | Upsert curated Delhi vendors |
+
+---
 
 ## Product routes
 
@@ -78,43 +110,40 @@ Optional:
 |-------|-----|
 | `/` | Marketing |
 | `/login` | Host auth |
+| `/login/2fa` | TOTP challenge when 2FA is enabled |
 | `/dashboard` | Host event list |
 | `/events/new` | Create wedding + default ceremonies |
-| `/events/[id]` | Ceremonies, replies, catering sheet |
-| `/events/[id]/invite` | Poster theme, WhatsApp share link |
+| `/events/[id]` | Ceremonies, invite, catering, replies |
 | `/i/[token]` | Public guest RSVP (no login) |
+| `/people` | Household search |
+| `/assistant` | Grounded host chat |
+| `/vendors` | Curated vendor directory |
+| `/vendors/[slug]` | Vendor detail + contact |
+| `/settings` | Profile, appearance, auth, 2FA, security |
 | `/api/og/[token]` | Dynamic invite poster |
+
+---
 
 ## Deploy (Vercel + Neon)
 
-1. Create a Neon Postgres database and copy `DATABASE_URL`.
-2. Import the GitHub repo into Vercel; set Root Directory to `event-rsvp` if the app stays nested.
-3. Set env vars: `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`, and auth/email keys.
-4. Build command: `npx prisma generate && npm run build`
-5. After first deploy, run migrations once:
+1. Create a Neon Postgres database (`DATABASE_URL` + unpooled URL for Prisma).
+2. Import the GitHub repo into Vercel; set **Root Directory** to `event-rsvp`.
+3. Set env vars: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`, and optional auth/AI keys.
+4. Build runs migrate + vendor seed + `next build` (see `vercel.json`).
+5. Optional: Sentry DSN env vars.
 
-```bash
-npx prisma migrate deploy
-```
+---
 
-(or add that to a Vercel build step / release command)
-
-6. Optional: add Sentry DSN env vars.
-
-## Security notes (v1)
+## Security notes
 
 - Guests never authenticate; invite tokens are cryptographically random.
 - Host mutations check event ownership on every server action.
-- Public RSVP submits are rate-limited per IP + token (in-memory; swap for Redis/Upstash on multi-instance).
-- Zod validates all writes.
+- Public RSVP submits are rate-limited per IP + token.
+- Zod validates writes.
+- Optional authenticator 2FA gates the host workspace after sign-in.
 
-## People, digests, and Assistant
-
-- `/people` — search/filter households; `/people/[id]` for ceremony detail
-- Event Overview/Replies — **Copy WhatsApp summary** (and email digest when `AUTH_RESEND_KEY` is set)
-- `/assistant` — grounded chat via Neon AI Gateway (`neon env pull --service ai-gateway` + prepaid credits)
-- Guests can update a reply by entering the same phone on `/i/[token]`
+---
 
 ## Still later
 
-Vendor marketplace, WhatsApp Business API, birthday/corporate templates, payments.
+Vendor↔RSVP matching (v3), birthday/corporate templates, WhatsApp Business API, multi-host roles, payments, self-serve account deletion.

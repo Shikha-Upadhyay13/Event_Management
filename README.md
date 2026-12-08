@@ -1,3 +1,93 @@
-# Event Management — GatherCount
+# GatherCount
 
-v1 lives in [`event-rsvp/`](./event-rsvp). See that folder’s README for setup, env vars, and deploy steps.
+A wedding RSVP and catering-count platform for hosts in India — built so families stop guessing guest numbers and food preferences, and stop over-ordering for the caterer.
+
+**Live app:** [gathercount.vercel.app](https://gathercount.vercel.app)  
+**Code:** [`event-rsvp/`](./event-rsvp) (Next.js + Postgres)
+
+---
+
+## The problem
+
+Planning a wedding (or any large family event) still looks like this for many households:
+
+1. **Invites go out by hand or WhatsApp**, often as a card or a photo — with no structured way for guests to reply.
+2. **Hosts do not know who is actually coming**, for which ceremony (Haldi, Mehendi, Sangeet, Wedding, Reception), or with how many people.
+3. **Food preference is a guess.** Some households are mostly veg, some non-veg, some Jain; kids and allergies rarely get captured cleanly.
+4. **Caterers get a padded headcount.** Families quote a “safe” large number, then leftover food and wasted spend show up after the event.
+5. **Vendor discovery is a separate mess.** Even when headcount is clearer, finding a photographer, decorator, or caterer that fits city and budget is still scattered across Instagram and word of mouth.
+
+Existing wedding sites and marketplaces focus on discovery, inspiration, or booking. Few close the loop that matters on the ground: **guest answers → reliable plate counts → something a caterer (and later a vendor shortlist) can use.**
+
+---
+
+## The solution we are proposing
+
+**GatherCount** is a free host workspace that starts with the guest loop, then grows into curated vendors and matching.
+
+### What hosts get today
+
+| Need | How GatherCount helps |
+|------|------------------------|
+| Multi-ceremony wedding | Create an event with Haldi, Mehendi, Sangeet, Wedding, Reception (customizable) |
+| Easy guest reply | Share one public invite link (`/i/…`) — guests never create an account |
+| Household answers | Who is coming, party size, per-ceremony attendance, veg / non-veg / Jain / kids |
+| Catering sheet | Live plate counts + configurable buffer (default 7%) + CSV export |
+| Stay in WhatsApp | Copy a reply summary; optional email digest |
+| People view | Search households across events |
+| Assistant | Chat grounded on *this host’s* RSVP and event data (not invented guests) |
+| Vendors (v2) | Hand-curated Delhi directory filterable by category and budget |
+| Account safety | Host login + optional authenticator 2FA |
+
+### What we are *not* trying to be (yet)
+
+- Not a full wedding marketplace with payments and vendor self-serve signup
+- Not a WhatsApp Business API bot (v1 uses share links and `wa.me` copy)
+- Not seating charts, gifts, or registry
+
+Those can come later. The product wedge is **accurate guest intent → usable counts**, then **curated vendors**, then **matching counts to vendors**.
+
+---
+
+## How it works (simple flow)
+
+```text
+Host creates wedding + ceremonies
+        ↓
+Host shares invite link on WhatsApp
+        ↓
+Guests RSVP on their phone (household + food prefs)
+        ↓
+Host sees live catering sheet / CSV / digests
+        ↓
+Host browses curated vendors (and later: match by counts & budget)
+```
+
+---
+
+## Roadmap (product sequence)
+
+1. **v1 — Guest loop** — invites, RSVPs, catering sheet *(shipped)*
+2. **v1.1 — Polish** — edit reply by phone, People, digests, Assistant, settings/2FA *(shipped)*
+3. **v2 — Vendors** — curated city directory *(shipped for Delhi)*
+4. **v3 — Match** — shortlist vendors using live plate counts, date, and budget
+5. **v4 — Event types** — birthday / corporate on the same shell
+6. **v5 — Ops** — WhatsApp Business API, multi-host roles, payments if needed
+
+---
+
+## Repository layout
+
+| Path | Purpose |
+|------|---------|
+| [`event-rsvp/`](./event-rsvp) | Production Next.js app, Prisma schema, deploy config |
+| [`event-rsvp/README.md`](./event-rsvp/README.md) | Local setup, env vars, scripts, routes |
+
+---
+
+## Who it is for
+
+- **Hosts** (families planning a wedding) — signed-in workspace  
+- **Guests** — public invite link only; no login  
+
+GatherCount is free for hosts in the current phases.
