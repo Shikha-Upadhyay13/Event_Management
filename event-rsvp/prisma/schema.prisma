@@ -37,6 +37,26 @@ enum EventStatus {
   ARCHIVED
 }
 
+enum VendorCategory {
+  PHOTOGRAPHY
+  VIDEOGRAPHY
+  CATERING
+  DECOR
+  MUSIC_DJ
+  MAKEUP
+  MEHENDI_ARTIST
+  VENUE
+  PLANNER
+  OTHER
+}
+
+enum BudgetBand {
+  VALUE
+  MID
+  PREMIUM
+  LUXURY
+}
+
 model User {
   id                   String    @id @default(cuid())
   name                 String?
@@ -171,4 +191,32 @@ model CeremonyAttendance {
 
   @@unique([guestResponseId, ceremonyId])
   @@index([ceremonyId])
+}
+
+/// Hand-curated vendor directory (v2). Not a marketplace — no bookings/payments.
+model Vendor {
+  id               String         @id @default(cuid())
+  name             String
+  slug             String         @unique
+  category         VendorCategory
+  city             String
+  area             String?
+  budgetBand       BudgetBand
+  startingPriceInr Int?
+  shortBio         String
+  description      String?        @db.Text
+  phone            String?
+  email            String?
+  websiteUrl       String?
+  instagramUrl     String?
+  portfolioUrls    String[]       @default([])
+  languages        String[]       @default([])
+  isFeatured       Boolean        @default(false)
+  isActive         Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([city, category])
+  @@index([budgetBand])
+  @@index([isActive, isFeatured])
 }

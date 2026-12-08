@@ -115,9 +115,13 @@ async function main() {
     },
   });
 
+  const { upsertCuratedVendors } = await import("./upsert-vendors");
+  const vendorCount = await upsertCuratedVendors(prisma);
+
   console.log("Seeded demo host:", host.email);
   console.log("Seeded event:", event.id);
   console.log("Guest invite path: /i/" + event.invite!.publicToken);
+  console.log("Seeded curated vendors:", vendorCount);
 }
 
 main()
