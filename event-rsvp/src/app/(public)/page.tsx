@@ -268,40 +268,31 @@ export default async function HomePage() {
             </ul>
           </div>
 
-          <div className="landing-sheet relative overflow-hidden rounded-[1.75rem] border border-[var(--border)] bg-[var(--ink)] p-7 text-[var(--surface)] shadow-[var(--shadow-md)] sm:p-9">
-            <div
-              className="pointer-events-none absolute inset-0 opacity-45"
-              style={{
-                backgroundImage:
-                  "radial-gradient(circle at 18% 18%, #0f6b5c 0%, transparent 36%), radial-gradient(circle at 88% 72%, #c9832a 0%, transparent 28%)",
-              }}
-            />
-            <div className="relative">
-              <p className="text-sm tracking-[0.18em] text-white/65 uppercase">
-                Reception
-              </p>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-3xl sm:text-4xl">
-                214 confirmed
-              </p>
-              <dl className="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
-                {[
-                  ["Veg", "128"],
-                  ["Non-veg", "62"],
-                  ["Jain", "18"],
-                  ["+7% guarantee", "229"],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="rounded-2xl bg-white/10 px-4 py-4 backdrop-blur-[2px]"
-                  >
-                    <dt className="text-sm text-white/65">{label}</dt>
-                    <dd className="mt-1 font-[family-name:var(--font-display)] text-3xl">
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+          <div className="landing-sheet rounded-[1.75rem] border border-[var(--border)] bg-[var(--surface)] p-7 shadow-[var(--shadow-md)] sm:p-9">
+            <p className="text-sm tracking-[0.18em] text-[var(--accent)] uppercase">
+              Reception
+            </p>
+            <p className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--ink)] sm:text-4xl">
+              214 confirmed
+            </p>
+            <dl className="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
+              {[
+                ["Veg", "128"],
+                ["Non-veg", "62"],
+                ["Jain", "18"],
+                ["+7% guarantee", "229"],
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  className="rounded-2xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft)] px-4 py-4"
+                >
+                  <dt className="text-sm text-[var(--accent-hover)]">{label}</dt>
+                  <dd className="mt-1 font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>
