@@ -156,6 +156,11 @@ Optional env:
 - **Ceremonies editor**: set `endsAt` and host notes; copy or WhatsApp-share the run-of-day sheet.
 - Guest RSVP shows ceremony start time when set.
 
+## Agenda shape (v7)
+
+- Add custom segments, remove extras (keeps at least one), and reorder with Up/Down.
+- RSVP, catering, and Timeline follow the updated ceremony list.
+
 ## Still later
 
 Payments, self-serve account deletion, Meta WhatsApp onboarding wizard.

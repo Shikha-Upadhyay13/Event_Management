@@ -31,6 +31,23 @@ export const updateCeremonySchema = z.object({
   hostNotes: z.string().trim().max(400).optional().or(z.literal("")),
 });
 
+export const addCeremonySchema = z.object({
+  eventId: z.string().cuid(),
+  label: z.string().trim().min(1).max(80),
+  type: z
+    .enum(["HALDI", "MEHENDI", "SANGEET", "WEDDING", "RECEPTION", "CUSTOM"])
+    .default("CUSTOM"),
+});
+
+export const ceremonyIdSchema = z.object({
+  eventId: z.string().cuid(),
+  ceremonyId: z.string().cuid(),
+});
+
+export const reorderCeremonySchema = ceremonyIdSchema.extend({
+  direction: z.enum(["up", "down"]),
+});
+
 const attendanceInput = z.object({
   ceremonyId: z.string().cuid(),
   attending: z.enum(["YES", "NO", "MAYBE"]),

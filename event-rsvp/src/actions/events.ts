@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { EventMemberRole, EventStatus, EventType } from "@prisma/client";
+import {
+  CeremonyType,
+  EventMemberRole,
+  EventStatus,
+  EventType,
+} from "@prisma/client";
 import { auth } from "@/auth";
 import {
   defaultCeremoniesForEventType,
@@ -18,7 +23,10 @@ import {
 import { prisma } from "@/lib/prisma";
 import { createPublicToken } from "@/lib/tokens";
 import {
+  addCeremonySchema,
+  ceremonyIdSchema,
   createEventSchema,
+  reorderCeremonySchema,
   updateBufferSchema,
   updateCeremonySchema,
 } from "@/lib/validations";
@@ -187,6 +195,159 @@ export async function updateCeremonyAction(formData: FormData) {
   } catch (error) {
     return {
       error: friendlyDbError(error, "Could not save ceremony. Try again."),
+    };
+  }
+}
+
+export async function addCeremonyAction(formData: FormData) {
+  try {
+    const userId = await requireUserId();
+    const parsed = addCeremonySchema.safeParse({
+      eventId: formData.get("eventId"),
+      label: formData.get("label"),
+      type: formData.get("type") || CeremonyType.CUSTOM,
+    });
+
+    if (!parsed.success) {
+      return { error: "Enter a segment name." };
+    }
+
+    await assertEventEditor(parsed.data.eventId, userId);
+
+    const last = await withDbRetry(() =>
+      prisma.ceremony.findFirst({
+        where: { eventId: parsed.data.eventId },
+        orderBy: { sortOrder: "desc" },
+        select: { sortOrder: true },
+      }),
+    );
+
+    await withDbRetry(() =>
+      prisma.ceremony.create({
+        data: {
+          eventId: parsed.data.eventId,
+          label: parsed.data.label,
+          type: parsed.data.type,
+          sortOrder: (last?.sortOrder ?? -1) + 1,
+        },
+      }),
+    );
+
+    revalidatePath(`/events/${parsed.data.eventId}`);
+    return { ok: true };
+  } catch (error) {
+    return {
+      error: friendlyDbError(error, "Could not add segment. Try again."),
+    };
+  }
+}
+
+export async function deleteCeremonyAction(formData: FormData) {
+  try {
+    const userId = await requireUserId();
+    const parsed = ceremonyIdSchema.safeParse({
+      eventId: formData.get("eventId"),
+      ceremonyId: formData.get("ceremonyId"),
+    });
+
+    if (!parsed.success) {
+      return { error: "Could not remove segment." };
+    }
+
+    await assertEventEditor(parsed.data.eventId, userId);
+
+    const count = await withDbRetry(() =>
+      prisma.ceremony.count({ where: { eventId: parsed.data.eventId } }),
+    );
+    if (count <= 1) {
+      return { error: "Keep at least one segment on the event." };
+    }
+
+    const ceremony = await withDbRetry(() =>
+      prisma.ceremony.findFirst({
+        where: {
+          id: parsed.data.ceremonyId,
+          eventId: parsed.data.eventId,
+        },
+        select: { id: true },
+      }),
+    );
+    if (!ceremony) {
+      return { error: "Segment not found." };
+    }
+
+    await withDbRetry(() =>
+      prisma.ceremony.delete({ where: { id: ceremony.id } }),
+    );
+
+    revalidatePath(`/events/${parsed.data.eventId}`);
+    return { ok: true };
+  } catch (error) {
+    return {
+      error: friendlyDbError(error, "Could not remove segment. Try again."),
+    };
+  }
+}
+
+export async function reorderCeremonyAction(formData: FormData) {
+  try {
+    const userId = await requireUserId();
+    const parsed = reorderCeremonySchema.safeParse({
+      eventId: formData.get("eventId"),
+      ceremonyId: formData.get("ceremonyId"),
+      direction: formData.get("direction"),
+    });
+
+    if (!parsed.success) {
+      return { error: "Could not reorder segment." };
+    }
+
+    await assertEventEditor(parsed.data.eventId, userId);
+
+    const ceremonies = await withDbRetry(() =>
+      prisma.ceremony.findMany({
+        where: { eventId: parsed.data.eventId },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        select: { id: true, sortOrder: true },
+      }),
+    );
+
+    const index = ceremonies.findIndex(
+      (item) => item.id === parsed.data.ceremonyId,
+    );
+    if (index < 0) {
+      return { error: "Segment not found." };
+    }
+
+    const swapWith =
+      parsed.data.direction === "up" ? index - 1 : index + 1;
+    if (swapWith < 0 || swapWith >= ceremonies.length) {
+      return { ok: true };
+    }
+
+    const reordered = [...ceremonies];
+    const [moved] = reordered.splice(index, 1);
+    if (!moved) {
+      return { error: "Segment not found." };
+    }
+    reordered.splice(swapWith, 0, moved);
+
+    await withDbRetry(async () => {
+      await prisma.$transaction(
+        reordered.map((item, sortOrder) =>
+          prisma.ceremony.update({
+            where: { id: item.id },
+            data: { sortOrder },
+          }),
+        ),
+      );
+    });
+
+    revalidatePath(`/events/${parsed.data.eventId}`);
+    return { ok: true };
+  } catch (error) {
+    return {
+      error: friendlyDbError(error, "Could not reorder segment. Try again."),
     };
   }
 }
