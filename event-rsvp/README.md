@@ -150,6 +150,12 @@ Optional env:
 - **Team tab** on each event: invite co-hosts by email (they must already have signed in). Roles: OWNER, EDITOR, VIEWER.
 - **WhatsApp digests**: copy text, open `wa.me`, email yourself, or optionally send via Meta Cloud API when `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` are set.
 
+## Timeline (v6)
+
+- **Timeline tab**: day-grouped run-of-day with start/end times, venues, host notes, and live confirmed/maybe headcounts.
+- **Ceremonies editor**: set `endsAt` and host notes; copy or WhatsApp-share the run-of-day sheet.
+- Guest RSVP shows ceremony start time when set.
+
 ## Still later
 
 Payments, self-serve account deletion, Meta WhatsApp onboarding wizard.

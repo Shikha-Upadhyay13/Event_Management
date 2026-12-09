@@ -8,6 +8,7 @@ import { EventTeamPanel } from "@/components/host/event-team-panel";
 import { InviteEditor } from "@/components/host/invite-editor";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { ShareInviteBar } from "@/components/host/share-invite-bar";
+import { TimelinePanel } from "@/components/host/timeline-panel";
 import type { EventType } from "@prisma/client";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
@@ -18,6 +19,9 @@ type Ceremony = {
   label: string;
   venue: string | null;
   startsAt: Date | string | null;
+  endsAt: Date | string | null;
+  hostNotes: string | null;
+  sortOrder: number;
 };
 
 type Attendance = {
@@ -41,6 +45,7 @@ type TeamMember = {
 
 const TABS = [
   "overview",
+  "timeline",
   "ceremonies",
   "invite",
   "catering",
@@ -183,16 +188,14 @@ export function EventWorkspace({
             <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <button
                 type="button"
-                onClick={() => setTab("ceremonies")}
+                onClick={() => setTab("timeline")}
                 className="gc-panel-interactive p-4 text-left"
               >
                 <p className="text-sm font-semibold text-[var(--foreground)]">
-                  Set venues & times
+                  Open timeline
                 </p>
                 <p className="mt-1 text-sm text-[var(--muted)]">
-                  Edit{" "}
-                  {event.eventType === "WEDDING" ? "ceremony" : "segment"}{" "}
-                  details before sharing.
+                  See the run-of-day with times, venues, and live headcounts.
                 </p>
               </button>
               <button
@@ -249,6 +252,17 @@ export function EventWorkspace({
             </div>
           </div>
         </div>
+      )}
+
+      {tab === "timeline" && (
+        <TimelinePanel
+          eventTitle={event.title}
+          coupleNames={event.coupleNames}
+          city={event.city}
+          ceremonies={event.ceremonies}
+          summaries={summaries}
+          onEditCeremonies={canEdit ? () => setTab("ceremonies") : undefined}
+        />
       )}
 
       {tab === "ceremonies" &&
@@ -402,12 +416,24 @@ function ReadOnlyCeremonies({
           <li key={ceremony.id} className="py-3 text-sm">
             <p className="font-medium">{ceremony.label}</p>
             <p className="text-[var(--muted)]">
-              {[ceremony.venue, ceremony.startsAt
-                ? new Date(ceremony.startsAt).toLocaleString("en-IN")
-                : null]
+              {[
+                ceremony.venue,
+                ceremony.startsAt
+                  ? new Date(ceremony.startsAt).toLocaleString("en-IN")
+                  : null,
+                ceremony.endsAt
+                  ? `ends ${new Date(ceremony.endsAt).toLocaleTimeString("en-IN", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}`
+                  : null,
+              ]
                 .filter(Boolean)
                 .join(" · ") || "Venue and time not set"}
             </p>
+            {ceremony.hostNotes ? (
+              <p className="mt-1 text-[var(--foreground)]">{ceremony.hostNotes}</p>
+            ) : null}
           </li>
         ))}
       </ul>

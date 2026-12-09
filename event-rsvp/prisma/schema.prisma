@@ -165,7 +165,9 @@ model Ceremony {
   type        CeremonyType
   label       String
   startsAt    DateTime?
+  endsAt      DateTime?
   venue       String?
+  hostNotes   String?
   sortOrder   Int                   @default(0)
   createdAt   DateTime              @default(now())
   updatedAt   DateTime              @updatedAt

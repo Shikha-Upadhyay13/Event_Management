@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Ceremony" ADD COLUMN IF NOT EXISTS "endsAt" TIMESTAMP(3);
+ALTER TABLE "Ceremony" ADD COLUMN IF NOT EXISTS "hostNotes" TEXT;

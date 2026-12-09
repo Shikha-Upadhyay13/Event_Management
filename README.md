@@ -72,7 +72,8 @@ Host browses curated vendors (and later: match by counts & budget)
 3. **v2 — Vendors** — curated city directory *(shipped for Delhi)*
 4. **v3 — Match** — shortlist vendors using live plate counts and budget *(shipped)*
 5. **v4 — Event types** — birthday / corporate on the same shell *(shipped)*
-6. **v5 — Ops** — WhatsApp Business API, multi-host roles, payments if needed
+6. **v5 — Ops** — WhatsApp digests, multi-host roles *(shipped)*
+7. **v6 — Timeline** — ceremony run-of-day with times, notes, and live headcounts *(shipped)*
 
 ---
 

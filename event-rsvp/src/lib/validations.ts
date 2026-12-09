@@ -27,6 +27,8 @@ export const updateCeremonySchema = z.object({
   label: z.string().trim().min(1).max(80).optional(),
   venue: z.string().trim().max(200).optional().or(z.literal("")),
   startsAt: z.string().optional().or(z.literal("")),
+  endsAt: z.string().optional().or(z.literal("")),
+  hostNotes: z.string().trim().max(400).optional().or(z.literal("")),
 });
 
 const attendanceInput = z.object({

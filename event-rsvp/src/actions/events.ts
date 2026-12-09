@@ -157,6 +157,8 @@ export async function updateCeremonyAction(formData: FormData) {
       label: formData.get("label") || undefined,
       venue: formData.get("venue") || "",
       startsAt: formData.get("startsAt") || "",
+      endsAt: formData.get("endsAt") || "",
+      hostNotes: formData.get("hostNotes") || "",
     });
 
     if (!parsed.success) {
@@ -174,6 +176,8 @@ export async function updateCeremonyAction(formData: FormData) {
           startsAt: parsed.data.startsAt
             ? new Date(parsed.data.startsAt)
             : null,
+          endsAt: parsed.data.endsAt ? new Date(parsed.data.endsAt) : null,
+          hostNotes: parsed.data.hostNotes || null,
         },
       }),
     );

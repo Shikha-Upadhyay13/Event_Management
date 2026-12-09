@@ -247,9 +247,22 @@ export function RsvpForm({
                   <legend className="px-1 text-sm font-semibold">
                     {ceremony.label}
                   </legend>
-                  {ceremony.venue && (
+                  {(ceremony.venue || ceremony.startsAt) && (
                     <p className="mb-2 text-xs text-[var(--muted)]">
-                      {ceremony.venue}
+                      {[
+                        ceremony.startsAt
+                          ? new Date(ceremony.startsAt).toLocaleString("en-IN", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })
+                          : null,
+                        ceremony.venue,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-2">
