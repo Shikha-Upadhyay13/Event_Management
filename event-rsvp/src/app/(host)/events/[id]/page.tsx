@@ -37,6 +37,22 @@ export default async function EventDetailPage({
     },
     orderBy: [{ role: "asc" }, { createdAt: "asc" }],
   });
+  const vendorPins = await prisma.eventVendor.findMany({
+    where: { eventId: id },
+    include: {
+      vendor: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          category: true,
+          phone: true,
+          city: true,
+        },
+      },
+    },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+  });
   const canEdit = roleAtLeast(access.role, EventMemberRole.EDITOR);
   const canManageTeam = roleAtLeast(access.role, EventMemberRole.OWNER);
   const inviteUrl = event.invite
@@ -95,6 +111,12 @@ export default async function EventDetailPage({
       canEdit={canEdit}
       canManageTeam={canManageTeam}
       whatsappCloudConfigured={whatsappCloudConfigured()}
+      vendorPins={vendorPins.map((pin) => ({
+        id: pin.id,
+        ceremonyId: pin.ceremonyId,
+        hostNote: pin.hostNote,
+        vendor: pin.vendor,
+      }))}
     />
   );
 }

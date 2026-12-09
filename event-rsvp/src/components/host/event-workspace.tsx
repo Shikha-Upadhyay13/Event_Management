@@ -4,6 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { CeremonyEditor } from "@/components/host/ceremony-editor";
 import { CateringPanel } from "@/components/host/catering-panel";
+import {
+  EventVendorsPanel,
+  type EventVendorPin,
+} from "@/components/host/event-vendors-panel";
 import { EventTeamPanel } from "@/components/host/event-team-panel";
 import { InviteEditor } from "@/components/host/invite-editor";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
@@ -12,6 +16,8 @@ import { TimelinePanel } from "@/components/host/timeline-panel";
 import type { EventType } from "@prisma/client";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
+import type { TimelineVendor } from "@/lib/timeline";
+import { VENDOR_CATEGORY_LABELS } from "@/lib/vendors";
 import { cn } from "@/lib/utils";
 
 type Ceremony = {
@@ -47,6 +53,7 @@ const TABS = [
   "overview",
   "timeline",
   "ceremonies",
+  "vendors",
   "invite",
   "catering",
   "replies",
@@ -71,6 +78,7 @@ export function EventWorkspace({
   canEdit,
   canManageTeam,
   whatsappCloudConfigured,
+  vendorPins = [],
 }: {
   event: {
     id: string;
@@ -102,8 +110,16 @@ export function EventWorkspace({
   canEdit: boolean;
   canManageTeam: boolean;
   whatsappCloudConfigured: boolean;
+  vendorPins?: EventVendorPin[];
 }) {
   const [tab, setTab] = useState<Tab>("overview");
+  const timelineVendors: TimelineVendor[] = vendorPins.map((pin) => ({
+    id: pin.id,
+    name: pin.vendor.name,
+    categoryLabel: VENDOR_CATEGORY_LABELS[pin.vendor.category],
+    phone: pin.vendor.phone,
+    ceremonyId: pin.ceremonyId,
+  }));
 
   return (
     <div>
@@ -222,17 +238,20 @@ export function EventWorkspace({
                   Watch plate counts and download the CSV.
                 </p>
               </button>
-              <Link
-                href={`/vendors/match?eventId=${event.id}`}
-                className="gc-panel-interactive p-4"
+              <button
+                type="button"
+                onClick={() => setTab("vendors")}
+                className="gc-panel-interactive p-4 text-left"
               >
                 <p className="text-sm font-semibold text-[var(--foreground)]">
-                  Match vendors
+                  Vendor roster
                 </p>
                 <p className="mt-1 text-sm text-[var(--muted)]">
-                  Shortlist vendors against your peak plate count.
+                  {vendorPins.length > 0
+                    ? `${vendorPins.length} pinned · assign to agenda segments`
+                    : "Pin matched vendors to segments for run day"}
                 </p>
-              </Link>
+              </button>
             </div>
           </div>
 
@@ -261,6 +280,7 @@ export function EventWorkspace({
           city={event.city}
           ceremonies={event.ceremonies}
           summaries={summaries}
+          vendors={timelineVendors}
           onEditCeremonies={canEdit ? () => setTab("ceremonies") : undefined}
         />
       )}
@@ -274,6 +294,18 @@ export function EventWorkspace({
             wedding={event.eventType === "WEDDING"}
           />
         ))}
+
+      {tab === "vendors" && (
+        <EventVendorsPanel
+          eventId={event.id}
+          pins={vendorPins}
+          ceremonies={event.ceremonies.map((ceremony) => ({
+            id: ceremony.id,
+            label: ceremony.label,
+          }))}
+          canEdit={canEdit}
+        />
+      )}
 
       {tab === "invite" && event.invite && inviteUrl && (
         <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">

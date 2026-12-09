@@ -1,5 +1,13 @@
 import type { CeremonyCateringSummary } from "@/lib/catering";
 
+export type TimelineVendor = {
+  id: string;
+  name: string;
+  categoryLabel: string;
+  phone: string | null;
+  ceremonyId: string | null;
+};
+
 export type TimelineCeremony = {
   id: string;
   label: string;
@@ -80,8 +88,10 @@ export function buildRunOfDayText(input: {
   city: string | null;
   ceremonies: TimelineCeremony[];
   summaries: CeremonyCateringSummary[];
+  vendors?: TimelineVendor[];
 }) {
   const lines: string[] = [];
+  const vendors = input.vendors ?? [];
   lines.push(`Run of day — ${input.eventTitle}`);
   if (input.coupleNames || input.city) {
     lines.push(
@@ -106,8 +116,26 @@ export function buildRunOfDayText(input: {
       if (ceremony.hostNotes) {
         lines.push(`  Note: ${ceremony.hostNotes}`);
       }
+      const segmentVendors = vendors.filter(
+        (vendor) => vendor.ceremonyId === ceremony.id,
+      );
+      for (const vendor of segmentVendors) {
+        const phone = vendor.phone ? ` · ${vendor.phone}` : "";
+        lines.push(
+          `  Vendor: ${vendor.name} (${vendor.categoryLabel})${phone}`,
+        );
+      }
     }
     lines.push("");
+  }
+
+  const wholeEventVendors = vendors.filter((vendor) => !vendor.ceremonyId);
+  if (wholeEventVendors.length > 0) {
+    lines.push("Whole-event vendors");
+    for (const vendor of wholeEventVendors) {
+      const phone = vendor.phone ? ` · ${vendor.phone}` : "";
+      lines.push(`• ${vendor.name} (${vendor.categoryLabel})${phone}`);
+    }
   }
 
   return lines.join("\n").trim();

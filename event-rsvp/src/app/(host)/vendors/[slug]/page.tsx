@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
+import { PinVendorForm } from "@/components/host/pin-vendor-form";
 import { VendorAvatar } from "@/components/host/vendor-avatar";
 import { prisma } from "@/lib/prisma";
 import {
@@ -14,13 +15,16 @@ import { cn } from "@/lib/utils";
 
 export default async function VendorDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ eventId?: string }>;
 }) {
   const session = await auth();
   if (!session?.user?.id) return null;
 
   const { slug } = await params;
+  const { eventId: defaultEventId } = await searchParams;
   const vendor = await prisma.vendor.findFirst({
     where: { slug, isActive: true },
   });
@@ -28,6 +32,32 @@ export default async function VendorDetailPage({
   if (!vendor) {
     notFound();
   }
+
+  const events = await prisma.event.findMany({
+    where: {
+      OR: [
+        { hostId: session.user.id },
+        { members: { some: { userId: session.user.id } } },
+      ],
+    },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      title: true,
+      ceremonies: {
+        orderBy: { sortOrder: "asc" },
+        select: { id: true, label: true },
+      },
+    },
+  });
+
+  const existingPins = await prisma.eventVendor.findMany({
+    where: {
+      vendorId: vendor.id,
+      eventId: { in: events.map((event) => event.id) },
+    },
+    select: { eventId: true, ceremonyId: true },
+  });
 
   const price = formatStartingPrice(vendor.startingPriceInr);
   const waLink = vendor.phone
@@ -196,11 +226,39 @@ export default async function VendorDetailPage({
               </Button>
             ) : null}
             <Button asChild variant="outline" className="w-full">
-              <Link href={`/vendors/match`}>Match against my event</Link>
+              <Link
+                href={
+                  defaultEventId
+                    ? `/vendors/match?eventId=${defaultEventId}`
+                    : `/vendors/match`
+                }
+              >
+                Match against my event
+              </Link>
             </Button>
           </div>
         </section>
       </div>
+
+      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 px-6 py-6 shadow-[var(--shadow-sm)]">
+        <h2 className="font-[family-name:var(--font-display)] text-xl">
+          Pin to an event
+        </h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Add this vendor to your roster and optionally assign them to a
+          ceremony or segment.
+        </p>
+        <div className="mt-4 max-w-md">
+          <PinVendorForm
+            vendorId={vendor.id}
+            vendorName={vendor.name}
+            vendorCategory={vendor.category}
+            events={events}
+            existingPins={existingPins}
+            defaultEventId={defaultEventId}
+          />
+        </div>
+      </section>
 
       {vendor.portfolioUrls.length > 0 ? (
         <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 px-6 py-6 shadow-[var(--shadow-sm)]">

@@ -161,6 +161,12 @@ Optional env:
 - Add custom segments, remove extras (keeps at least one), and reorder with Up/Down.
 - RSVP, catering, and Timeline follow the updated ceremony list.
 
+## Vendor roster (v8)
+
+- Pin vendors from Match or vendor detail onto an event (whole event or a segment).
+- **Vendors** tab on the event workspace: reassign segment or remove.
+- Timeline chips and copy/WhatsApp run-of-day include pinned vendors.
+
 ## Still later
 
 Payments, self-serve account deletion, Meta WhatsApp onboarding wizard.

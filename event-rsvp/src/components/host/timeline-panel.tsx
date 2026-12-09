@@ -7,6 +7,7 @@ import {
   formatCeremonyTimeRange,
   groupCeremoniesByDay,
   type TimelineCeremony,
+  type TimelineVendor,
 } from "@/lib/timeline";
 import { waMeLink } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ export function TimelinePanel({
   city,
   ceremonies,
   summaries,
+  vendors = [],
   onEditCeremonies,
 }: {
   eventTitle: string;
@@ -25,6 +27,7 @@ export function TimelinePanel({
   city: string | null;
   ceremonies: TimelineCeremony[];
   summaries: CeremonyCateringSummary[];
+  vendors?: TimelineVendor[];
   onEditCeremonies?: () => void;
 }) {
   const [message, setMessage] = useState<string | null>(null);
@@ -32,6 +35,7 @@ export function TimelinePanel({
   const [pending, startTransition] = useTransition();
   const groups = groupCeremoniesByDay(ceremonies);
   const scheduledCount = ceremonies.filter((item) => item.startsAt).length;
+  const wholeEventVendors = vendors.filter((vendor) => !vendor.ceremonyId);
 
   function digestText() {
     return buildRunOfDayText({
@@ -40,6 +44,7 @@ export function TimelinePanel({
       city,
       ceremonies,
       summaries,
+      vendors,
     });
   }
 
@@ -151,6 +156,36 @@ export function TimelinePanel({
                         {ceremony.hostNotes}
                       </p>
                     ) : null}
+                    {vendors.filter(
+                      (vendor) => vendor.ceremonyId === ceremony.id,
+                    ).length > 0 ? (
+                      <ul className="mt-3 flex flex-wrap gap-2">
+                        {vendors
+                          .filter(
+                            (vendor) => vendor.ceremonyId === ceremony.id,
+                          )
+                          .map((vendor) => (
+                            <li
+                              key={vendor.id}
+                              className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1 text-xs text-[var(--foreground)]"
+                            >
+                              {vendor.name}
+                              <span className="text-[var(--muted)]">
+                                {" "}
+                                · {vendor.categoryLabel}
+                              </span>
+                              {vendor.phone ? (
+                                <a
+                                  href={`tel:${vendor.phone}`}
+                                  className="ml-1 text-[var(--accent-hover)] hover:underline"
+                                >
+                                  {vendor.phone}
+                                </a>
+                              ) : null}
+                            </li>
+                          ))}
+                      </ul>
+                    ) : null}
                   </div>
                 </li>
               );
@@ -158,6 +193,36 @@ export function TimelinePanel({
           </ol>
         </section>
       ))}
+
+      {wholeEventVendors.length > 0 ? (
+        <section className="space-y-3">
+          <h3 className="text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
+            Whole-event vendors
+          </h3>
+          <ul className="flex flex-wrap gap-2">
+            {wholeEventVendors.map((vendor) => (
+              <li
+                key={vendor.id}
+                className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--foreground)]"
+              >
+                {vendor.name}
+                <span className="text-[var(--muted)]">
+                  {" "}
+                  · {vendor.categoryLabel}
+                </span>
+                {vendor.phone ? (
+                  <a
+                    href={`tel:${vendor.phone}`}
+                    className="ml-1 text-[var(--accent-hover)] hover:underline"
+                  >
+                    {vendor.phone}
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

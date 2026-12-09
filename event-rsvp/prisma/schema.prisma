@@ -138,6 +138,7 @@ model Event {
   ceremonies    Ceremony[]
   invite        Invite?
   members       EventMember[]
+  vendors       EventVendor[]
 
   @@index([hostId])
   @@index([eventType])
@@ -173,6 +174,7 @@ model Ceremony {
   updatedAt   DateTime              @updatedAt
   event       Event                 @relation(fields: [eventId], references: [id], onDelete: Cascade)
   attendances CeremonyAttendance[]
+  vendors     EventVendor[]
 
   @@index([eventId])
 }
@@ -250,8 +252,29 @@ model Vendor {
   isActive         Boolean        @default(true)
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
+  eventPins        EventVendor[]
 
   @@index([city, category])
   @@index([budgetBand])
   @@index([isActive, isFeatured])
+}
+
+/// Vendor pinned to an event roster, optionally assigned to one agenda segment.
+model EventVendor {
+  id         String    @id @default(cuid())
+  eventId    String
+  vendorId   String
+  ceremonyId String?
+  hostNote   String?
+  sortOrder  Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  event      Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  vendor     Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  ceremony   Ceremony? @relation(fields: [ceremonyId], references: [id], onDelete: SetNull)
+
+  @@unique([eventId, vendorId])
+  @@index([eventId])
+  @@index([vendorId])
+  @@index([ceremonyId])
 }

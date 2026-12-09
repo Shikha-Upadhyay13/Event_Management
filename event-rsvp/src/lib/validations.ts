@@ -48,6 +48,23 @@ export const reorderCeremonySchema = ceremonyIdSchema.extend({
   direction: z.enum(["up", "down"]),
 });
 
+export const addEventVendorSchema = z.object({
+  eventId: z.string().cuid(),
+  vendorId: z.string().cuid(),
+  ceremonyId: z.string().cuid().optional().or(z.literal("")),
+  hostNote: z.string().trim().max(200).optional().or(z.literal("")),
+});
+
+export const eventVendorIdSchema = z.object({
+  eventId: z.string().cuid(),
+  eventVendorId: z.string().cuid(),
+});
+
+export const updateEventVendorSchema = eventVendorIdSchema.extend({
+  ceremonyId: z.string().cuid().optional().or(z.literal("")),
+  hostNote: z.string().trim().max(200).optional().or(z.literal("")),
+});
+
 const attendanceInput = z.object({
   ceremonyId: z.string().cuid(),
   attending: z.enum(["YES", "NO", "MAYBE"]),

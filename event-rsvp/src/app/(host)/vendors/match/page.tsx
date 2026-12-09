@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
+import { PinVendorForm } from "@/components/host/pin-vendor-form";
 import { VendorCard } from "@/components/host/vendor-card";
 import { withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
@@ -41,7 +42,15 @@ export default async function VendorMatchPage({
         ],
       },
       orderBy: { updatedAt: "desc" },
-      select: { id: true, title: true, city: true },
+      select: {
+        id: true,
+        title: true,
+        city: true,
+        ceremonies: {
+          orderBy: { sortOrder: "asc" },
+          select: { id: true, label: true },
+        },
+      },
     }),
   );
 
@@ -54,15 +63,30 @@ export default async function VendorMatchPage({
       : undefined;
   const cityOnly = params.cityOnly === "1";
 
-  const result =
+  const [result, existingPins] = await Promise.all([
     eventId != null
-      ? await getVendorMatchesForEvent(eventId, session.user.id, {
+      ? getVendorMatchesForEvent(eventId, session.user.id, {
           preferredBudget: budget,
           category,
           requireCity: cityOnly,
           limit: 15,
         })
-      : null;
+      : Promise.resolve(null),
+    eventId != null
+      ? withDbRetry(() =>
+          prisma.eventVendor.findMany({
+            where: { eventId },
+            select: { vendorId: true, ceremonyId: true, eventId: true },
+          }),
+        )
+      : Promise.resolve([]),
+  ]);
+
+  const pinEvents = events.map((event) => ({
+    id: event.id,
+    title: event.title,
+    ceremonies: event.ceremonies,
+  }));
 
   return (
     <div className="space-y-8">
@@ -208,36 +232,61 @@ export default async function VendorMatchPage({
                 </div>
               ) : (
                 <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                  {result.matches.map((match, index) => (
-                    <li key={match.vendor.id}>
-                      <VendorCard
-                        vendor={match.vendor}
-                        eyebrow={`#${index + 1} · score ${match.score}`}
-                        footer={
-                          <ul className="space-y-1.5">
-                            {match.reasons.slice(0, 3).map((reason) => (
-                              <li
-                                key={reason}
-                                className="flex gap-2 text-xs text-[var(--muted)]"
-                              >
-                                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-                                {reason}
-                              </li>
-                            ))}
-                            {match.estimatedCateringSpendInr != null ? (
-                              <li className="pt-1 text-xs font-medium text-[var(--foreground)]">
-                                ~₹
-                                {match.estimatedCateringSpendInr.toLocaleString(
-                                  "en-IN",
-                                )}{" "}
-                                peak spend
-                              </li>
-                            ) : null}
-                          </ul>
-                        }
-                      />
-                    </li>
-                  ))}
+                  {result.matches.map((match, index) => {
+                    const pinsForVendor = existingPins
+                      .filter((pin) => pin.vendorId === match.vendor.id)
+                      .map((pin) => ({
+                        eventId: pin.eventId,
+                        ceremonyId: pin.ceremonyId,
+                      }));
+                    const onRoster = pinsForVendor.some(
+                      (pin) => pin.eventId === eventId,
+                    );
+                    return (
+                      <li key={match.vendor.id} className="flex flex-col gap-3">
+                        <VendorCard
+                          vendor={match.vendor}
+                          eyebrow={
+                            onRoster
+                              ? `#${index + 1} · on roster`
+                              : `#${index + 1} · score ${match.score}`
+                          }
+                          footer={
+                            <ul className="space-y-1.5">
+                              {match.reasons.slice(0, 3).map((reason) => (
+                                <li
+                                  key={reason}
+                                  className="flex gap-2 text-xs text-[var(--muted)]"
+                                >
+                                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                                  {reason}
+                                </li>
+                              ))}
+                              {match.estimatedCateringSpendInr != null ? (
+                                <li className="pt-1 text-xs font-medium text-[var(--foreground)]">
+                                  ~₹
+                                  {match.estimatedCateringSpendInr.toLocaleString(
+                                    "en-IN",
+                                  )}{" "}
+                                  peak spend
+                                </li>
+                              ) : null}
+                            </ul>
+                          }
+                        />
+                        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-sm)]">
+                          <PinVendorForm
+                            vendorId={match.vendor.id}
+                            vendorName={match.vendor.name}
+                            vendorCategory={match.vendor.category}
+                            events={pinEvents}
+                            existingPins={pinsForVendor}
+                            defaultEventId={eventId}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
