@@ -172,6 +172,11 @@ Optional env:
 - Timeline **Copy brief** / **Share brief on WhatsApp** builds an internal pack: schedule, headcounts, vendor dial list with host notes, and day-of team contacts.
 - Plain **Copy run-of-day** stays the lighter schedule share without vendor notes.
 
+## Day-of readiness (v10)
+
+- Overview and Timeline show a readiness score computed from times, venues, invite, replies, catering, vendors, and team.
+- Each row jumps to the related tab; copy/WhatsApp the checklist summary.
+
 ## Still later
 
 Payments, self-serve account deletion, Meta WhatsApp onboarding wizard.

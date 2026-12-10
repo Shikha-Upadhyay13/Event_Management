@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  buildReadinessSummaryText,
+  computeDayOfReadiness,
+} from "./day-of-readiness";
+
+describe("computeDayOfReadiness", () => {
+  it("flags an empty draft as mostly todo/warn", () => {
+    const readiness = computeDayOfReadiness({
+      ceremonies: [{ startsAt: null, venue: null }],
+      inviteActive: true,
+      responseCount: 0,
+      vendorCount: 0,
+      memberCount: 1,
+      hasNonHostEditor: false,
+      startsOn: null,
+      peakGuarantee: 0,
+    });
+
+    assert.equal(readiness.totalCount, 8);
+    assert.ok(readiness.readyCount < 3);
+    assert.equal(
+      readiness.items.find((item) => item.id === "schedule")?.status,
+      "todo",
+    );
+    assert.equal(
+      readiness.items.find((item) => item.id === "invite")?.status,
+      "ok",
+    );
+  });
+
+  it("scores a fully prepared event as ready", () => {
+    const readiness = computeDayOfReadiness({
+      ceremonies: [
+        {
+          startsAt: "2026-12-12T04:30:00.000Z",
+          venue: "Home courtyard",
+        },
+      ],
+      inviteActive: true,
+      responseCount: 12,
+      vendorCount: 2,
+      memberCount: 2,
+      hasNonHostEditor: true,
+      startsOn: "2026-12-12T00:00:00.000Z",
+      peakGuarantee: 86,
+    });
+
+    assert.equal(readiness.readyCount, readiness.totalCount);
+    assert.equal(readiness.scorePercent, 100);
+  });
+});
+
+describe("buildReadinessSummaryText", () => {
+  it("formats a WhatsApp-friendly checklist", () => {
+    const readiness = computeDayOfReadiness({
+      ceremonies: [
+        {
+          startsAt: "2026-12-12T04:30:00.000Z",
+          venue: "Home courtyard",
+        },
+      ],
+      inviteActive: true,
+      responseCount: 3,
+      vendorCount: 0,
+      memberCount: 1,
+      hasNonHostEditor: false,
+      startsOn: "2026-12-12T00:00:00.000Z",
+      peakGuarantee: 40,
+    });
+
+    const text = buildReadinessSummaryText({
+      eventTitle: "Ananya & Rohan",
+      readiness,
+    });
+
+    assert.match(text, /Day-of readiness — Ananya & Rohan/);
+    assert.match(text, /✓ Segment times set/);
+    assert.match(text, /! Vendors on the roster/);
+  });
+});

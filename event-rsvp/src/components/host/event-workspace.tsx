@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CeremonyEditor } from "@/components/host/ceremony-editor";
 import { CateringPanel } from "@/components/host/catering-panel";
+import { DayOfReadinessCard } from "@/components/host/day-of-readiness-card";
 import {
   EventVendorsPanel,
   type EventVendorPin,
@@ -16,6 +17,7 @@ import { TimelinePanel } from "@/components/host/timeline-panel";
 import type { EventType } from "@prisma/client";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
+import { computeDayOfReadiness } from "@/lib/day-of-readiness";
 import type { TimelineContact, TimelineVendor } from "@/lib/timeline";
 import { VENDOR_CATEGORY_LABELS } from "@/lib/vendors";
 import { cn } from "@/lib/utils";
@@ -127,6 +129,23 @@ export function EventWorkspace({
     role: member.role,
     isHost: member.user.id === hostId,
   }));
+  const readiness = computeDayOfReadiness({
+    ceremonies: event.ceremonies,
+    inviteActive: event.invite ? event.invite.isActive : null,
+    responseCount,
+    vendorCount: vendorPins.length,
+    memberCount: members.length,
+    hasNonHostEditor: members.some(
+      (member) =>
+        member.user.id !== hostId &&
+        (member.role === "EDITOR" || member.role === "OWNER"),
+    ),
+    startsOn: event.startsOn,
+    peakGuarantee: summaries.reduce(
+      (peak, summary) => Math.max(peak, summary.recommendedGuarantee),
+      0,
+    ),
+  });
 
   return (
     <div>
@@ -200,6 +219,14 @@ export function EventWorkspace({
               </p>
             </div>
           </div>
+
+          <DayOfReadinessCard
+            eventTitle={event.title}
+            readiness={readiness}
+            onOpenTab={(nextTab) =>
+              setTab(nextTab === "overview" ? "ceremonies" : nextTab)
+            }
+          />
 
           <div>
             <h2 className="font-[family-name:var(--font-display)] text-xl">
@@ -281,16 +308,26 @@ export function EventWorkspace({
       )}
 
       {tab === "timeline" && (
-        <TimelinePanel
-          eventTitle={event.title}
-          coupleNames={event.coupleNames}
-          city={event.city}
-          ceremonies={event.ceremonies}
-          summaries={summaries}
-          vendors={timelineVendors}
-          contacts={timelineContacts}
-          onEditCeremonies={canEdit ? () => setTab("ceremonies") : undefined}
-        />
+        <div className="space-y-6">
+          <DayOfReadinessCard
+            eventTitle={event.title}
+            readiness={readiness}
+            compact
+            onOpenTab={(nextTab) =>
+              setTab(nextTab === "overview" ? "ceremonies" : nextTab)
+            }
+          />
+          <TimelinePanel
+            eventTitle={event.title}
+            coupleNames={event.coupleNames}
+            city={event.city}
+            ceremonies={event.ceremonies}
+            summaries={summaries}
+            vendors={timelineVendors}
+            contacts={timelineContacts}
+            onEditCeremonies={canEdit ? () => setTab("ceremonies") : undefined}
+          />
+        </div>
       )}
 
       {tab === "ceremonies" &&
