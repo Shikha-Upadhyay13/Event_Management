@@ -76,6 +76,7 @@ Host browses curated vendors (and later: match by counts & budget)
 7. **v6 — Timeline** — ceremony run-of-day with times, notes, and live headcounts *(shipped)*
 8. **v7 — Agenda shape** — add / remove / reorder ceremonies & segments *(shipped)*
 9. **v8 — Vendor roster** — pin matched vendors to events and agenda segments *(shipped)*
+10. **v9 — Coordinator brief** — day-of share pack with vendor notes and team contacts *(shipped)*
 
 ---
 

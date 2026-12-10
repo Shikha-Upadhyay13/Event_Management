@@ -6,6 +6,14 @@ export type TimelineVendor = {
   categoryLabel: string;
   phone: string | null;
   ceremonyId: string | null;
+  hostNote?: string | null;
+};
+
+export type TimelineContact = {
+  name: string | null;
+  email: string;
+  role: string;
+  isHost?: boolean;
 };
 
 export type TimelineCeremony = {
@@ -82,6 +90,20 @@ export function formatCeremonyTimeRange(
   return `${startLabel} – ${endLabel}`;
 }
 
+function appendVendorLines(
+  lines: string[],
+  vendor: TimelineVendor,
+  opts: { includeNotes: boolean; prefix: string; noteIndent: string },
+) {
+  const phone = vendor.phone ? ` · ${vendor.phone}` : "";
+  lines.push(
+    `${opts.prefix}${vendor.name} (${vendor.categoryLabel})${phone}`,
+  );
+  if (opts.includeNotes && vendor.hostNote) {
+    lines.push(`${opts.noteIndent}Note: ${vendor.hostNote}`);
+  }
+}
+
 export function buildRunOfDayText(input: {
   eventTitle: string;
   coupleNames: string | null;
@@ -89,10 +111,13 @@ export function buildRunOfDayText(input: {
   ceremonies: TimelineCeremony[];
   summaries: CeremonyCateringSummary[];
   vendors?: TimelineVendor[];
+  includeVendorNotes?: boolean;
+  heading?: string;
 }) {
   const lines: string[] = [];
   const vendors = input.vendors ?? [];
-  lines.push(`Run of day — ${input.eventTitle}`);
+  const includeNotes = Boolean(input.includeVendorNotes);
+  lines.push(input.heading ?? `Run of day — ${input.eventTitle}`);
   if (input.coupleNames || input.city) {
     lines.push(
       [input.coupleNames, input.city].filter(Boolean).join(" · ") as string,
@@ -120,10 +145,11 @@ export function buildRunOfDayText(input: {
         (vendor) => vendor.ceremonyId === ceremony.id,
       );
       for (const vendor of segmentVendors) {
-        const phone = vendor.phone ? ` · ${vendor.phone}` : "";
-        lines.push(
-          `  Vendor: ${vendor.name} (${vendor.categoryLabel})${phone}`,
-        );
+        appendVendorLines(lines, vendor, {
+          includeNotes,
+          prefix: "  Vendor: ",
+          noteIndent: "    ",
+        });
       }
     }
     lines.push("");
@@ -133,8 +159,44 @@ export function buildRunOfDayText(input: {
   if (wholeEventVendors.length > 0) {
     lines.push("Whole-event vendors");
     for (const vendor of wholeEventVendors) {
-      const phone = vendor.phone ? ` · ${vendor.phone}` : "";
-      lines.push(`• ${vendor.name} (${vendor.categoryLabel})${phone}`);
+      appendVendorLines(lines, vendor, {
+        includeNotes,
+        prefix: "• ",
+        noteIndent: "  ",
+      });
+    }
+  }
+
+  return lines.join("\n").trim();
+}
+
+export function buildCoordinatorBriefText(input: {
+  eventTitle: string;
+  coupleNames: string | null;
+  city: string | null;
+  ceremonies: TimelineCeremony[];
+  summaries: CeremonyCateringSummary[];
+  vendors?: TimelineVendor[];
+  contacts?: TimelineContact[];
+}) {
+  const lines: string[] = [
+    buildRunOfDayText({
+      ...input,
+      includeVendorNotes: true,
+      heading: `Coordinator brief — ${input.eventTitle}`,
+    }),
+  ];
+
+  const contacts = input.contacts ?? [];
+  if (contacts.length > 0) {
+    lines.push("");
+    lines.push("Day-of contacts");
+    for (const contact of contacts) {
+      const label = contact.name?.trim() || contact.email;
+      const hostTag = contact.isHost ? " · original host" : "";
+      lines.push(
+        `• ${label} — ${contact.role}${hostTag} · ${contact.email}`,
+      );
     }
   }
 

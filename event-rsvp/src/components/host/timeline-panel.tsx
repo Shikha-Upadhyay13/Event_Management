@@ -3,10 +3,12 @@
 import { useState, useTransition } from "react";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import {
+  buildCoordinatorBriefText,
   buildRunOfDayText,
   formatCeremonyTimeRange,
   groupCeremoniesByDay,
   type TimelineCeremony,
+  type TimelineContact,
   type TimelineVendor,
 } from "@/lib/timeline";
 import { waMeLink } from "@/lib/whatsapp";
@@ -20,6 +22,7 @@ export function TimelinePanel({
   ceremonies,
   summaries,
   vendors = [],
+  contacts = [],
   onEditCeremonies,
 }: {
   eventTitle: string;
@@ -28,6 +31,7 @@ export function TimelinePanel({
   ceremonies: TimelineCeremony[];
   summaries: CeremonyCateringSummary[];
   vendors?: TimelineVendor[];
+  contacts?: TimelineContact[];
   onEditCeremonies?: () => void;
 }) {
   const [message, setMessage] = useState<string | null>(null);
@@ -37,7 +41,7 @@ export function TimelinePanel({
   const scheduledCount = ceremonies.filter((item) => item.startsAt).length;
   const wholeEventVendors = vendors.filter((vendor) => !vendor.ceremonyId);
 
-  function digestText() {
+  function runOfDayText() {
     return buildRunOfDayText({
       eventTitle,
       coupleNames,
@@ -48,13 +52,25 @@ export function TimelinePanel({
     });
   }
 
-  function copyRunOfDay() {
+  function briefText() {
+    return buildCoordinatorBriefText({
+      eventTitle,
+      coupleNames,
+      city,
+      ceremonies,
+      summaries,
+      vendors,
+      contacts,
+    });
+  }
+
+  function copyText(label: string, text: string) {
     setMessage(null);
     startTransition(async () => {
       try {
-        await navigator.clipboard.writeText(digestText());
+        await navigator.clipboard.writeText(text);
         setTone("success");
-        setMessage("Run-of-day copied");
+        setMessage(`${label} copied`);
       } catch {
         setTone("error");
         setMessage("Could not copy. Try again.");
@@ -62,12 +78,12 @@ export function TimelinePanel({
     });
   }
 
-  function openWhatsApp() {
+  function shareWhatsApp(label: string, text: string) {
     setMessage(null);
     startTransition(() => {
-      window.open(waMeLink(digestText()), "_blank", "noopener,noreferrer");
+      window.open(waMeLink(text), "_blank", "noopener,noreferrer");
       setTone("success");
-      setMessage("Opened WhatsApp share");
+      setMessage(`Opened WhatsApp · ${label}`);
     });
   }
 
@@ -80,12 +96,18 @@ export function TimelinePanel({
           </h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
             {scheduledCount} of {ceremonies.length} segments have a start time.
-            Headcounts come from live RSVPs.
+            Headcounts come from live RSVPs. Use the coordinator brief for
+            vendor notes and team contacts.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {onEditCeremonies ? (
-            <Button type="button" size="sm" variant="outline" onClick={onEditCeremonies}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={onEditCeremonies}
+            >
               Edit times
             </Button>
           ) : null}
@@ -94,17 +116,26 @@ export function TimelinePanel({
             size="sm"
             variant="secondary"
             disabled={pending}
-            onClick={copyRunOfDay}
+            onClick={() => copyText("Run-of-day", runOfDayText())}
           >
             Copy run-of-day
           </Button>
           <Button
             type="button"
             size="sm"
+            variant="secondary"
             disabled={pending}
-            onClick={openWhatsApp}
+            onClick={() => copyText("Coordinator brief", briefText())}
           >
-            Share on WhatsApp
+            Copy brief
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            disabled={pending}
+            onClick={() => shareWhatsApp("brief", briefText())}
+          >
+            Share brief on WhatsApp
           </Button>
         </div>
       </div>
@@ -119,6 +150,9 @@ export function TimelinePanel({
             {group.items.map((ceremony) => {
               const summary = summaries.find(
                 (item) => item.ceremonyId === ceremony.id,
+              );
+              const segmentVendors = vendors.filter(
+                (vendor) => vendor.ceremonyId === ceremony.id,
               );
               return (
                 <li key={ceremony.id} className="relative">
@@ -156,34 +190,34 @@ export function TimelinePanel({
                         {ceremony.hostNotes}
                       </p>
                     ) : null}
-                    {vendors.filter(
-                      (vendor) => vendor.ceremonyId === ceremony.id,
-                    ).length > 0 ? (
-                      <ul className="mt-3 flex flex-wrap gap-2">
-                        {vendors
-                          .filter(
-                            (vendor) => vendor.ceremonyId === ceremony.id,
-                          )
-                          .map((vendor) => (
-                            <li
-                              key={vendor.id}
-                              className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1 text-xs text-[var(--foreground)]"
-                            >
-                              {vendor.name}
-                              <span className="text-[var(--muted)]">
-                                {" "}
-                                · {vendor.categoryLabel}
+                    {segmentVendors.length > 0 ? (
+                      <ul className="mt-3 space-y-2">
+                        {segmentVendors.map((vendor) => (
+                          <li
+                            key={vendor.id}
+                            className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--foreground)]"
+                          >
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                              <span className="font-medium">{vendor.name}</span>
+                              <span className="text-xs text-[var(--muted)]">
+                                {vendor.categoryLabel}
                               </span>
                               {vendor.phone ? (
                                 <a
                                   href={`tel:${vendor.phone}`}
-                                  className="ml-1 text-[var(--accent-hover)] hover:underline"
+                                  className="text-xs text-[var(--accent-hover)] hover:underline"
                                 >
                                   {vendor.phone}
                                 </a>
                               ) : null}
-                            </li>
-                          ))}
+                            </div>
+                            {vendor.hostNote ? (
+                              <p className="mt-1 text-xs text-[var(--muted)]">
+                                {vendor.hostNote}
+                              </p>
+                            ) : null}
+                          </li>
+                        ))}
                       </ul>
                     ) : null}
                   </div>
@@ -199,25 +233,62 @@ export function TimelinePanel({
           <h3 className="text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
             Whole-event vendors
           </h3>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="space-y-2">
             {wholeEventVendors.map((vendor) => (
               <li
                 key={vendor.id}
-                className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--foreground)]"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)]"
               >
-                {vendor.name}
-                <span className="text-[var(--muted)]">
-                  {" "}
-                  · {vendor.categoryLabel}
-                </span>
-                {vendor.phone ? (
-                  <a
-                    href={`tel:${vendor.phone}`}
-                    className="ml-1 text-[var(--accent-hover)] hover:underline"
-                  >
-                    {vendor.phone}
-                  </a>
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="font-medium">{vendor.name}</span>
+                  <span className="text-xs text-[var(--muted)]">
+                    {vendor.categoryLabel}
+                  </span>
+                  {vendor.phone ? (
+                    <a
+                      href={`tel:${vendor.phone}`}
+                      className="text-xs text-[var(--accent-hover)] hover:underline"
+                    >
+                      {vendor.phone}
+                    </a>
+                  ) : null}
+                </div>
+                {vendor.hostNote ? (
+                  <p className="mt-1 text-xs text-[var(--muted)]">
+                    {vendor.hostNote}
+                  </p>
                 ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {contacts.length > 0 ? (
+        <section className="space-y-3">
+          <h3 className="text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
+            Day-of contacts
+          </h3>
+          <ul className="gc-panel divide-y divide-[var(--border)]">
+            {contacts.map((contact) => (
+              <li
+                key={`${contact.email}-${contact.role}`}
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
+              >
+                <div>
+                  <p className="font-medium text-[var(--foreground)]">
+                    {contact.name?.trim() || contact.email}
+                    {contact.isHost ? (
+                      <span className="ml-2 text-xs font-normal text-[var(--muted)]">
+                        original host
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="text-[var(--muted)]">{contact.email}</p>
+                </div>
+                <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold tracking-wide text-[var(--foreground)] uppercase">
+                  {contact.role}
+                </span>
               </li>
             ))}
           </ul>

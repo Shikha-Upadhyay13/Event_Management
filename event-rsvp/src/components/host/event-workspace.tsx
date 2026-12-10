@@ -16,7 +16,7 @@ import { TimelinePanel } from "@/components/host/timeline-panel";
 import type { EventType } from "@prisma/client";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
-import type { TimelineVendor } from "@/lib/timeline";
+import type { TimelineContact, TimelineVendor } from "@/lib/timeline";
 import { VENDOR_CATEGORY_LABELS } from "@/lib/vendors";
 import { cn } from "@/lib/utils";
 
@@ -119,6 +119,13 @@ export function EventWorkspace({
     categoryLabel: VENDOR_CATEGORY_LABELS[pin.vendor.category],
     phone: pin.vendor.phone,
     ceremonyId: pin.ceremonyId,
+    hostNote: pin.hostNote,
+  }));
+  const timelineContacts: TimelineContact[] = members.map((member) => ({
+    name: member.user.name,
+    email: member.user.email,
+    role: member.role,
+    isHost: member.user.id === hostId,
   }));
 
   return (
@@ -281,6 +288,7 @@ export function EventWorkspace({
           ceremonies={event.ceremonies}
           summaries={summaries}
           vendors={timelineVendors}
+          contacts={timelineContacts}
           onEditCeremonies={canEdit ? () => setTab("ceremonies") : undefined}
         />
       )}
