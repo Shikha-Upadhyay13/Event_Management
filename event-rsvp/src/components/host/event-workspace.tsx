@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CeremonyEditor } from "@/components/host/ceremony-editor";
 import { CateringPanel } from "@/components/host/catering-panel";
 import { DayOfReadinessCard } from "@/components/host/day-of-readiness-card";
+import { EventArchiveControls } from "@/components/host/event-archive-controls";
 import {
   EventVendorsPanel,
   type EventVendorPin,
@@ -14,7 +15,7 @@ import { InviteEditor } from "@/components/host/invite-editor";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { ShareInviteBar } from "@/components/host/share-invite-bar";
 import { TimelinePanel } from "@/components/host/timeline-panel";
-import type { EventType } from "@prisma/client";
+import type { EventStatus, EventType } from "@prisma/client";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { computeDayOfReadiness } from "@/lib/day-of-readiness";
@@ -86,6 +87,7 @@ export function EventWorkspace({
     id: string;
     title: string;
     eventType: EventType;
+    status: EventStatus;
     coupleNames: string | null;
     city: string | null;
     startsOn: Date | string | null;
@@ -115,6 +117,8 @@ export function EventWorkspace({
   vendorPins?: EventVendorPin[];
 }) {
   const [tab, setTab] = useState<Tab>("overview");
+  const archived = event.status === "ARCHIVED";
+  const editsAllowed = canEdit && !archived;
   const timelineVendors: TimelineVendor[] = vendorPins.map((pin) => ({
     id: pin.id,
     name: pin.vendor.name,
@@ -163,8 +167,12 @@ export function EventWorkspace({
           <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-hover)]">
             {EVENT_TYPE_LABELS[event.eventType]}
           </span>
-          {!canEdit ? (
-            <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+          {archived ? (
+            <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold tracking-wide text-[var(--muted)] uppercase">
+              Archived
+            </span>
+          ) : !canEdit ? (
+            <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold tracking-wide text-[var(--muted)] uppercase">
               View only
             </span>
           ) : null}
@@ -175,9 +183,16 @@ export function EventWorkspace({
         </p>
       </div>
 
-      {inviteUrl && (
+      {inviteUrl && !archived ? (
         <ShareInviteBar title={event.title} inviteUrl={inviteUrl} />
-      )}
+      ) : null}
+
+      {archived ? (
+        <div className="mb-6 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-sm text-[var(--muted)]">
+          This event is archived. Editing is paused and guest replies are
+          closed. Owners can restore it from Overview.
+        </div>
+      ) : null}
 
       <div className="mb-6 flex gap-1 overflow-x-auto border-b border-[var(--border)]">
         {TABS.map((id) => (
@@ -289,21 +304,27 @@ export function EventWorkspace({
             </div>
           </div>
 
-          <div className="gc-panel p-5">
-            <p className="text-sm font-medium text-[var(--foreground)]">
-              Reply digest
-            </p>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Copy a WhatsApp summary or email yourself the latest replies.
-            </p>
-            <div className="mt-4">
-              <ReplyDigestBar
-                eventId={event.id}
-                emailConfigured={emailConfigured}
-                whatsappCloudConfigured={whatsappCloudConfigured}
-              />
+          {!archived ? (
+            <div className="gc-panel p-5">
+              <p className="text-sm font-medium text-[var(--foreground)]">
+                Reply digest
+              </p>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                Copy a WhatsApp summary or email yourself the latest replies.
+              </p>
+              <div className="mt-4">
+                <ReplyDigestBar
+                  eventId={event.id}
+                  emailConfigured={emailConfigured}
+                  whatsappCloudConfigured={whatsappCloudConfigured}
+                />
+              </div>
             </div>
-          </div>
+          ) : null}
+
+          {canManageTeam ? (
+            <EventArchiveControls eventId={event.id} archived={archived} />
+          ) : null}
         </div>
       )}
 
@@ -325,13 +346,15 @@ export function EventWorkspace({
             summaries={summaries}
             vendors={timelineVendors}
             contacts={timelineContacts}
-            onEditCeremonies={canEdit ? () => setTab("ceremonies") : undefined}
+            onEditCeremonies={
+              editsAllowed ? () => setTab("ceremonies") : undefined
+            }
           />
         </div>
       )}
 
       {tab === "ceremonies" &&
-        (canEdit ? (
+        (editsAllowed ? (
           <CeremonyEditor eventId={event.id} ceremonies={event.ceremonies} />
         ) : (
           <ReadOnlyCeremonies
@@ -348,14 +371,14 @@ export function EventWorkspace({
             id: ceremony.id,
             label: ceremony.label,
           }))}
-          canEdit={canEdit}
+          canEdit={editsAllowed}
         />
       )}
 
       {tab === "invite" && event.invite && inviteUrl && (
         <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
           <div className="order-2 xl:order-1">
-            {canEdit ? (
+            {editsAllowed ? (
               <InviteEditor
                 eventId={event.id}
                 message={event.invite.message ?? ""}
@@ -377,7 +400,9 @@ export function EventWorkspace({
                   {event.invite.isActive ? "Accepting replies" : "Closed"}
                 </p>
                 <p className="mt-2 text-xs text-[var(--muted)]">
-                  View-only access — ask an owner to grant editor.
+                  {archived
+                    ? "Archived — restore the event to edit the invite."
+                    : "View-only access — ask an owner to grant editor."}
                 </p>
               </div>
             )}

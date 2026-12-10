@@ -68,6 +68,7 @@ export default async function EventDetailPage({
         id: event.id,
         title: event.title,
         eventType: event.eventType,
+        status: event.status,
         coupleNames: event.coupleNames,
         city: event.city,
         startsOn: event.startsOn,

@@ -15,17 +15,14 @@ import {
   defaultPosterTheme,
 } from "@/lib/ceremonies";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
-import {
-  assertEventEditor,
-  assertEventOwner,
-  requireOwnedEvent,
-} from "@/lib/ownership";
+import { assertEventEditor, assertEventOwner } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { createPublicToken } from "@/lib/tokens";
 import {
   addCeremonySchema,
   ceremonyIdSchema,
   createEventSchema,
+  eventIdSchema,
   reorderCeremonySchema,
   updateBufferSchema,
   updateCeremonySchema,
@@ -352,13 +349,75 @@ export async function reorderCeremonyAction(formData: FormData) {
   }
 }
 
-export async function archiveEventAction(eventId: string) {
-  const userId = await requireUserId();
-  await requireOwnedEvent(eventId, userId);
-  await prisma.event.update({
-    where: { id: eventId },
-    data: { status: EventStatus.ARCHIVED },
-  });
-  revalidatePath("/dashboard");
-  revalidatePath(`/events/${eventId}`);
+export async function archiveEventAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const userId = await requireUserId();
+    const parsed = eventIdSchema.safeParse({
+      eventId: formData.get("eventId"),
+    });
+    if (!parsed.success) {
+      return { error: "Missing event." };
+    }
+
+    await assertEventOwner(parsed.data.eventId, userId);
+
+    await withDbRetry(() =>
+      prisma.$transaction([
+        prisma.event.update({
+          where: { id: parsed.data.eventId },
+          data: { status: EventStatus.ARCHIVED },
+        }),
+        prisma.invite.updateMany({
+          where: { eventId: parsed.data.eventId },
+          data: { isActive: false },
+        }),
+      ]),
+    );
+
+    revalidatePath("/dashboard");
+    revalidatePath(`/events/${parsed.data.eventId}`);
+    return { ok: true };
+  } catch (error) {
+    return {
+      error: friendlyDbError(error, "Could not archive the event. Try again."),
+    };
+  }
+}
+
+export async function unarchiveEventAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const userId = await requireUserId();
+    const parsed = eventIdSchema.safeParse({
+      eventId: formData.get("eventId"),
+    });
+    if (!parsed.success) {
+      return { error: "Missing event." };
+    }
+
+    await assertEventOwner(parsed.data.eventId, userId);
+
+    await withDbRetry(() =>
+      prisma.event.update({
+        where: { id: parsed.data.eventId },
+        data: { status: EventStatus.ACTIVE },
+      }),
+    );
+
+    revalidatePath("/dashboard");
+    revalidatePath(`/events/${parsed.data.eventId}`);
+    return { ok: true };
+  } catch (error) {
+    return {
+      error: friendlyDbError(
+        error,
+        "Could not restore the event. Try again.",
+      ),
+    };
+  }
 }

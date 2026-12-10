@@ -177,6 +177,11 @@ Optional env:
 - Overview and Timeline show a readiness score computed from times, venues, invite, replies, catering, vendors, and team.
 - Each row jumps to the related tab; copy/WhatsApp the checklist summary.
 
+## Archive events (v11)
+
+- Owners can archive an event from Overview (closes guest invite) or restore it later.
+- Dashboard splits **Active** and **Archived**; archived events are read-only until restored.
+
 ## Still later
 
 Payments, self-serve account deletion, Meta WhatsApp onboarding wizard.

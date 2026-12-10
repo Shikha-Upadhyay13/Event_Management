@@ -78,6 +78,7 @@ Host browses curated vendors (and later: match by counts & budget)
 9. **v8 — Vendor roster** — pin matched vendors to events and agenda segments *(shipped)*
 10. **v9 — Coordinator brief** — day-of share pack with vendor notes and team contacts *(shipped)*
 11. **v10 — Day-of readiness** — checklist from live event data before run day *(shipped)*
+12. **v11 — Archive events** — finish-and-file host lifecycle without deleting data *(shipped)*
 
 ---
 

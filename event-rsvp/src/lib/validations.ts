@@ -65,6 +65,10 @@ export const updateEventVendorSchema = eventVendorIdSchema.extend({
   hostNote: z.string().trim().max(200).optional().or(z.literal("")),
 });
 
+export const eventIdSchema = z.object({
+  eventId: z.string().cuid(),
+});
+
 const attendanceInput = z.object({
   ceremonyId: z.string().cuid(),
   attending: z.enum(["YES", "NO", "MAYBE"]),
