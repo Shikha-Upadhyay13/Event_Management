@@ -5,6 +5,7 @@ export type HostPreferences = {
   emailSecurityAlerts: boolean;
   assistantTips: boolean;
   compactSidebar: boolean;
+  digestPhone: string;
 };
 
 export const defaultHostPreferences: HostPreferences = {
@@ -12,6 +13,7 @@ export const defaultHostPreferences: HostPreferences = {
   emailSecurityAlerts: true,
   assistantTips: true,
   compactSidebar: false,
+  digestPhone: "",
 };
 
 export function readHostPreferences(): HostPreferences {

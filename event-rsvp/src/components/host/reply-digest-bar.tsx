@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   getReplyDigestAction,
   sendHostDigestAction,
@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
+import { readHostPreferences } from "@/lib/host-preferences";
 import { waMeLink } from "@/lib/whatsapp";
 
 export function ReplyDigestBar({
@@ -24,6 +25,13 @@ export function ReplyDigestBar({
   const [tone, setTone] = useState<"success" | "error">("success");
   const [phone, setPhone] = useState("");
   const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    const prefs = readHostPreferences();
+    if (prefs.digestPhone) {
+      setPhone(prefs.digestPhone);
+    }
+  }, []);
 
   function copySummary() {
     setMessage(null);

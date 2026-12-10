@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { ProfileForm } from "@/components/host/profile-form";
 import { TwoFactorSettings } from "@/components/host/two-factor-settings";
+import { WhatsAppIntegrationsPanel } from "@/components/host/whatsapp-integrations-panel";
 import { useTheme } from "@/components/theme/theme-provider";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
@@ -14,6 +15,7 @@ import {
   writeHostPreferences,
   type HostPreferences,
 } from "@/lib/host-preferences";
+import type { WhatsAppOpsStatus } from "@/lib/whatsapp-ops";
 import { cn } from "@/lib/utils";
 import type { ThemePreference } from "@/lib/theme";
 
@@ -22,6 +24,7 @@ type SettingsSection =
   | "appearance"
   | "authentication"
   | "sign-in"
+  | "integrations"
   | "security"
   | "notifications";
 
@@ -39,6 +42,7 @@ export function SettingsShell({
   accountCreatedAt,
   twoFactorEnabled,
   authMethods,
+  whatsappStatus,
   signOutAction,
 }: {
   email: string;
@@ -47,6 +51,7 @@ export function SettingsShell({
   accountCreatedAt: string | null;
   twoFactorEnabled: boolean;
   authMethods: AuthMethod[];
+  whatsappStatus: WhatsAppOpsStatus;
   signOutAction: () => Promise<void>;
 }) {
   const [section, setSection] = useState<SettingsSection>("profile");
@@ -65,6 +70,7 @@ export function SettingsShell({
         { id: "appearance" as const, label: "Appearance" },
         { id: "authentication" as const, label: "Authentication" },
         { id: "sign-in" as const, label: "Sign-in methods" },
+        { id: "integrations" as const, label: "Integrations" },
         { id: "security" as const, label: "Security" },
         { id: "notifications" as const, label: "Notifications" },
       ] satisfies Array<{ id: SettingsSection; label: string }>,
@@ -255,6 +261,15 @@ export function SettingsShell({
                 </div>
               ))}
             </div>
+          </SettingsPanel>
+        )}
+
+        {section === "integrations" && (
+          <SettingsPanel
+            title="WhatsApp Cloud"
+            description="Optional Meta Cloud API for sending reply digests from an event. Copy and wa.me share work without this."
+          >
+            <WhatsAppIntegrationsPanel status={whatsappStatus} />
           </SettingsPanel>
         )}
 

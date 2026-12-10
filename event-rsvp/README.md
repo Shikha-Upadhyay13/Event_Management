@@ -182,6 +182,11 @@ Optional env:
 - Owners can archive an event from Overview (closes guest invite) or restore it later.
 - Dashboard splits **Active** and **Archived**; archived events are read-only until restored.
 
+## WhatsApp Cloud setup (v12)
+
+- **Settings → Integrations**: Cloud API status, env checklist, device digest phone, rate-limited test send.
+- Event digests still work via Copy / wa.me without Cloud credentials (`WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID`).
+
 ## Still later
 
-Payments, self-serve account deletion, Meta WhatsApp onboarding wizard.
+Payments, self-serve account deletion.

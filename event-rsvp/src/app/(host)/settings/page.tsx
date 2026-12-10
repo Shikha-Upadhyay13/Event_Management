@@ -2,6 +2,7 @@ import { auth, signOut } from "@/auth";
 import { SettingsShell } from "@/components/host/settings-shell";
 import { withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
+import { whatsappOpsStatus } from "@/lib/whatsapp-ops";
 
 export default async function SettingsPage() {
   const session = await auth();
@@ -58,6 +59,7 @@ export default async function SettingsPage() {
       accountCreatedAt={user?.createdAt?.toISOString() ?? null}
       twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
       authMethods={authMethods}
+      whatsappStatus={whatsappOpsStatus()}
       signOutAction={signOutAction}
     />
   );
