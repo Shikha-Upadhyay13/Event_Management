@@ -280,7 +280,7 @@ export function TimelinePanel({
                     {contact.name?.trim() || contact.email}
                     {contact.isHost ? (
                       <span className="ml-2 text-xs font-normal text-[var(--muted)]">
-                        original host
+                        primary host
                       </span>
                     ) : null}
                   </p>

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import {
   inviteEventMemberAction,
   removeEventMemberAction,
+  transferEventHostAction,
   updateEventMemberRoleAction,
 } from "@/actions/team";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,17 @@ export function EventTeamPanel({
     removeEventMemberAction,
     null,
   );
+  const [transferState, transferAction] = useActionState(
+    transferEventHostAction,
+    null,
+  );
+
+  const isPrimaryHost = currentUserId === hostId;
+  const transferCandidates = members.filter(
+    (member) =>
+      member.user.id !== hostId &&
+      (member.role === "EDITOR" || member.role === "OWNER"),
+  );
 
   return (
     <div className="space-y-6">
@@ -51,8 +63,9 @@ export function EventTeamPanel({
           Team
         </h2>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Owners manage the roster. Editors can change invite, ceremonies, and
-          catering. Viewers can read replies and counts.
+          Owners manage the roster. The primary host owns the event record —
+          transfer that before deleting your account if guests should keep
+          access.
         </p>
 
         <ul className="mt-5 divide-y divide-[var(--border)]">
@@ -68,7 +81,7 @@ export function EventTeamPanel({
                   <p className="text-sm font-medium text-[var(--foreground)]">
                     {member.user.name || member.user.email}
                     {isSelf ? " · you" : ""}
-                    {isHost ? " · original host" : ""}
+                    {isHost ? " · primary host" : ""}
                   </p>
                   <p className="text-sm text-[var(--muted)]">
                     {member.user.email}
@@ -77,9 +90,16 @@ export function EventTeamPanel({
                 <div className="flex flex-wrap items-center gap-2">
                   {canManage && !isHost ? (
                     <>
-                      <form action={roleAction} className="flex items-center gap-2">
+                      <form
+                        action={roleAction}
+                        className="flex items-center gap-2"
+                      >
                         <input type="hidden" name="eventId" value={eventId} />
-                        <input type="hidden" name="memberId" value={member.id} />
+                        <input
+                          type="hidden"
+                          name="memberId"
+                          value={member.id}
+                        />
                         <select
                           name="role"
                           defaultValue={member.role}
@@ -89,21 +109,29 @@ export function EventTeamPanel({
                           <option value="EDITOR">Editor</option>
                           <option value="VIEWER">Viewer</option>
                         </select>
-                        <SubmitButton size="sm" variant="outline" pendingLabel="…">
+                        <SubmitButton
+                          size="sm"
+                          variant="outline"
+                          pendingLabel="…"
+                        >
                           Save
                         </SubmitButton>
                       </form>
                       <form action={removeAction}>
                         <input type="hidden" name="eventId" value={eventId} />
-                        <input type="hidden" name="memberId" value={member.id} />
+                        <input
+                          type="hidden"
+                          name="memberId"
+                          value={member.id}
+                        />
                         <Button type="submit" size="sm" variant="danger">
                           Remove
                         </Button>
                       </form>
                     </>
                   ) : (
-                    <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--foreground)]">
-                      {member.role.toLowerCase()}
+                    <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold tracking-wide text-[var(--foreground)] uppercase">
+                      {isHost ? "primary host" : member.role.toLowerCase()}
                     </span>
                   )}
                 </div>
@@ -125,6 +153,73 @@ export function EventTeamPanel({
         ) : null}
       </div>
 
+      {isPrimaryHost && canManage ? (
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-5 shadow-[var(--shadow-sm)]">
+          <h3 className="font-[family-name:var(--font-display)] text-lg">
+            Transfer primary host
+          </h3>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Move event ownership to a co-host. You stay on the team as an
+            editor. Do this before deleting your account if the event should
+            survive.
+          </p>
+          {transferCandidates.length === 0 ? (
+            <p className="mt-4 text-sm text-[var(--muted)]">
+              Invite an editor or owner first, then transfer to them.
+            </p>
+          ) : (
+            <form
+              action={transferAction}
+              className="mt-4 flex flex-wrap items-end gap-3"
+              onSubmit={(event) => {
+                if (
+                  !window.confirm(
+                    "Transfer primary host? You will become an editor on this event.",
+                  )
+                ) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <input type="hidden" name="eventId" value={eventId} />
+              <div className="min-w-[14rem] flex-1">
+                <Label htmlFor="transfer-member">New primary host</Label>
+                <select
+                  id="transfer-member"
+                  name="memberId"
+                  required
+                  className="mt-1.5 flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+                  defaultValue=""
+                >
+                  <option value="" disabled>
+                    Select teammate
+                  </option>
+                  {transferCandidates.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.user.name || member.user.email} ·{" "}
+                      {member.role.toLowerCase()}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <SubmitButton pendingLabel="Transferring…">
+                Transfer ownership
+              </SubmitButton>
+            </form>
+          )}
+          {transferState?.error ? (
+            <div className="mt-3">
+              <FormMessage message={transferState.error} tone="error" />
+            </div>
+          ) : null}
+          {transferState?.ok && transferState.message ? (
+            <div className="mt-3">
+              <FormMessage message={transferState.message} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       {canManage ? (
         <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-5 shadow-[var(--shadow-sm)]">
           <h3 className="font-[family-name:var(--font-display)] text-lg">
@@ -133,7 +228,10 @@ export function EventTeamPanel({
           <p className="mt-1 text-sm text-[var(--muted)]">
             They must already have signed into GatherCount with that email.
           </p>
-          <form action={inviteAction} className="mt-4 grid gap-3 sm:grid-cols-[1fr_8rem_auto]">
+          <form
+            action={inviteAction}
+            className="mt-4 grid gap-3 sm:grid-cols-[1fr_8rem_auto]"
+          >
             <input type="hidden" name="eventId" value={eventId} />
             <div>
               <Label htmlFor="email">Email</Label>

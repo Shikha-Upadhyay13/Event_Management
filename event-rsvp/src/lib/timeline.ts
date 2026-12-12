@@ -193,7 +193,7 @@ export function buildCoordinatorBriefText(input: {
     lines.push("Day-of contacts");
     for (const contact of contacts) {
       const label = contact.name?.trim() || contact.email;
-      const hostTag = contact.isHost ? " · original host" : "";
+      const hostTag = contact.isHost ? " · primary host" : "";
       lines.push(
         `• ${label} — ${contact.role}${hostTag} · ${contact.email}`,
       );

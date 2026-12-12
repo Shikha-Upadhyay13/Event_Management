@@ -112,7 +112,7 @@ describe("buildCoordinatorBriefText", () => {
     assert.match(text, /Day-of contacts/);
     assert.match(
       text,
-      /Ananya — OWNER · original host · ananya@example\.com/,
+      /Ananya — OWNER · primary host · ananya@example\.com/,
     );
     assert.match(text, /cousin@example\.com — EDITOR · cousin@example\.com/);
   });

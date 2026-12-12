@@ -5,6 +5,7 @@ import { EventMemberRole } from "@prisma/client";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
+import { transferHostError } from "@/lib/host-transfer";
 import { requireEventAccess } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 
@@ -21,6 +22,11 @@ const memberSchema = z.object({
 
 const roleSchema = memberSchema.extend({
   role: z.enum(["EDITOR", "VIEWER", "OWNER"]),
+});
+
+const transferSchema = z.object({
+  eventId: z.string().cuid(),
+  memberId: z.string().cuid(),
 });
 
 type ActionState = { error?: string; ok?: boolean; message?: string } | null;
@@ -184,7 +190,10 @@ export async function removeEventMemberAction(
       }),
     );
     if (event?.hostId === member.userId) {
-      return { error: "Cannot remove the original event host." };
+      return {
+        error:
+          "Cannot remove the primary host. Transfer ownership first.",
+      };
     }
 
     await withDbRetry(() =>
@@ -197,6 +206,97 @@ export async function removeEventMemberAction(
   } catch (error) {
     return {
       error: friendlyDbError(error, "Could not remove member. Try again."),
+    };
+  }
+}
+
+export async function transferEventHostAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const userId = await requireUserId();
+    const parsed = transferSchema.safeParse({
+      eventId: formData.get("eventId"),
+      memberId: formData.get("memberId"),
+    });
+    if (!parsed.success) {
+      return { error: "Pick a teammate to become the primary host." };
+    }
+
+    await requireEventAccess(parsed.data.eventId, userId, EventMemberRole.OWNER);
+
+    const event = await withDbRetry(() =>
+      prisma.event.findUnique({
+        where: { id: parsed.data.eventId },
+        select: { id: true, hostId: true },
+      }),
+    );
+    if (!event) {
+      return { error: "Event not found." };
+    }
+
+    const target = await withDbRetry(() =>
+      prisma.eventMember.findFirst({
+        where: {
+          id: parsed.data.memberId,
+          eventId: parsed.data.eventId,
+        },
+        include: {
+          user: { select: { id: true, email: true, name: true } },
+        },
+      }),
+    );
+    if (!target) {
+      return { error: "Teammate not found on this event." };
+    }
+
+    const ruleError = transferHostError({
+      actorId: userId,
+      hostId: event.hostId,
+      targetUserId: target.userId,
+      targetRole: target.role,
+    });
+    if (ruleError) {
+      return { error: ruleError };
+    }
+
+    await withDbRetry(() =>
+      prisma.$transaction([
+        prisma.event.update({
+          where: { id: event.id },
+          data: { hostId: target.userId },
+        }),
+        prisma.eventMember.update({
+          where: { id: target.id },
+          data: { role: EventMemberRole.OWNER },
+        }),
+        prisma.eventMember.updateMany({
+          where: {
+            eventId: event.id,
+            userId: event.hostId,
+          },
+          data: { role: EventMemberRole.EDITOR },
+        }),
+      ]),
+    );
+
+    revalidatePath(`/events/${parsed.data.eventId}`);
+    revalidatePath("/dashboard");
+    revalidatePath("/settings");
+    return {
+      ok: true,
+      message: `${target.user.name || target.user.email} is now the primary host.`,
+    };
+  } catch (error) {
+    if (error instanceof Error && error.message === "Unauthorized") {
+      return { error: "Please sign in again." };
+    }
+    return {
+      error: friendlyDbError(
+        error,
+        "Could not transfer primary host. Try again.",
+      ),
     };
   }
 }

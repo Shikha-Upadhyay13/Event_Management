@@ -193,6 +193,11 @@ Optional env:
 - Deletes hosted events and their guest RSVPs; removes memberships on shared events (those events remain).
 - Restoring an archived event also reopens the guest invite.
 
+## Host transfer (v14)
+
+- Primary host can transfer `hostId` to an editor/owner co-host from the Team tab.
+- Previous host stays as an editor; transfer before account deletion if the event should survive.
+
 ## Still later
 
 Payments.

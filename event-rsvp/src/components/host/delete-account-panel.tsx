@@ -46,7 +46,8 @@ export function DeleteAccountPanel({
             will be erased.
           </li>
           <li>
-            · Co-hosts on those events lose access; there is no host transfer.
+            · Co-hosts lose access unless you transfer primary host on each
+            event&apos;s Team tab first.
           </li>
           {impact.sharedMembershipCount > 0 ? (
             <li>
