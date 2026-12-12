@@ -80,6 +80,7 @@ Host browses curated vendors (and later: match by counts & budget)
 11. **v10 — Day-of readiness** — checklist from live event data before run day *(shipped)*
 12. **v11 — Archive events** — finish-and-file host lifecycle without deleting data *(shipped)*
 13. **v12 — WhatsApp Cloud setup** — Settings integrations status, checklist, and test ping *(shipped)*
+14. **v13 — Account deletion** — self-serve host account wipe with confirmations *(shipped)*
 
 ---
 

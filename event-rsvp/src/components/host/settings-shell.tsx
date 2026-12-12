@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Monitor, Moon, Sun } from "lucide-react";
+import {
+  DeleteAccountPanel,
+  type AccountDeletionImpact,
+} from "@/components/host/delete-account-panel";
 import { ProfileForm } from "@/components/host/profile-form";
 import { TwoFactorSettings } from "@/components/host/two-factor-settings";
 import { WhatsAppIntegrationsPanel } from "@/components/host/whatsapp-integrations-panel";
@@ -43,6 +47,7 @@ export function SettingsShell({
   twoFactorEnabled,
   authMethods,
   whatsappStatus,
+  deletionImpact,
   signOutAction,
 }: {
   email: string;
@@ -52,6 +57,7 @@ export function SettingsShell({
   twoFactorEnabled: boolean;
   authMethods: AuthMethod[];
   whatsappStatus: WhatsAppOpsStatus;
+  deletionImpact: AccountDeletionImpact;
   signOutAction: () => Promise<void>;
 }) {
   const [section, setSection] = useState<SettingsSection>("profile");
@@ -326,12 +332,14 @@ export function SettingsShell({
 
             <SettingsPanel
               title="Danger zone"
-              description="Account deletion is not self-serve yet."
+              description="Permanent account deletion. Archive finished events first if you only want them off your dashboard."
               tone="danger"
             >
-              <Button type="button" variant="danger" disabled>
-                Delete account (coming soon)
-              </Button>
+              <DeleteAccountPanel
+                email={email}
+                twoFactorEnabled={twoFactorEnabled}
+                impact={deletionImpact}
+              />
             </SettingsPanel>
           </div>
         )}

@@ -403,10 +403,16 @@ export async function unarchiveEventAction(
     await assertEventOwner(parsed.data.eventId, userId);
 
     await withDbRetry(() =>
-      prisma.event.update({
-        where: { id: parsed.data.eventId },
-        data: { status: EventStatus.ACTIVE },
-      }),
+      prisma.$transaction([
+        prisma.event.update({
+          where: { id: parsed.data.eventId },
+          data: { status: EventStatus.ACTIVE },
+        }),
+        prisma.invite.updateMany({
+          where: { eventId: parsed.data.eventId },
+          data: { isActive: true },
+        }),
+      ]),
     );
 
     revalidatePath("/dashboard");

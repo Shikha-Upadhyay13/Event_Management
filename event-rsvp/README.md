@@ -187,6 +187,12 @@ Optional env:
 - **Settings → Integrations**: Cloud API status, env checklist, device digest phone, rate-limited test send.
 - Event digests still work via Copy / wa.me without Cloud credentials (`WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID`).
 
+## Account deletion (v13)
+
+- **Settings → Security → Danger zone**: type email, acknowledge cascade impact, 2FA code if enabled, then permanent delete + sign-out.
+- Deletes hosted events and their guest RSVPs; removes memberships on shared events (those events remain).
+- Restoring an archived event also reopens the guest invite.
+
 ## Still later
 
-Payments, self-serve account deletion.
+Payments.

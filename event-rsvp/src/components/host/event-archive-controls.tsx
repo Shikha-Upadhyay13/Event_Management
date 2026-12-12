@@ -33,7 +33,7 @@ export function EventArchiveControls({
           </h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
             This event is hidden from your active list. Guest invites are closed.
-            Restore it to edit again.
+            Restore it to edit again and reopen replies.
           </p>
         </div>
         {restoreState?.error ? (

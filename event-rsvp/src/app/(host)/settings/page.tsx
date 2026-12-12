@@ -23,6 +23,33 @@ export default async function SettingsPage() {
       )
     : null;
 
+  const deletionImpact = userId
+    ? await withDbRetry(async () => {
+        const [ownedEventCount, guestResponseCount, sharedMembershipCount] =
+          await Promise.all([
+            prisma.event.count({ where: { hostId: userId } }),
+            prisma.guestResponse.count({
+              where: { invite: { event: { hostId: userId } } },
+            }),
+            prisma.eventMember.count({
+              where: {
+                userId,
+                event: { hostId: { not: userId } },
+              },
+            }),
+          ]);
+        return {
+          ownedEventCount,
+          guestResponseCount,
+          sharedMembershipCount,
+        };
+      })
+    : {
+        ownedEventCount: 0,
+        guestResponseCount: 0,
+        sharedMembershipCount: 0,
+      };
+
   const authMethods = [
     {
       id: "resend",
@@ -60,6 +87,7 @@ export default async function SettingsPage() {
       twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
       authMethods={authMethods}
       whatsappStatus={whatsappOpsStatus()}
+      deletionImpact={deletionImpact}
       signOutAction={signOutAction}
     />
   );
