@@ -198,6 +198,11 @@ Optional env:
 - Primary host can transfer `hostId` to an editor/owner co-host from the Team tab.
 - Previous host stays as an editor; transfer before account deletion if the event should survive.
 
+## Synced preferences (v15)
+
+- Settings notification toggles and digest phone save to `User.preferences` (JSON) and mirror on-device.
+- Reply digest email and assistant starter tips honor the account prefs.
+
 ## Still later
 
 Payments.

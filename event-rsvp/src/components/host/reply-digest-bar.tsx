@@ -9,7 +9,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
-import { readHostPreferences } from "@/lib/host-preferences";
+import {
+  HOST_PREFERENCES_EVENT,
+  readHostPreferences,
+} from "@/lib/host-preferences";
 import { waMeLink } from "@/lib/whatsapp";
 
 export function ReplyDigestBar({
@@ -24,13 +27,20 @@ export function ReplyDigestBar({
   const [message, setMessage] = useState<string | null>(null);
   const [tone, setTone] = useState<"success" | "error">("success");
   const [phone, setPhone] = useState("");
+  const [emailDigestsEnabled, setEmailDigestsEnabled] = useState(true);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    const prefs = readHostPreferences();
-    if (prefs.digestPhone) {
-      setPhone(prefs.digestPhone);
+    function applyPrefs() {
+      const prefs = readHostPreferences();
+      if (prefs.digestPhone) {
+        setPhone(prefs.digestPhone);
+      }
+      setEmailDigestsEnabled(prefs.emailDigestReplies);
     }
+    applyPrefs();
+    window.addEventListener(HOST_PREFERENCES_EVENT, applyPrefs);
+    return () => window.removeEventListener(HOST_PREFERENCES_EVENT, applyPrefs);
   }, []);
 
   function copySummary() {
@@ -116,11 +126,13 @@ export function ReplyDigestBar({
           type="button"
           size="sm"
           variant="outline"
-          disabled={pending || !emailConfigured}
+          disabled={pending || !emailConfigured || !emailDigestsEnabled}
           title={
-            emailConfigured
-              ? "Email this summary to yourself"
-              : "Add AUTH_RESEND_KEY to email digests"
+            !emailDigestsEnabled
+              ? "Turn on reply digest emails in Settings → Notifications"
+              : emailConfigured
+                ? "Email this summary to yourself"
+                : "Add AUTH_RESEND_KEY to email digests"
           }
           onClick={emailSummary}
         >

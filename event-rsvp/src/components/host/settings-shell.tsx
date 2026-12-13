@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { updateHostPreferencesAction } from "@/actions/preferences";
 import {
   DeleteAccountPanel,
   type AccountDeletionImpact,
@@ -15,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import {
   defaultHostPreferences,
+  mergeHostPreferences,
   readHostPreferences,
   writeHostPreferences,
   type HostPreferences,
@@ -48,6 +56,7 @@ export function SettingsShell({
   authMethods,
   whatsappStatus,
   deletionImpact,
+  accountPreferences,
   signOutAction,
 }: {
   email: string;
@@ -58,16 +67,29 @@ export function SettingsShell({
   authMethods: AuthMethod[];
   whatsappStatus: WhatsAppOpsStatus;
   deletionImpact: AccountDeletionImpact;
+  accountPreferences: HostPreferences | null;
   signOutAction: () => Promise<void>;
 }) {
   const [section, setSection] = useState<SettingsSection>("profile");
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [prefs, setPrefs] = useState<HostPreferences>(defaultHostPreferences);
+  const [prefs, setPrefs] = useState<HostPreferences>(
+    accountPreferences ?? defaultHostPreferences,
+  );
   const [prefsSaved, setPrefsSaved] = useState(false);
+  const [prefsError, setPrefsError] = useState<string | null>(null);
+  const [, startPrefsTransition] = useTransition();
 
   useEffect(() => {
-    setPrefs(readHostPreferences());
-  }, []);
+    const local = readHostPreferences();
+    const merged = mergeHostPreferences(accountPreferences, local);
+    setPrefs(merged);
+    writeHostPreferences(merged);
+    if (!accountPreferences) {
+      startPrefsTransition(async () => {
+        await updateHostPreferencesAction(merged);
+      });
+    }
+  }, [accountPreferences]);
 
   const nav = useMemo(
     () =>
@@ -90,10 +112,18 @@ export function SettingsShell({
     setPrefs((prev) => {
       const next = { ...prev, [key]: value };
       writeHostPreferences(next);
+      setPrefsError(null);
+      startPrefsTransition(async () => {
+        const result = await updateHostPreferencesAction(next);
+        if (result.error) {
+          setPrefsError(result.error);
+          return;
+        }
+        setPrefsSaved(true);
+        window.setTimeout(() => setPrefsSaved(false), 1600);
+      });
       return next;
     });
-    setPrefsSaved(true);
-    window.setTimeout(() => setPrefsSaved(false), 1600);
   }
 
   const themeOptions: Array<{
@@ -207,7 +237,7 @@ export function SettingsShell({
                 }
               />
               {prefsSaved ? (
-                <FormMessage message="Preference saved on this device" />
+                <FormMessage message="Preference saved to your account" />
               ) : null}
             </div>
           </SettingsPanel>
@@ -275,7 +305,11 @@ export function SettingsShell({
             title="WhatsApp Cloud"
             description="Optional Meta Cloud API for sending reply digests from an event. Copy and wa.me share work without this."
           >
-            <WhatsAppIntegrationsPanel status={whatsappStatus} />
+            <WhatsAppIntegrationsPanel
+              status={whatsappStatus}
+              digestPhone={prefs.digestPhone}
+              onDigestPhoneChange={(phone) => updatePref("digestPhone", phone)}
+            />
           </SettingsPanel>
         )}
 
@@ -347,12 +381,12 @@ export function SettingsShell({
         {section === "notifications" && (
           <SettingsPanel
             title="Notifications"
-            description="Stored on this device until account sync ships."
+            description="Saved to your GatherCount account and mirrored on this device."
           >
             <div className="divide-y divide-[var(--border)]">
               <SettingsRow
                 title="Reply digest emails"
-                description="Prefer emailing RSVP summary digests when delivery is configured."
+                description="Allow emailing RSVP summary digests when delivery is configured."
                 action={
                   <Toggle
                     checked={prefs.emailDigestReplies}
@@ -363,7 +397,7 @@ export function SettingsShell({
               />
               <SettingsRow
                 title="Security alerts"
-                description="Reminders about sign-in and invite-link hygiene."
+                description="Saved for future sign-in and invite-link reminders."
                 action={
                   <Toggle
                     checked={prefs.emailSecurityAlerts}
@@ -384,9 +418,14 @@ export function SettingsShell({
                 }
               />
             </div>
+            {prefsError ? (
+              <div className="mt-4">
+                <FormMessage message={prefsError} tone="error" />
+              </div>
+            ) : null}
             {prefsSaved ? (
               <div className="mt-4">
-                <FormMessage message="Preference saved on this device" />
+                <FormMessage message="Preference saved to your account" />
               </div>
             ) : null}
           </SettingsPanel>

@@ -78,6 +78,8 @@ model User {
   twoFactorEnabled     Boolean        @default(false)
   twoFactorSecret      String?
   twoFactorBackupCodes String[]       @default([])
+  /// Host UI preferences (notifications, digest phone, etc.)
+  preferences          Json?
   accounts             Account[]
   sessions             Session[]
   events               Event[]

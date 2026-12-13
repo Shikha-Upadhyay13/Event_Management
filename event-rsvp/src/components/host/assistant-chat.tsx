@@ -13,6 +13,10 @@ import { DefaultChatTransport } from "ai";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
+import {
+  HOST_PREFERENCES_EVENT,
+  readHostPreferences,
+} from "@/lib/host-preferences";
 import { cn } from "@/lib/utils";
 
 const SUGGESTIONS = [
@@ -92,8 +96,18 @@ export function AssistantChat() {
   const [input, setInput] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [hydrated, setHydrated] = useState(false);
+  const [showTips, setShowTips] = useState(true);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    function applyPrefs() {
+      setShowTips(readHostPreferences().assistantTips);
+    }
+    applyPrefs();
+    window.addEventListener(HOST_PREFERENCES_EVENT, applyPrefs);
+    return () => window.removeEventListener(HOST_PREFERENCES_EVENT, applyPrefs);
+  }, []);
 
   const transport = useMemo(
     () => new DefaultChatTransport({ api: "/api/assistant" }),
@@ -332,23 +346,29 @@ export function AssistantChat() {
                 Ask in plain language. I’ll answer from your live guest replies
                 and catering counts — not from the open internet.
               </p>
-              <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
-                {SUGGESTIONS.map((item) => (
-                  <button
-                    key={item.title}
-                    type="button"
-                    className="gc-panel-interactive p-4 text-left"
-                    onClick={() => void submitPrompt(item.prompt)}
-                  >
-                    <p className="text-sm font-semibold text-[var(--foreground)]">
-                      {item.title}
-                    </p>
-                    <p className="mt-1 text-sm text-[var(--muted)]">
-                      {item.prompt}
-                    </p>
-                  </button>
-                ))}
-              </div>
+              {showTips ? (
+                <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
+                  {SUGGESTIONS.map((item) => (
+                    <button
+                      key={item.title}
+                      type="button"
+                      className="gc-panel-interactive p-4 text-left"
+                      onClick={() => void submitPrompt(item.prompt)}
+                    >
+                      <p className="text-sm font-semibold text-[var(--foreground)]">
+                        {item.title}
+                      </p>
+                      <p className="mt-1 text-sm text-[var(--muted)]">
+                        {item.prompt}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-8 text-sm text-[var(--muted)]">
+                  Starter tips are off. Turn them on in Settings → Notifications.
+                </p>
+              )}
             </div>
           ) : (
             <div className="mx-auto max-w-3xl space-y-5">

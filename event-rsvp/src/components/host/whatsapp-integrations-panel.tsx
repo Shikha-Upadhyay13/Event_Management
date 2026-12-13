@@ -6,19 +6,19 @@ import { FormMessage } from "@/components/ui/form-message";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
-import {
-  readHostPreferences,
-  writeHostPreferences,
-} from "@/lib/host-preferences";
 import type { WhatsAppOpsStatus } from "@/lib/whatsapp-ops";
 import { cn } from "@/lib/utils";
 
 export function WhatsAppIntegrationsPanel({
   status,
+  digestPhone,
+  onDigestPhoneChange,
 }: {
   status: WhatsAppOpsStatus;
+  digestPhone: string;
+  onDigestPhoneChange: (phone: string) => void;
 }) {
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(digestPhone);
   const [prefsSaved, setPrefsSaved] = useState(false);
   const [state, formAction] = useActionState(
     testWhatsAppConnectionAction,
@@ -26,15 +26,13 @@ export function WhatsAppIntegrationsPanel({
   );
 
   useEffect(() => {
-    const prefs = readHostPreferences();
-    if (prefs.digestPhone) {
-      setPhone(prefs.digestPhone);
-    }
-  }, []);
+    setPhone(digestPhone);
+  }, [digestPhone]);
 
   function saveDigestPhone(next: string) {
-    const prefs = readHostPreferences();
-    writeHostPreferences({ ...prefs, digestPhone: next.trim() });
+    const trimmed = next.trim();
+    setPhone(trimmed);
+    onDigestPhoneChange(trimmed);
     setPrefsSaved(true);
     window.setTimeout(() => setPrefsSaved(false), 1600);
   }
@@ -110,7 +108,7 @@ export function WhatsAppIntegrationsPanel({
             Default digest phone
           </p>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Saved on this device and pre-filled on event reply digests.
+            Saved to your account and pre-filled on event reply digests.
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
@@ -130,11 +128,11 @@ export function WhatsAppIntegrationsPanel({
             className="h-10 rounded-md border border-[var(--border)] px-3 text-sm text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
             onClick={() => saveDigestPhone(phone)}
           >
-            Save on device
+            Save
           </button>
         </div>
         {prefsSaved ? (
-          <FormMessage message="Digest phone saved on this device" />
+          <FormMessage message="Digest phone saved to your account" />
         ) : null}
       </div>
 

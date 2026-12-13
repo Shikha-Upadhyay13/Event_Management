@@ -82,6 +82,7 @@ Host browses curated vendors (and later: match by counts & budget)
 13. **v12 — WhatsApp Cloud setup** — Settings integrations status, checklist, and test ping *(shipped)*
 14. **v13 — Account deletion** — self-serve host account wipe with confirmations *(shipped)*
 15. **v14 — Host transfer** — move primary event ownership to a co-host *(shipped)*
+16. **v15 — Synced preferences** — notification prefs and digest phone on the account *(shipped)*
 
 ---
 

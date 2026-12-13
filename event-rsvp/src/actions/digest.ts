@@ -3,6 +3,7 @@
 import { EventMemberRole } from "@prisma/client";
 import { Resend } from "resend";
 import { auth } from "@/auth";
+import { getAccountHostPreferences } from "@/actions/preferences";
 import { buildReplyDigest } from "@/lib/digest";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { requireEventAccess } from "@/lib/ownership";
@@ -87,6 +88,14 @@ export async function sendHostDigestAction(eventId: string) {
     if (!process.env.AUTH_RESEND_KEY) {
       return {
         error: "Add AUTH_RESEND_KEY to email digests from this workspace.",
+      };
+    }
+
+    const prefs = await getAccountHostPreferences(session.user.id);
+    if (prefs && !prefs.emailDigestReplies) {
+      return {
+        error:
+          "Reply digest emails are turned off in Settings → Notifications.",
       };
     }
 

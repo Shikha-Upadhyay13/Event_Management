@@ -16,19 +16,47 @@ export const defaultHostPreferences: HostPreferences = {
   digestPhone: "",
 };
 
+export function parseHostPreferences(value: unknown): HostPreferences {
+  if (!value || typeof value !== "object") {
+    return { ...defaultHostPreferences };
+  }
+  const raw = value as Partial<HostPreferences>;
+  return {
+    emailDigestReplies:
+      typeof raw.emailDigestReplies === "boolean"
+        ? raw.emailDigestReplies
+        : defaultHostPreferences.emailDigestReplies,
+    emailSecurityAlerts:
+      typeof raw.emailSecurityAlerts === "boolean"
+        ? raw.emailSecurityAlerts
+        : defaultHostPreferences.emailSecurityAlerts,
+    assistantTips:
+      typeof raw.assistantTips === "boolean"
+        ? raw.assistantTips
+        : defaultHostPreferences.assistantTips,
+    compactSidebar:
+      typeof raw.compactSidebar === "boolean"
+        ? raw.compactSidebar
+        : defaultHostPreferences.compactSidebar,
+    digestPhone:
+      typeof raw.digestPhone === "string"
+        ? raw.digestPhone
+        : defaultHostPreferences.digestPhone,
+  };
+}
+
 export function readHostPreferences(): HostPreferences {
   if (typeof window === "undefined") {
-    return defaultHostPreferences;
+    return { ...defaultHostPreferences };
   }
   try {
     const raw = window.localStorage.getItem(HOST_PREFERENCES_KEY);
     if (!raw) {
-      return defaultHostPreferences;
+      return { ...defaultHostPreferences };
     }
-    const parsed = JSON.parse(raw) as Partial<HostPreferences>;
-    return { ...defaultHostPreferences, ...parsed };
+    return parseHostPreferences(JSON.parse(raw) as unknown);
   } catch {
-    return defaultHostPreferences;
+    return { ...defaultHostPreferences };
   }
 }
 
@@ -43,4 +71,19 @@ export function writeHostPreferences(next: HostPreferences) {
   } catch {
     /* ignore */
   }
+}
+
+export function mergeHostPreferences(
+  account: HostPreferences | null | undefined,
+  local: HostPreferences,
+): HostPreferences {
+  if (!account) {
+    return local;
+  }
+  return {
+    ...defaultHostPreferences,
+    ...account,
+    // Prefer non-empty digest phone from either side
+    digestPhone: account.digestPhone.trim() || local.digestPhone,
+  };
 }
