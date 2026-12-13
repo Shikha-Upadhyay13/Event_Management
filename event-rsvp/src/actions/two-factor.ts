@@ -5,6 +5,7 @@ import { z } from "zod";
 import { auth, unstable_update } from "@/auth";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
+import { sendSecurityAlertEmail } from "@/lib/security-email";
 import {
   generateBackupCodes,
   generateTotpSecret,
@@ -103,6 +104,17 @@ export async function confirmTwoFactorSetupAction(
       twoFactorVerified: true,
     });
 
+    await sendSecurityAlertEmail({
+      userId: session.user.id,
+      subject: "Two-factor authentication enabled — GatherCount",
+      text: [
+        "Two-factor authentication was just enabled on your GatherCount account.",
+        "",
+        "If you did this, you can ignore this email.",
+        "If you did not, sign in, disable 2FA if needed, and secure your inbox.",
+      ].join("\n"),
+    });
+
     revalidatePath("/settings");
     return { ok: true, backupCodes };
   } catch (error) {
@@ -166,6 +178,17 @@ export async function disableTwoFactorAction(
 
     await unstable_update({
       twoFactorVerified: true,
+    });
+
+    await sendSecurityAlertEmail({
+      userId: session.user.id,
+      subject: "Two-factor authentication disabled — GatherCount",
+      text: [
+        "Two-factor authentication was just turned off on your GatherCount account.",
+        "",
+        "If you did this, you can ignore this email.",
+        "If you did not, sign in immediately and re-enable 2FA.",
+      ].join("\n"),
     });
 
     revalidatePath("/settings");

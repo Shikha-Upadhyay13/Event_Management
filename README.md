@@ -83,6 +83,7 @@ Host browses curated vendors (and later: match by counts & budget)
 14. **v13 — Account deletion** — self-serve host account wipe with confirmations *(shipped)*
 15. **v14 — Host transfer** — move primary event ownership to a co-host *(shipped)*
 16. **v15 — Synced preferences** — notification prefs and digest phone on the account *(shipped)*
+17. **v16 — Security alerts** — email on 2FA changes and host transfer *(shipped)*
 
 ---
 

@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { EventMemberRole } from "@prisma/client";
 import { z } from "zod";
 import { auth } from "@/auth";
+import { absoluteUrl } from "@/lib/absolute-url";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { transferHostError } from "@/lib/host-transfer";
 import { requireEventAccess } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
+import { sendSecurityAlertEmail } from "@/lib/security-email";
 
 const inviteSchema = z.object({
   eventId: z.string().cuid(),
@@ -229,7 +231,7 @@ export async function transferEventHostAction(
     const event = await withDbRetry(() =>
       prisma.event.findUnique({
         where: { id: parsed.data.eventId },
-        select: { id: true, hostId: true },
+        select: { id: true, hostId: true, title: true },
       }),
     );
     if (!event) {
@@ -261,6 +263,8 @@ export async function transferEventHostAction(
       return { error: ruleError };
     }
 
+    const previousHostId = event.hostId;
+
     await withDbRetry(() =>
       prisma.$transaction([
         prisma.event.update({
@@ -280,6 +284,37 @@ export async function transferEventHostAction(
         }),
       ]),
     );
+
+    const eventUrl = await absoluteUrl(`/events/${event.id}`);
+    const incomingName = target.user.name || target.user.email;
+
+    void sendSecurityAlertEmail({
+      userId: previousHostId,
+      subject: `Primary host transferred — ${event.title}`,
+      text: [
+        `You transferred primary host on “${event.title}” to ${incomingName}.`,
+        "",
+        "You remain on the team as an editor.",
+        `Open the event: ${eventUrl}`,
+        "",
+        "If you did not do this, contact your co-hosts immediately.",
+        "",
+        "— GatherCount",
+      ].join("\n"),
+    });
+
+    void sendSecurityAlertEmail({
+      userId: target.userId,
+      subject: `You are now primary host — ${event.title}`,
+      text: [
+        `You are now the primary host for “${event.title}”.`,
+        "",
+        "You can manage the roster, archive the event, and transfer ownership again from the Team tab.",
+        `Open the event: ${eventUrl}`,
+        "",
+        "— GatherCount",
+      ].join("\n"),
+    });
 
     revalidatePath(`/events/${parsed.data.eventId}`);
     revalidatePath("/dashboard");

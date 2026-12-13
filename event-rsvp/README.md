@@ -203,6 +203,11 @@ Optional env:
 - Settings notification toggles and digest phone save to `User.preferences` (JSON) and mirror on-device.
 - Reply digest email and assistant starter tips honor the account prefs.
 
+## Security alerts (v16)
+
+- When `emailSecurityAlerts` is on and Resend is configured, email the account for 2FA enable/disable and primary host transfer (outgoing + incoming).
+- Delivery is best-effort — security actions still succeed if mail is skipped or fails.
+
 ## Still later
 
 Payments.

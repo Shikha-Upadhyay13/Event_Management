@@ -397,7 +397,7 @@ export function SettingsShell({
               />
               <SettingsRow
                 title="Security alerts"
-                description="Saved for future sign-in and invite-link reminders."
+                description="Email when 2FA is turned on/off or primary host is transferred. Needs AUTH_RESEND_KEY."
                 action={
                   <Toggle
                     checked={prefs.emailSecurityAlerts}
