@@ -1,22 +1,49 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { EventStatus } from "@prisma/client";
+import { EventStatus, Prisma } from "@prisma/client";
 import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { accessibleEventsWhere } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const session = await auth();
   if (!session?.user?.id) {
     redirect("/login");
   }
   const userId = session.user.id;
+  const params = await searchParams;
+  const q = params.q?.trim() ?? "";
+
+  const accessWhere = accessibleEventsWhere(userId);
+  const where: Prisma.EventWhereInput = {
+    AND: [
+      accessWhere,
+      ...(q
+        ? [
+            {
+              OR: [
+                { title: { contains: q, mode: "insensitive" as const } },
+                { city: { contains: q, mode: "insensitive" as const } },
+                {
+                  coupleNames: { contains: q, mode: "insensitive" as const },
+                },
+              ],
+            },
+          ]
+        : []),
+    ],
+  };
 
   const events = await prisma.event.findMany({
-    where: accessibleEventsWhere(userId),
+    where,
     orderBy: { updatedAt: "desc" },
     include: {
       invite: true,
@@ -109,17 +136,56 @@ export default async function DashboardPage() {
         </Button>
       </div>
 
+      <form className="flex flex-wrap items-end gap-3" method="get">
+        <div className="min-w-[14rem] flex-1">
+          <label htmlFor="q" className="text-sm text-[var(--muted)]">
+            Search title, city, or names
+          </label>
+          <Input
+            id="q"
+            name="q"
+            defaultValue={q}
+            placeholder="Delhi, Ananya, birthday…"
+            className="mt-1.5"
+          />
+        </div>
+        <Button type="submit" variant="secondary">
+          Filter
+        </Button>
+        {q ? (
+          <Button asChild variant="ghost">
+            <Link href="/dashboard">Clear</Link>
+          </Button>
+        ) : null}
+      </form>
+
       {events.length === 0 ? (
         <div className="gc-panel border-dashed p-10 text-center">
-          <p className="font-[family-name:var(--font-display)] text-xl">
-            No events yet
-          </p>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            Start with a template, an invite link, and a catering sheet.
-          </p>
-          <Button asChild className="mt-5">
-            <Link href="/events/new">Create your first event</Link>
-          </Button>
+          {q ? (
+            <>
+              <p className="font-[family-name:var(--font-display)] text-xl">
+                No matching events
+              </p>
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                Nothing matched “{q}”. Try another title, city, or couple name.
+              </p>
+              <Button asChild className="mt-5" variant="secondary">
+                <Link href="/dashboard">Clear search</Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="font-[family-name:var(--font-display)] text-xl">
+                No events yet
+              </p>
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                Start with a template, an invite link, and a catering sheet.
+              </p>
+              <Button asChild className="mt-5">
+                <Link href="/events/new">Create your first event</Link>
+              </Button>
+            </>
+          )}
         </div>
       ) : (
         <>
@@ -130,12 +196,15 @@ export default async function DashboardPage() {
               </h2>
               <p className="mt-1 text-sm text-[var(--muted)]">
                 {activeEvents.length} event
-                {activeEvents.length === 1 ? "" : "s"} in progress.
+                {activeEvents.length === 1 ? "" : "s"}
+                {q ? " matching your search" : " in progress"}.
               </p>
             </div>
             {activeEvents.length === 0 ? (
               <div className="gc-panel border-dashed p-8 text-center text-sm text-[var(--muted)]">
-                No active events. Create one or restore an archived event.
+                {q
+                  ? "No active events match this search."
+                  : "No active events. Create one or restore an archived event."}
               </div>
             ) : (
               <EventList items={activeEvents} />

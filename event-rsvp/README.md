@@ -208,6 +208,11 @@ Optional env:
 - When `emailSecurityAlerts` is on and Resend is configured, email the account for 2FA enable/disable and primary host transfer (outgoing + incoming).
 - Delivery is best-effort — security actions still succeed if mail is skipped or fails.
 
+## Dashboard search (v17)
+
+- `/dashboard?q=` filters accessible events by title, city, or couple/host names (case-insensitive).
+- Active and Archived sections both respect the query; clear search returns the full list.
+
 ## Still later
 
 Payments.

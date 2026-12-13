@@ -84,6 +84,7 @@ Host browses curated vendors (and later: match by counts & budget)
 15. **v14 — Host transfer** — move primary event ownership to a co-host *(shipped)*
 16. **v15 — Synced preferences** — notification prefs and digest phone on the account *(shipped)*
 17. **v16 — Security alerts** — email on 2FA changes and host transfer *(shipped)*
+18. **v17 — Dashboard search** — filter events by title, city, or names *(shipped)*
 
 ---
 
