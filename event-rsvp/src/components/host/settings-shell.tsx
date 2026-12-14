@@ -57,6 +57,7 @@ export function SettingsShell({
   whatsappStatus,
   deletionImpact,
   accountPreferences,
+  accountHasTheme,
   signOutAction,
 }: {
   email: string;
@@ -68,6 +69,7 @@ export function SettingsShell({
   whatsappStatus: WhatsAppOpsStatus;
   deletionImpact: AccountDeletionImpact;
   accountPreferences: HostPreferences | null;
+  accountHasTheme: boolean;
   signOutAction: () => Promise<void>;
 }) {
   const [section, setSection] = useState<SettingsSection>("profile");
@@ -81,15 +83,18 @@ export function SettingsShell({
 
   useEffect(() => {
     const local = readHostPreferences();
-    const merged = mergeHostPreferences(accountPreferences, local);
+    const merged = mergeHostPreferences(accountPreferences, local, {
+      accountHasTheme,
+    });
     setPrefs(merged);
     writeHostPreferences(merged);
+    setTheme(merged.theme);
     if (!accountPreferences) {
       startPrefsTransition(async () => {
         await updateHostPreferencesAction(merged);
       });
     }
-  }, [accountPreferences]);
+  }, [accountPreferences, accountHasTheme, setTheme]);
 
   const nav = useMemo(
     () =>
@@ -189,7 +194,7 @@ export function SettingsShell({
         {section === "appearance" && (
           <SettingsPanel
             title="Appearance"
-            description="Light is the GatherCount system theme. Changes apply on this device."
+            description="Light is the GatherCount system theme. Theme follows your account across devices."
           >
             <div className="space-y-8">
               <div>
@@ -204,7 +209,10 @@ export function SettingsShell({
                       <button
                         key={option.id}
                         type="button"
-                        onClick={() => setTheme(option.id)}
+                        onClick={() => {
+                          setTheme(option.id);
+                          updatePref("theme", option.id);
+                        }}
                         className={cn(
                           "flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-sm transition-colors",
                           selected

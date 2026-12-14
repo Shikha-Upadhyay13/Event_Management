@@ -213,6 +213,11 @@ Optional env:
 - `/dashboard?q=` filters accessible events by title, city, or couple/host names (case-insensitive).
 - Active and Archived sections both respect the query; clear search returns the full list.
 
+## Account theme (v18)
+
+- Appearance theme saves to `User.preferences` and mirrors `gc-theme` on-device.
+- Host layout hydrates account theme when the JSON already has a `theme` key; otherwise the device theme stays until the host picks one in Settings.
+
 ## Still later
 
 Payments.

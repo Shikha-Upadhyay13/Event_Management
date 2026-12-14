@@ -7,6 +7,7 @@ import { friendlyDbError, withDbRetry } from "@/lib/db";
 import {
   defaultHostPreferences,
   parseHostPreferences,
+  preferencesHaveTheme,
   type HostPreferences,
 } from "@/lib/host-preferences";
 import { prisma } from "@/lib/prisma";
@@ -17,11 +18,24 @@ const preferencesSchema = z.object({
   assistantTips: z.boolean(),
   compactSidebar: z.boolean(),
   digestPhone: z.string().trim().max(20),
+  theme: z.enum(["system", "light", "dark"]),
 });
+
+export type AccountHostPreferences = {
+  preferences: HostPreferences;
+  hasTheme: boolean;
+};
 
 export async function getAccountHostPreferences(
   userId: string,
 ): Promise<HostPreferences | null> {
+  const result = await getAccountHostPreferencesDetail(userId);
+  return result?.preferences ?? null;
+}
+
+export async function getAccountHostPreferencesDetail(
+  userId: string,
+): Promise<AccountHostPreferences | null> {
   const user = await withDbRetry(() =>
     prisma.user.findUnique({
       where: { id: userId },
@@ -31,7 +45,10 @@ export async function getAccountHostPreferences(
   if (!user || user.preferences == null) {
     return null;
   }
-  return parseHostPreferences(user.preferences);
+  return {
+    preferences: parseHostPreferences(user.preferences),
+    hasTheme: preferencesHaveTheme(user.preferences),
+  };
 }
 
 export async function updateHostPreferencesAction(

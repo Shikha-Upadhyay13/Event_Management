@@ -4,6 +4,7 @@ import {
   defaultHostPreferences,
   mergeHostPreferences,
   parseHostPreferences,
+  preferencesHaveTheme,
 } from "./host-preferences";
 
 describe("parseHostPreferences", () => {
@@ -15,6 +16,17 @@ describe("parseHostPreferences", () => {
     assert.equal(parsed.emailDigestReplies, false);
     assert.equal(parsed.assistantTips, true);
     assert.equal(parsed.digestPhone, "+9198");
+    assert.equal(parsed.theme, defaultHostPreferences.theme);
+  });
+});
+
+describe("preferencesHaveTheme", () => {
+  it("is false when theme key is missing", () => {
+    assert.equal(preferencesHaveTheme({ emailDigestReplies: true }), false);
+  });
+
+  it("is true for a valid theme", () => {
+    assert.equal(preferencesHaveTheme({ theme: "dark" }), true);
   });
 });
 
@@ -34,5 +46,23 @@ describe("mergeHostPreferences", () => {
       { ...defaultHostPreferences, digestPhone: "+9111" },
     );
     assert.equal(merged.digestPhone, "+9222");
+  });
+
+  it("keeps local theme until the account has one", () => {
+    const merged = mergeHostPreferences(
+      { ...defaultHostPreferences, theme: "light" },
+      { ...defaultHostPreferences, theme: "dark" },
+      { accountHasTheme: false },
+    );
+    assert.equal(merged.theme, "dark");
+  });
+
+  it("uses account theme when present", () => {
+    const merged = mergeHostPreferences(
+      { ...defaultHostPreferences, theme: "dark" },
+      { ...defaultHostPreferences, theme: "light" },
+      { accountHasTheme: true },
+    );
+    assert.equal(merged.theme, "dark");
   });
 });

@@ -1,5 +1,5 @@
 import { auth, signOut } from "@/auth";
-import { getAccountHostPreferences } from "@/actions/preferences";
+import { getAccountHostPreferencesDetail } from "@/actions/preferences";
 import { SettingsShell } from "@/components/host/settings-shell";
 import { withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
@@ -74,8 +74,8 @@ export default async function SettingsPage() {
     },
   ];
 
-  const accountPreferences = userId
-    ? await getAccountHostPreferences(userId)
+  const accountPreferencesDetail = userId
+    ? await getAccountHostPreferencesDetail(userId)
     : null;
 
   async function signOutAction() {
@@ -93,7 +93,8 @@ export default async function SettingsPage() {
       authMethods={authMethods}
       whatsappStatus={whatsappOpsStatus()}
       deletionImpact={deletionImpact}
-      accountPreferences={accountPreferences}
+      accountPreferences={accountPreferencesDetail?.preferences ?? null}
+      accountHasTheme={Boolean(accountPreferencesDetail?.hasTheme)}
       signOutAction={signOutAction}
     />
   );

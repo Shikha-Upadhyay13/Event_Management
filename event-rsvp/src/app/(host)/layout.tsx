@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { getAccountHostPreferencesDetail } from "@/actions/preferences";
 import { auth, signOut } from "@/auth";
 import { HostShell } from "@/components/host/host-shell";
+import { AccountThemeHydrator } from "@/components/theme/account-theme-hydrator";
 import { withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
 
@@ -26,6 +28,12 @@ export default async function HostLayout({
     }
   }
 
+  const accountPrefs = session.user.id
+    ? await getAccountHostPreferencesDetail(session.user.id)
+    : null;
+  const accountTheme =
+    accountPrefs?.hasTheme ? accountPrefs.preferences.theme : null;
+
   async function signOutAction() {
     "use server";
     await signOut({ redirectTo: "/" });
@@ -37,6 +45,7 @@ export default async function HostLayout({
       userEmail={session.user.email || ""}
       signOutAction={signOutAction}
     >
+      <AccountThemeHydrator theme={accountTheme} />
       {children}
     </HostShell>
   );

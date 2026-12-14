@@ -61,6 +61,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     applyResolvedTheme(resolved);
   }, [theme]);
 
+  useEffect(() => {
+    function onPrefs(event: Event) {
+      const detail = (event as CustomEvent<{ theme?: ThemePreference }>).detail;
+      if (detail?.theme && isThemePreference(detail.theme)) {
+        setThemeState(detail.theme);
+        try {
+          window.localStorage.setItem(THEME_STORAGE_KEY, detail.theme);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    window.addEventListener("gc-host-preferences", onPrefs);
+    return () => window.removeEventListener("gc-host-preferences", onPrefs);
+  }, []);
+
   const setTheme = useCallback((next: ThemePreference) => {
     setThemeState(next);
     try {

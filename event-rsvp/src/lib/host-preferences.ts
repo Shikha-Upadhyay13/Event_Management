@@ -1,3 +1,10 @@
+import {
+  DEFAULT_THEME_PREFERENCE,
+  THEME_STORAGE_KEY,
+  isThemePreference,
+  type ThemePreference,
+} from "@/lib/theme";
+
 export const HOST_PREFERENCES_KEY = "gc-host-preferences";
 
 export type HostPreferences = {
@@ -6,6 +13,7 @@ export type HostPreferences = {
   assistantTips: boolean;
   compactSidebar: boolean;
   digestPhone: string;
+  theme: ThemePreference;
 };
 
 export const defaultHostPreferences: HostPreferences = {
@@ -14,7 +22,17 @@ export const defaultHostPreferences: HostPreferences = {
   assistantTips: true,
   compactSidebar: false,
   digestPhone: "",
+  theme: DEFAULT_THEME_PREFERENCE,
 };
+
+export function preferencesHaveTheme(value: unknown): boolean {
+  return Boolean(
+    value &&
+      typeof value === "object" &&
+      "theme" in value &&
+      isThemePreference((value as { theme: unknown }).theme),
+  );
+}
 
 export function parseHostPreferences(value: unknown): HostPreferences {
   if (!value || typeof value !== "object") {
@@ -42,7 +60,25 @@ export function parseHostPreferences(value: unknown): HostPreferences {
       typeof raw.digestPhone === "string"
         ? raw.digestPhone
         : defaultHostPreferences.digestPhone,
+    theme: isThemePreference(raw.theme)
+      ? raw.theme
+      : defaultHostPreferences.theme,
   };
+}
+
+function readStoredTheme(): ThemePreference {
+  if (typeof window === "undefined") {
+    return DEFAULT_THEME_PREFERENCE;
+  }
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (isThemePreference(stored)) {
+      return stored;
+    }
+  } catch {
+    /* ignore */
+  }
+  return DEFAULT_THEME_PREFERENCE;
 }
 
 export function readHostPreferences(): HostPreferences {
@@ -52,11 +88,15 @@ export function readHostPreferences(): HostPreferences {
   try {
     const raw = window.localStorage.getItem(HOST_PREFERENCES_KEY);
     if (!raw) {
-      return { ...defaultHostPreferences };
+      return { ...defaultHostPreferences, theme: readStoredTheme() };
     }
-    return parseHostPreferences(JSON.parse(raw) as unknown);
+    const parsed = parseHostPreferences(JSON.parse(raw) as unknown);
+    if (!preferencesHaveTheme(JSON.parse(raw) as unknown)) {
+      return { ...parsed, theme: readStoredTheme() };
+    }
+    return parsed;
   } catch {
-    return { ...defaultHostPreferences };
+    return { ...defaultHostPreferences, theme: readStoredTheme() };
   }
 }
 
@@ -65,6 +105,7 @@ export const HOST_PREFERENCES_EVENT = "gc-host-preferences";
 export function writeHostPreferences(next: HostPreferences) {
   try {
     window.localStorage.setItem(HOST_PREFERENCES_KEY, JSON.stringify(next));
+    window.localStorage.setItem(THEME_STORAGE_KEY, next.theme);
     window.dispatchEvent(
       new CustomEvent(HOST_PREFERENCES_EVENT, { detail: next }),
     );
@@ -76,6 +117,7 @@ export function writeHostPreferences(next: HostPreferences) {
 export function mergeHostPreferences(
   account: HostPreferences | null | undefined,
   local: HostPreferences,
+  options?: { accountHasTheme?: boolean },
 ): HostPreferences {
   if (!account) {
     return local;
@@ -83,7 +125,7 @@ export function mergeHostPreferences(
   return {
     ...defaultHostPreferences,
     ...account,
-    // Prefer non-empty digest phone from either side
     digestPhone: account.digestPhone.trim() || local.digestPhone,
+    theme: options?.accountHasTheme ? account.theme : local.theme,
   };
 }
