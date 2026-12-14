@@ -9,6 +9,15 @@ import { accessibleEventsWhere } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 
+function formatEventDate(value: Date | null) {
+  if (!value) return null;
+  return value.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -82,61 +91,106 @@ export default async function DashboardPage({
   }) {
     return (
       <ul className="grid gap-4 sm:grid-cols-2">
-        {items.map((event) => (
-          <li key={event.id}>
-            <Link
-              href={`/events/${event.id}`}
-              className={cn(
-                "gc-panel-interactive block p-5",
-                muted && "opacity-80",
-              )}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--foreground)]">
-                  {event.title}
-                </h2>
-                <span
-                  className={cn(
-                    "rounded-md px-2 py-0.5 text-xs font-medium tracking-wide uppercase",
-                    event.status === EventStatus.ARCHIVED
-                      ? "bg-[var(--surface-muted)] text-[var(--muted)]"
-                      : "bg-[var(--accent-soft)] text-[var(--accent-hover)]",
-                  )}
-                >
-                  {event.status.toLowerCase()}
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                {EVENT_TYPE_LABELS[event.eventType]} ·{" "}
-                {event.city || "City not set"} · {event._count.ceremonies}{" "}
-                segments
-                {roleLabel(event)}
-              </p>
-            </Link>
-          </li>
-        ))}
+        {items.map((event) => {
+          const dateLabel = formatEventDate(event.startsOn);
+          const subtitle = [event.coupleNames, event.city]
+            .filter(Boolean)
+            .join(" · ");
+          return (
+            <li key={event.id}>
+              <Link
+                href={`/events/${event.id}`}
+                className={cn(
+                  "gc-panel-interactive block p-5 pl-6",
+                  muted && "opacity-80",
+                )}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium tracking-[0.14em] text-[var(--accent-hover)] uppercase">
+                      {EVENT_TYPE_LABELS[event.eventType]}
+                      {roleLabel(event)}
+                    </p>
+                    <h2 className="mt-1.5 font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--foreground)]">
+                      {event.title}
+                    </h2>
+                  </div>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] font-semibold tracking-wide uppercase",
+                      event.status === EventStatus.ARCHIVED
+                        ? "bg-[var(--surface-muted)] text-[var(--muted)]"
+                        : "bg-[var(--accent-soft)] text-[var(--accent-hover)]",
+                    )}
+                  >
+                    {event.status.toLowerCase()}
+                  </span>
+                </div>
+                <p className="mt-3 text-sm text-[var(--muted)]">
+                  {subtitle || "Names and city not set"}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--border)]/70 pt-3 text-xs text-[var(--muted)]">
+                  <span>
+                    {event._count.ceremonies}{" "}
+                    {event._count.ceremonies === 1 ? "segment" : "segments"}
+                  </span>
+                  {dateLabel ? (
+                    <>
+                      <span aria-hidden>·</span>
+                      <span>{dateLabel}</span>
+                    </>
+                  ) : null}
+                  {event.invite?.isActive ? (
+                    <>
+                      <span aria-hidden>·</span>
+                      <span className="text-[var(--accent-hover)]">
+                        Invite open
+                      </span>
+                    </>
+                  ) : null}
+                </div>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     );
   }
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight">
-            Your events
-          </h1>
-          <p className="mt-1 text-[var(--muted)]">
-            Weddings, birthdays, or corporate gatherings — share an invite and
-            watch catering counts fill in.
-          </p>
+      <div className="relative overflow-hidden rounded-[calc(var(--radius)+0.35rem)] border border-[var(--border)]/80 bg-[var(--surface)]/80 p-6 shadow-[var(--shadow-sm)] sm:p-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-16 -right-10 h-44 w-44 rounded-full bg-[var(--hero-glow)] blur-2xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-20 left-8 h-40 w-40 rounded-full bg-[var(--warm-glow)] blur-2xl"
+        />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-xl">
+            <p className="text-xs font-medium tracking-[0.16em] text-[var(--accent-hover)] uppercase">
+              Host workspace
+            </p>
+            <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight sm:text-4xl">
+              Your events
+            </h1>
+            <p className="mt-2 text-[var(--muted)]">
+              Weddings, birthdays, or corporate gatherings — share an invite and
+              watch catering counts fill in.
+            </p>
+          </div>
+          <Button asChild size="lg">
+            <Link href="/events/new">New event</Link>
+          </Button>
         </div>
-        <Button asChild>
-          <Link href="/events/new">New event</Link>
-        </Button>
       </div>
 
-      <form className="flex flex-wrap items-end gap-3" method="get">
+      <form
+        className="gc-panel flex flex-wrap items-end gap-3 p-4 sm:p-5"
+        method="get"
+      >
         <div className="min-w-[14rem] flex-1">
           <label htmlFor="q" className="text-sm text-[var(--muted)]">
             Search title, city, or names

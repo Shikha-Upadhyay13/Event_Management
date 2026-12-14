@@ -153,17 +153,32 @@ export function EventWorkspace({
     ),
   });
 
+  const eventDate = event.startsOn
+    ? new Date(event.startsOn).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
+
   return (
     <div>
-      <div className="mb-4">
-        <p className="text-sm text-[var(--muted)]">
-          <Link href="/dashboard" className="hover:underline">
+      <div className="relative mb-6 overflow-hidden rounded-[calc(var(--radius)+0.25rem)] border border-[var(--border)]/80 bg-[var(--surface)]/85 p-5 shadow-[var(--shadow-sm)] sm:p-6">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-12 right-0 h-36 w-36 rounded-full bg-[var(--hero-glow)] blur-2xl"
+        />
+        <p className="relative text-sm text-[var(--muted)]">
+          <Link
+            href="/dashboard"
+            className="font-medium text-[var(--accent-hover)] hover:underline"
+          >
             Events
           </Link>{" "}
-          / {event.title}
+          <span className="text-[var(--border-strong)]">/</span> {event.title}
         </p>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <h1 className="font-[family-name:var(--font-display)] text-3xl">
+        <div className="relative mt-2 flex flex-wrap items-center gap-2">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight sm:text-4xl">
             {event.title}
           </h1>
           <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-hover)]">
@@ -179,8 +194,10 @@ export function EventWorkspace({
             </span>
           ) : null}
         </div>
-        <p className="text-[var(--muted)]">
-          {[event.coupleNames, event.city].filter(Boolean).join(" · ") ||
+        <p className="relative mt-2 text-[var(--muted)]">
+          {[event.coupleNames, event.city, eventDate]
+            .filter(Boolean)
+            .join(" · ") ||
             (editsAllowed
               ? "Add names and city in Event details below"
               : "No names or city set")}
@@ -198,14 +215,14 @@ export function EventWorkspace({
         </div>
       ) : null}
 
-      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-[var(--border)]">
+      <div className="gc-tab-track mb-6">
         {TABS.map((id) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              "gc-tab rounded-t-md px-3 py-2.5 text-sm capitalize",
+              "gc-tab shrink-0 px-3.5 py-2 text-sm capitalize",
               tab === id && "gc-tab-active",
             )}
           >
@@ -217,21 +234,21 @@ export function EventWorkspace({
       {tab === "overview" && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="gc-panel p-5">
+            <div className="gc-stat p-5">
               <p className="text-sm text-[var(--muted)]">Household replies</p>
-              <p className="mt-1 text-3xl font-semibold tracking-tight">
+              <p className="mt-1 font-[family-name:var(--font-display)] text-3xl tracking-tight">
                 {responseCount}
               </p>
             </div>
-            <div className="gc-panel p-5">
+            <div className="gc-stat p-5">
               <p className="text-sm text-[var(--muted)]">
                 {event.eventType === "WEDDING" ? "Ceremonies" : "Segments"}
               </p>
-              <p className="mt-1 text-3xl font-semibold tracking-tight">
+              <p className="mt-1 font-[family-name:var(--font-display)] text-3xl tracking-tight">
                 {event.ceremonies.length}
               </p>
             </div>
-            <div className="gc-panel p-5">
+            <div className="gc-stat p-5">
               <p className="text-sm text-[var(--muted)]">Invite</p>
               <p className="mt-1 text-lg font-semibold text-[var(--accent-hover)]">
                 {event.invite?.isActive ? "Accepting replies" : "Closed"}

@@ -143,11 +143,15 @@ export function SettingsShell({
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-[var(--background)] lg:flex-row">
-      <aside className="flex flex-col border-b border-[var(--border)] px-5 py-6 lg:min-h-screen lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
-        <p className="text-xs font-medium tracking-[0.16em] text-[var(--muted)] uppercase">
+      <aside className="relative flex flex-col border-b border-[var(--border)] bg-[var(--surface)]/90 px-5 py-6 backdrop-blur-xl lg:min-h-screen lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(ellipse_at_top_left,var(--hero-glow),transparent_70%)]"
+        />
+        <p className="relative text-xs font-medium tracking-[0.16em] text-[var(--accent-hover)] uppercase">
           Workspace
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--foreground)]">
+        <h1 className="relative mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--foreground)]">
           Settings
         </h1>
         <nav className="mt-6 flex gap-1 overflow-x-auto lg:flex-1 lg:flex-col lg:gap-0.5 lg:overflow-visible">

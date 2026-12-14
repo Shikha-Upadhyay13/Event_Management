@@ -3,29 +3,32 @@
 :root {
   color-scheme: light;
 
-  --background: #f4f0e8;
-  --foreground: #1a2330;
-  --surface: #fffcf7;
-  --surface-muted: #efe8da;
-  --surface-strong: #e2d7c4;
-  --surface-hover: #f3eee4;
-  --border: #d5c9b4;
-  --border-strong: #c0b29a;
-  --muted: #5a6574;
-  --accent: #0d6b5c;
-  --accent-hover: #0a574b;
-  --accent-foreground: #f4fffb;
-  --accent-soft: #e4f3ef;
-  --accent-soft-border: #b7d9cf;
-  --ink: #1a2330;
-  --ink-soft: #e8ebef;
+  --background: #f1ebe1;
+  --foreground: #15202b;
+  --surface: #fffcf8;
+  --surface-muted: #ebe3d4;
+  --surface-strong: #dccfb8;
+  --surface-hover: #f4eee5;
+  --border: #d2c4ad;
+  --border-strong: #b9a88e;
+  --muted: #566274;
+  --accent: #0c6557;
+  --accent-hover: #084f44;
+  --accent-foreground: #f2fffb;
+  --accent-soft: #dff2ec;
+  --accent-soft-border: #a9d4c7;
+  --ink: #15202b;
+  --ink-soft: #e6eaef;
   --danger: #b42318;
   --danger-soft: #fef3f2;
-  --ring: #0d6b5c;
-  --shadow-sm: 0 1px 2px rgba(26, 35, 48, 0.05);
-  --shadow-md: 0 8px 24px rgba(26, 35, 48, 0.06);
-  --hero-glow: rgba(13, 107, 92, 0.14);
-  --radius: 0.75rem;
+  --ring: #0c6557;
+  --shadow-sm: 0 1px 2px rgba(21, 32, 43, 0.04), 0 1px 1px rgba(21, 32, 43, 0.03);
+  --shadow-md: 0 10px 30px rgba(21, 32, 43, 0.08), 0 2px 8px rgba(21, 32, 43, 0.04);
+  --shadow-lg: 0 18px 48px rgba(21, 32, 43, 0.1);
+  --hero-glow: rgba(12, 101, 87, 0.16);
+  --warm-glow: rgba(196, 149, 74, 0.1);
+  --radius: 1rem;
+  --radius-sm: 0.65rem;
 }
 
 @theme inline {
@@ -44,19 +47,19 @@ html.dark {
 }
 
 .dark {
-  --background: #12161c;
+  --background: #10151b;
   --foreground: #e8ecef;
-  --surface: #1a2028;
-  --surface-muted: #232a34;
+  --surface: #181e26;
+  --surface-muted: #222a34;
   --surface-strong: #2c3542;
   --surface-hover: #242c36;
-  --border: #343e4c;
+  --border: #323c4a;
   --border-strong: #465364;
   --muted: #9aa3b0;
   --accent: #2bb89a;
-  --accent-hover: #3dceb0;
-  --accent-foreground: #061612;
-  --accent-soft: #16352e;
+  --accent-hover: #45d4b4;
+  --accent-foreground: #04110e;
+  --accent-soft: #14332d;
   --accent-soft-border: #2a5c4f;
   --ink: #e8ecef;
   --ink-soft: #2a323c;
@@ -64,14 +67,17 @@ html.dark {
   --danger-soft: #3b1c1c;
   --ring: #2bb89a;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
-  --hero-glow: rgba(43, 184, 154, 0.16);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.5);
+  --hero-glow: rgba(43, 184, 154, 0.18);
+  --warm-glow: rgba(201, 150, 72, 0.08);
 }
 
 body {
   background:
-    radial-gradient(circle at top left, var(--hero-glow), transparent 42%),
-    linear-gradient(180deg, #faf6ee 0%, var(--background) 42%, #e9f1ec 100%);
+    radial-gradient(ellipse 80% 50% at 0% -10%, var(--hero-glow), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, var(--warm-glow), transparent 50%),
+    linear-gradient(180deg, #faf6ee 0%, var(--background) 38%, #e6f0ea 100%);
   color: var(--foreground);
   font-family: var(--font-body), "Segoe UI", sans-serif;
   min-height: 100vh;
@@ -81,8 +87,9 @@ body {
 .dark body,
 html.dark body {
   background:
-    radial-gradient(circle at top left, var(--hero-glow), transparent 44%),
-    linear-gradient(180deg, #151a21 0%, var(--background) 48%, #101820 100%);
+    radial-gradient(ellipse 80% 50% at 0% -10%, var(--hero-glow), transparent 55%),
+    radial-gradient(ellipse 55% 35% at 100% 0%, var(--warm-glow), transparent 48%),
+    linear-gradient(180deg, #141a22 0%, var(--background) 48%, #0c1117 100%);
 }
 
 a {
@@ -130,30 +137,111 @@ textarea:focus-visible {
 }
 
 .gc-panel {
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--surface) 94%, #fff8ef) 0%,
+      var(--surface) 52%
+    );
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   color: var(--foreground);
 }
 
+.dark .gc-panel {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--surface) 88%, #2a3542) 0%,
+      var(--surface) 55%
+    );
+}
+
 .gc-panel-interactive {
-  border: 1px solid var(--border);
-  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--surface) 94%, #fff8ef) 0%,
+      var(--surface) 52%
+    );
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   color: var(--foreground);
   transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .gc-panel-interactive {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--surface) 88%, #2a3542) 0%,
+      var(--surface) 55%
+    );
+}
+
+.gc-panel-interactive::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 35%, transparent) 100%
+  );
+  opacity: 0.55;
+  transition: opacity 180ms ease, width 180ms ease;
 }
 
 .gc-panel-interactive:hover {
   border-color: var(--accent-soft-border);
-  background: color-mix(in srgb, var(--surface) 88%, var(--accent-soft));
+  background: color-mix(in srgb, var(--surface) 86%, var(--accent-soft));
   box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.gc-panel-interactive:hover::before {
+  opacity: 1;
+  width: 4px;
+}
+
+.gc-stat {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  background:
+    radial-gradient(
+      circle at top right,
+      color-mix(in srgb, var(--accent-soft) 70%, transparent),
+      transparent 55%
+    ),
+    var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  color: var(--foreground);
+}
+
+.gc-page-enter {
+  animation: host-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gc-tab-track {
+  display: flex;
+  gap: 0.15rem;
+  overflow-x: auto;
+  padding: 0.3rem;
+  border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+  border-radius: calc(var(--radius) + 0.15rem);
+  background: color-mix(in srgb, var(--surface-muted) 55%, var(--surface));
+  box-shadow: inset 0 1px 2px rgba(21, 32, 43, 0.04);
 }
 
 .gc-chip {
@@ -186,11 +274,13 @@ textarea:focus-visible {
 }
 
 .gc-nav-link {
+  position: relative;
   color: var(--muted);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-sm);
   transition:
-    background-color 140ms ease,
-    color 140ms ease;
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .gc-nav-link:hover {
@@ -212,24 +302,42 @@ textarea:focus-visible {
 
 .gc-tab {
   color: var(--muted);
-  border-bottom: 2px solid transparent;
-  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    border-color 150ms ease;
 }
 
 .gc-tab:hover {
   color: var(--foreground);
-  background: var(--surface-hover);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 
 .gc-tab-active {
   color: var(--accent-hover);
-  border-bottom-color: var(--accent);
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
   font-weight: 600;
+  box-shadow: var(--shadow-sm);
 }
 
 .gc-tab-active:hover {
   color: var(--accent-hover);
-  background: transparent;
+  background: var(--surface);
+}
+
+@keyframes host-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .assistant-md {
@@ -427,8 +535,11 @@ textarea:focus-visible {
   .landing-rise,
   .landing-hero-media,
   .landing-sheet,
-  .landing-cta {
+  .landing-cta,
+  .gc-page-enter,
+  .gc-panel-interactive {
     animation: none;
     transition: none;
+    transform: none;
   }
 }
