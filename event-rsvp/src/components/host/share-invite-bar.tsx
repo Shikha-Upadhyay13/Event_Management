@@ -18,13 +18,13 @@ export function ShareInviteBar({
   );
 
   return (
-    <div className="gc-panel sticky top-16 z-10 -mx-4 mb-6 px-4 py-3 lg:mx-0">
+    <div className="gc-invite-bar sticky top-16 z-10 mb-6 px-4 py-3.5 lg:px-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-wide text-[var(--muted)]">
+          <p className="text-xs font-medium tracking-[0.14em] text-[var(--accent-hover)] uppercase">
             Invite link
           </p>
-          <p className="truncate text-sm font-medium text-[var(--foreground)]">
+          <p className="mt-0.5 truncate text-sm font-medium text-[var(--foreground)]">
             {inviteUrl}
           </p>
         </div>
@@ -49,9 +49,7 @@ export function ShareInviteBar({
           </Button>
           <Button asChild size="sm" disabled={localOnly}>
             <a
-              href={
-                localOnly ? undefined : `https://wa.me/?text=${waText}`
-              }
+              href={localOnly ? undefined : `https://wa.me/?text=${waText}`}
               target="_blank"
               rel="noreferrer"
               aria-disabled={localOnly}
@@ -63,7 +61,7 @@ export function ShareInviteBar({
         </div>
       </div>
       {localOnly && (
-        <p className="mt-3 rounded-md bg-[var(--danger-soft)] px-3 py-2 text-sm text-[var(--danger)]">
+        <p className="mt-3 rounded-[var(--radius-sm)] bg-[var(--danger-soft)] px-3 py-2 text-sm text-[var(--danger)]">
           This link uses <strong>localhost</strong>, so it only opens on your
           computer. For friends on the same Wi‑Fi, open GatherCount at your
           network address (shown in the terminal as Network) and copy again —

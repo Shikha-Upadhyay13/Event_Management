@@ -73,8 +73,11 @@ export default async function PublicInvitePage({
       />
 
       {!invite.isActive ? (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-          <h1 className="font-[family-name:var(--font-display)] text-2xl">
+        <div className="gc-panel p-7 text-center">
+          <p className="text-xs font-medium tracking-[0.14em] text-[var(--muted)] uppercase">
+            Invite closed
+          </p>
+          <h1 className="mt-2 font-[family-name:var(--font-display)] text-2xl tracking-tight">
             Replies are closed
           </h1>
           <p className="mt-2 text-[var(--muted)]">
@@ -83,13 +86,18 @@ export default async function PublicInvitePage({
         </div>
       ) : (
         <>
-          <div className="text-center">
-            <h1 className="font-[family-name:var(--font-display)] text-3xl">
+          <div className="gc-panel space-y-2 p-6 text-center">
+            <p className="text-xs font-medium tracking-[0.14em] text-[var(--accent-hover)] uppercase">
+              You&apos;re invited
+            </p>
+            <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight">
               {invite.event.title}
             </h1>
-            {invite.message && (
-              <p className="mt-2 text-[var(--muted)]">{invite.message}</p>
-            )}
+            {invite.message ? (
+              <p className="mx-auto max-w-md text-[var(--muted)]">
+                {invite.message}
+              </p>
+            ) : null}
           </div>
           <RsvpForm
             token={token}

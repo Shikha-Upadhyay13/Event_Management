@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CeremonyEditor } from "@/components/host/ceremony-editor";
 import { CateringPanel } from "@/components/host/catering-panel";
 import { DayOfReadinessCard } from "@/components/host/day-of-readiness-card";
+import { EmptyState } from "@/components/host/empty-state";
 import { EventArchiveControls } from "@/components/host/event-archive-controls";
 import { EventDetailsForm } from "@/components/host/event-details-form";
 import {
@@ -486,9 +487,21 @@ export function EventWorkspace({
             whatsappCloudConfigured={whatsappCloudConfigured}
           />
           {responses.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
-              No replies yet. Share the invite link on WhatsApp.
-            </p>
+            <EmptyState
+              title="No replies yet"
+              description="Share the invite link on WhatsApp and household replies will appear here."
+              action={
+                inviteUrl && !archived ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setTab("invite")}
+                  >
+                    Open invite
+                  </Button>
+                ) : undefined
+              }
+            />
           ) : (
             <ul className="gc-panel divide-y divide-[var(--border)] overflow-hidden">
               {responses.map((response) => (

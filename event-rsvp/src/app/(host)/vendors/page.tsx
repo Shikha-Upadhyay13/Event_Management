@@ -100,10 +100,7 @@ export default async function VendorsPage({
         </div>
       </div>
 
-      <form
-        method="get"
-        className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 p-4 shadow-[var(--shadow-sm)] backdrop-blur sm:p-5"
-      >
+      <form method="get" className="gc-filter-bar p-4 sm:p-5">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
           <div className="xl:col-span-2">
             <label htmlFor="q" className="text-sm text-[var(--muted)]">
