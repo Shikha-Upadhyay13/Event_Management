@@ -2,8 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EventStatus, Prisma } from "@prisma/client";
 import { auth } from "@/auth";
-import { EmptyState } from "@/components/host/empty-state";
-import { HostPageHeader } from "@/components/host/host-page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
@@ -161,19 +159,36 @@ export default async function DashboardPage({
 
   return (
     <div className="space-y-8">
-      <HostPageHeader
-        eyebrow="Host workspace"
-        title="Your events"
-        description="Weddings, birthdays, or corporate gatherings — share an invite and watch catering counts fill in."
-        action={
+      <div className="relative overflow-hidden rounded-[calc(var(--radius)+0.35rem)] border border-[var(--border)]/80 bg-[var(--surface)]/80 p-6 shadow-[var(--shadow-sm)] sm:p-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-16 -right-10 h-44 w-44 rounded-full bg-[var(--hero-glow)] blur-2xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-20 left-8 h-40 w-40 rounded-full bg-[var(--warm-glow)] blur-2xl"
+        />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-xl">
+            <p className="text-xs font-medium tracking-[0.16em] text-[var(--accent-hover)] uppercase">
+              Host workspace
+            </p>
+            <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl tracking-tight sm:text-4xl">
+              Your events
+            </h1>
+            <p className="mt-2 text-[var(--muted)]">
+              Weddings, birthdays, or corporate gatherings — share an invite and
+              watch catering counts fill in.
+            </p>
+          </div>
           <Button asChild size="lg">
             <Link href="/events/new">New event</Link>
           </Button>
-        }
-      />
+        </div>
+      </div>
 
       <form
-        className="gc-filter-bar flex flex-wrap items-end gap-3 p-4 sm:p-5"
+        className="gc-panel flex flex-wrap items-end gap-3 p-4 sm:p-5"
         method="get"
       >
         <div className="min-w-[14rem] flex-1">
@@ -199,27 +214,33 @@ export default async function DashboardPage({
       </form>
 
       {events.length === 0 ? (
-        q ? (
-          <EmptyState
-            title="No matching events"
-            description={`Nothing matched “${q}”. Try another title, city, or couple name.`}
-            action={
-              <Button asChild variant="secondary">
+        <div className="gc-panel border-dashed p-10 text-center">
+          {q ? (
+            <>
+              <p className="font-[family-name:var(--font-display)] text-xl">
+                No matching events
+              </p>
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                Nothing matched “{q}”. Try another title, city, or couple name.
+              </p>
+              <Button asChild className="mt-5" variant="secondary">
                 <Link href="/dashboard">Clear search</Link>
               </Button>
-            }
-          />
-        ) : (
-          <EmptyState
-            title="No events yet"
-            description="Start with a template, an invite link, and a catering sheet."
-            action={
-              <Button asChild>
+            </>
+          ) : (
+            <>
+              <p className="font-[family-name:var(--font-display)] text-xl">
+                No events yet
+              </p>
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                Start with a template, an invite link, and a catering sheet.
+              </p>
+              <Button asChild className="mt-5">
                 <Link href="/events/new">Create your first event</Link>
               </Button>
-            }
-          />
-        )
+            </>
+          )}
+        </div>
       ) : (
         <>
           <section className="space-y-4">
@@ -234,14 +255,11 @@ export default async function DashboardPage({
               </p>
             </div>
             {activeEvents.length === 0 ? (
-              <EmptyState
-                title="No active events"
-                description={
-                  q
-                    ? "No active events match this search."
-                    : "Create one or restore an archived event."
-                }
-              />
+              <div className="gc-panel border-dashed p-8 text-center text-sm text-[var(--muted)]">
+                {q
+                  ? "No active events match this search."
+                  : "No active events. Create one or restore an archived event."}
+              </div>
             ) : (
               <EventList items={activeEvents} />
             )}
