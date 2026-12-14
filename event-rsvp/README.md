@@ -224,6 +224,11 @@ Optional env:
 - Archived / view-only events show the same fields as a read-only summary.
 - Day-of readiness “Event date” now opens Overview instead of bouncing to Ceremonies.
 
+## Guest-list CSV (v20)
+
+- Replies tab downloads a household guest list CSV (`/events/[id]/replies/export`).
+- Rows are one per attendance (name, phone, party size, notes, ceremony, meal, allergy).
+
 ## Still later
 
 Payments.

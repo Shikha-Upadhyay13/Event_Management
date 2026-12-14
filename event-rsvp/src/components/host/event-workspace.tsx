@@ -16,6 +16,7 @@ import { InviteEditor } from "@/components/host/invite-editor";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { ShareInviteBar } from "@/components/host/share-invite-bar";
 import { TimelinePanel } from "@/components/host/timeline-panel";
+import { Button } from "@/components/ui/button";
 import type { EventStatus, EventType } from "@prisma/client";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
@@ -447,6 +448,21 @@ export function EventWorkspace({
 
       {tab === "replies" && (
         <div className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-[family-name:var(--font-display)] text-2xl">
+                Replies
+              </h2>
+              <p className="text-sm text-[var(--muted)]">
+                {responseCount} household{" "}
+                {responseCount === 1 ? "reply" : "replies"} so far. Download a
+                guest list CSV for spreadsheets or vendors.
+              </p>
+            </div>
+            <Button asChild variant="secondary">
+              <a href={`/events/${event.id}/replies/export`}>Download CSV</a>
+            </Button>
+          </div>
           <ReplyDigestBar
             eventId={event.id}
             emailConfigured={emailConfigured}
