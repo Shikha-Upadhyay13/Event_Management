@@ -6,6 +6,7 @@ import { CeremonyEditor } from "@/components/host/ceremony-editor";
 import { CateringPanel } from "@/components/host/catering-panel";
 import { DayOfReadinessCard } from "@/components/host/day-of-readiness-card";
 import { EventArchiveControls } from "@/components/host/event-archive-controls";
+import { EventDetailsForm } from "@/components/host/event-details-form";
 import {
   EventVendorsPanel,
   type EventVendorPin,
@@ -179,7 +180,9 @@ export function EventWorkspace({
         </div>
         <p className="text-[var(--muted)]">
           {[event.coupleNames, event.city].filter(Boolean).join(" · ") ||
-            "Add names and city on the invite"}
+            (editsAllowed
+              ? "Add names and city in Event details below"
+              : "No names or city set")}
         </p>
       </div>
 
@@ -235,12 +238,20 @@ export function EventWorkspace({
             </div>
           </div>
 
+          <EventDetailsForm
+            eventId={event.id}
+            eventType={event.eventType}
+            title={event.title}
+            coupleNames={event.coupleNames}
+            city={event.city}
+            startsOn={event.startsOn}
+            editable={editsAllowed}
+          />
+
           <DayOfReadinessCard
             eventTitle={event.title}
             readiness={readiness}
-            onOpenTab={(nextTab) =>
-              setTab(nextTab === "overview" ? "ceremonies" : nextTab)
-            }
+            onOpenTab={setTab}
           />
 
           <div>
@@ -334,9 +345,7 @@ export function EventWorkspace({
             eventTitle={event.title}
             readiness={readiness}
             compact
-            onOpenTab={(nextTab) =>
-              setTab(nextTab === "overview" ? "ceremonies" : nextTab)
-            }
+            onOpenTab={setTab}
           />
           <TimelinePanel
             eventTitle={event.title}

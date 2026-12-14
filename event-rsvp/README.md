@@ -218,6 +218,12 @@ Optional env:
 - Appearance theme saves to `User.preferences` and mirrors `gc-theme` on-device.
 - Host layout hydrates account theme when the JSON already has a `theme` key; otherwise the device theme stays until the host picks one in Settings.
 
+## Edit event details (v19)
+
+- Overview lets editors update title, people names, city, and `startsOn` after create.
+- Archived / view-only events show the same fields as a read-only summary.
+- Day-of readiness “Event date” now opens Overview instead of bouncing to Ceremonies.
+
 ## Still later
 
 Payments.

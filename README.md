@@ -86,6 +86,7 @@ Host browses curated vendors (and later: match by counts & budget)
 17. **v16 — Security alerts** — email on 2FA changes and host transfer *(shipped)*
 18. **v17 — Dashboard search** — filter events by title, city, or names *(shipped)*
 19. **v18 — Account theme** — Appearance theme synced to the account across devices *(shipped)*
+20. **v19 — Edit event details** — title, names, city, and date on Overview after create *(shipped)*
 
 ---
 

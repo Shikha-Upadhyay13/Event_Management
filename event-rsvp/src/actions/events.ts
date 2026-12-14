@@ -15,7 +15,11 @@ import {
   defaultPosterTheme,
 } from "@/lib/ceremonies";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
-import { assertEventEditor, assertEventOwner } from "@/lib/ownership";
+import {
+  assertEventEditor,
+  assertEventOwner,
+  requireEventAccess,
+} from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { createPublicToken } from "@/lib/tokens";
 import {
@@ -26,6 +30,7 @@ import {
   reorderCeremonySchema,
   updateBufferSchema,
   updateCeremonySchema,
+  updateEventDetailsSchema,
 } from "@/lib/validations";
 
 type ActionState = { error?: string; ok?: boolean } | null;
@@ -120,6 +125,68 @@ export async function createEventAction(
     }
     return {
       error: friendlyDbError(error, "Could not create the event. Try again."),
+    };
+  }
+}
+
+export async function updateEventDetailsAction(
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const userId = await requireUserId();
+    const parsed = updateEventDetailsSchema.safeParse({
+      eventId: formData.get("eventId"),
+      title: formData.get("title"),
+      coupleNames: formData.get("coupleNames") || "",
+      city: formData.get("city") || "",
+      startsOn: formData.get("startsOn") || "",
+    });
+
+    if (!parsed.success) {
+      return { error: "Check the event details and try again." };
+    }
+
+    const access = await requireEventAccess(
+      parsed.data.eventId,
+      userId,
+      EventMemberRole.EDITOR,
+    );
+    if (access.event.status === EventStatus.ARCHIVED) {
+      return { error: "Restore the event before editing details." };
+    }
+
+    const startsOn = parsed.data.startsOn
+      ? new Date(parsed.data.startsOn)
+      : null;
+
+    await withDbRetry(() =>
+      prisma.event.update({
+        where: { id: parsed.data.eventId },
+        data: {
+          title: parsed.data.title,
+          coupleNames: parsed.data.coupleNames || null,
+          city: parsed.data.city || null,
+          startsOn,
+        },
+      }),
+    );
+
+    revalidatePath("/dashboard");
+    revalidatePath(`/events/${parsed.data.eventId}`);
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof Error && error.message === "Unauthorized") {
+      return { error: "Please sign in again." };
+    }
+    if (error instanceof Error && error.message === "Event not found") {
+      return { error: "You do not have permission to edit this event." };
+    }
+    return {
+      error: friendlyDbError(
+        error,
+        "Could not update event details. Try again.",
+      ),
     };
   }
 }

@@ -9,6 +9,14 @@ export const createEventSchema = z.object({
   includeDefaults: z.boolean().default(true),
 });
 
+export const updateEventDetailsSchema = z.object({
+  eventId: z.string().cuid(),
+  title: z.string().trim().min(2).max(120),
+  coupleNames: z.string().trim().max(120).optional().or(z.literal("")),
+  city: z.string().trim().max(80).optional().or(z.literal("")),
+  startsOn: z.string().optional().or(z.literal("")),
+});
+
 export const updateInviteSchema = z.object({
   eventId: z.string().cuid(),
   message: z.string().trim().max(1000).optional().or(z.literal("")),
