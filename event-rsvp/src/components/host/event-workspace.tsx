@@ -275,7 +275,7 @@ export function EventWorkspace({
           <DayOfReadinessCard
             eventTitle={event.title}
             readiness={readiness}
-            onOpenTab={setTab}
+            onOpenTab={(next) => setTab(next)}
           />
 
           <div>
@@ -369,7 +369,7 @@ export function EventWorkspace({
             eventTitle={event.title}
             readiness={readiness}
             compact
-            onOpenTab={setTab}
+            onOpenTab={(next) => setTab(next)}
           />
           <TimelinePanel
             eventTitle={event.title}

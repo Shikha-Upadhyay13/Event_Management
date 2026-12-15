@@ -59,7 +59,11 @@ export default async function PeoplePage({
         </p>
       </div>
 
-      <form className="flex flex-wrap items-end gap-3" method="get">
+      <form
+        className="flex flex-wrap items-end gap-3"
+        action="/people"
+        method="get"
+      >
         <div className="min-w-[12rem] flex-1">
           <label htmlFor="q" className="text-sm text-[var(--muted)]">
             Search name or phone

@@ -49,13 +49,7 @@ export function InviteEditor({
   const waText = encodeURIComponent(
     `You're invited to ${title}. Open the card and reply with your food preference: ${inviteUrl}`,
   );
-  const ics = buildInviteIcs({
-    events: ceremoniesToIcsEvents({
-      eventTitle: title,
-      ceremonies,
-      descriptionPrefix: `Host calendar for ${title}.`,
-    }),
-  });
+  const hasCalendar = ceremonies.some((ceremony) => Boolean(ceremony.startsAt));
 
   return (
     <div className="space-y-6">
@@ -86,14 +80,26 @@ export function InviteEditor({
               Share on WhatsApp
             </a>
           </Button>
-          {ics ? (
+          {hasCalendar ? (
             <Button
               type="button"
               size="sm"
               variant="outline"
               onClick={() => {
-                const safe = title.replace(/[^\w\-]+/g, "_") || "event";
-                downloadIcsFile(`${safe}_calendar`, ics);
+                try {
+                  const ics = buildInviteIcs({
+                    events: ceremoniesToIcsEvents({
+                      eventTitle: title,
+                      ceremonies,
+                      descriptionPrefix: `Host calendar for ${title}.`,
+                    }),
+                  });
+                  if (!ics) return;
+                  const safe = title.replace(/[^\w\-]+/g, "_") || "event";
+                  downloadIcsFile(`${safe}_calendar`, ics);
+                } catch {
+                  /* ignore malformed ceremony dates */
+                }
               }}
             >
               Download calendar

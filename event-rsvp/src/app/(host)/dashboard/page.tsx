@@ -2,8 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EventStatus, Prisma } from "@prisma/client";
 import { auth } from "@/auth";
+import { DashboardSearch } from "@/components/host/dashboard-search";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { accessibleEventsWhere } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
@@ -100,8 +100,9 @@ export default async function DashboardPage({
             <li key={event.id}>
               <Link
                 href={`/events/${event.id}`}
+                prefetch
                 className={cn(
-                  "gc-panel-interactive block p-5 pl-6",
+                  "gc-panel-interactive relative z-0 block cursor-pointer p-5 pl-6",
                   muted && "opacity-80",
                 )}
               >
@@ -187,31 +188,7 @@ export default async function DashboardPage({
         </div>
       </div>
 
-      <form
-        className="gc-panel flex flex-wrap items-end gap-3 p-4 sm:p-5"
-        method="get"
-      >
-        <div className="min-w-[14rem] flex-1">
-          <label htmlFor="q" className="text-sm text-[var(--muted)]">
-            Search title, city, or names
-          </label>
-          <Input
-            id="q"
-            name="q"
-            defaultValue={q}
-            placeholder="Delhi, Ananya, birthday…"
-            className="mt-1.5"
-          />
-        </div>
-        <Button type="submit" variant="secondary">
-          Filter
-        </Button>
-        {q ? (
-          <Button asChild variant="ghost">
-            <Link href="/dashboard">Clear</Link>
-          </Button>
-        ) : null}
-      </form>
+      <DashboardSearch defaultQuery={q} />
 
       {events.length === 0 ? (
         <div className="gc-panel border-dashed p-10 text-center">

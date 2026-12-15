@@ -101,6 +101,7 @@ export default async function VendorsPage({
       </div>
 
       <form
+        action="/vendors"
         method="get"
         className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/95 p-4 shadow-[var(--shadow-sm)] backdrop-blur sm:p-5"
       >

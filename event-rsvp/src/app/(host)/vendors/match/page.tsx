@@ -121,6 +121,7 @@ export default async function VendorMatchPage({
       ) : (
         <>
           <form
+            action="/vendors/match"
             method="get"
             className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 p-4 shadow-[var(--shadow-sm)] sm:p-5"
           >
