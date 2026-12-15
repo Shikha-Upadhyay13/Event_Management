@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { buildInviteIcs, downloadIcsFile } from "@/lib/ics";
+import {
+  buildInviteIcs,
+  ceremoniesToIcsEvents,
+  downloadIcsFile,
+} from "@/lib/ics";
 
 type Ceremony = {
   id: string;
@@ -145,19 +149,16 @@ export function RsvpForm({
   }
 
   if (done) {
-    const calendarEvents = ceremonies
-      .filter((ceremony) => {
-        const draft = attendance[ceremony.id];
-        return draft?.attending === "YES" && Boolean(ceremony.startsAt);
-      })
-      .map((ceremony) => ({
-        uid: `${ceremony.id}@gathercount`,
-        summary: `${ceremony.label} · ${eventTitle}`,
-        startsAt: ceremony.startsAt!,
-        location: ceremony.venue,
-        description: `You're marked attending for ${ceremony.label} at ${eventTitle}.`,
-      }));
-    const ics = buildInviteIcs({ events: calendarEvents });
+    const ics = buildInviteIcs({
+      events: ceremoniesToIcsEvents({
+        eventTitle,
+        ceremonies: ceremonies.filter((ceremony) => {
+          const draft = attendance[ceremony.id];
+          return draft?.attending === "YES" && Boolean(ceremony.startsAt);
+        }),
+        descriptionPrefix: `You're marked attending at ${eventTitle}.`,
+      }),
+    });
 
     return (
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">

@@ -12,6 +12,12 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { POSTER_THEMES } from "@/lib/ceremonies";
+import {
+  buildInviteIcs,
+  ceremoniesToIcsEvents,
+  downloadIcsFile,
+  type CeremonyCalendarInput,
+} from "@/lib/ics";
 
 export function InviteEditor({
   eventId,
@@ -22,6 +28,7 @@ export function InviteEditor({
   inviteUrl,
   posterAiEnabled,
   hasAiPoster,
+  ceremonies = [],
 }: {
   eventId: string;
   message: string;
@@ -31,6 +38,7 @@ export function InviteEditor({
   inviteUrl: string;
   posterAiEnabled: boolean;
   hasAiPoster: boolean;
+  ceremonies?: CeremonyCalendarInput[];
 }) {
   const [copied, setCopied] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -41,6 +49,13 @@ export function InviteEditor({
   const waText = encodeURIComponent(
     `You're invited to ${title}. Open the card and reply with your food preference: ${inviteUrl}`,
   );
+  const ics = buildInviteIcs({
+    events: ceremoniesToIcsEvents({
+      eventTitle: title,
+      ceremonies,
+      descriptionPrefix: `Host calendar for ${title}.`,
+    }),
+  });
 
   return (
     <div className="space-y-6">
@@ -71,6 +86,23 @@ export function InviteEditor({
               Share on WhatsApp
             </a>
           </Button>
+          {ics ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                const safe = title.replace(/[^\w\-]+/g, "_") || "event";
+                downloadIcsFile(`${safe}_calendar`, ics);
+              }}
+            >
+              Download calendar
+            </Button>
+          ) : (
+            <p className="w-full text-xs text-[var(--muted)]">
+              Set segment start times to download a host calendar.
+            </p>
+          )}
         </div>
       </div>
 

@@ -7,6 +7,34 @@ export type IcsEventInput = {
   description?: string | null;
 };
 
+export type CeremonyCalendarInput = {
+  id: string;
+  label: string;
+  venue: string | null;
+  startsAt: Date | string | null;
+  endsAt?: Date | string | null;
+};
+
+/** Map timed ceremonies into ICS events for host or guest download. */
+export function ceremoniesToIcsEvents(input: {
+  eventTitle: string;
+  ceremonies: CeremonyCalendarInput[];
+  descriptionPrefix?: string;
+}): IcsEventInput[] {
+  return input.ceremonies
+    .filter((ceremony) => Boolean(ceremony.startsAt))
+    .map((ceremony) => ({
+      uid: `${ceremony.id}@gathercount`,
+      summary: `${ceremony.label} · ${input.eventTitle}`,
+      startsAt: ceremony.startsAt!,
+      endsAt: ceremony.endsAt ?? null,
+      location: ceremony.venue,
+      description:
+        input.descriptionPrefix ??
+        `${ceremony.label} for ${input.eventTitle}.`,
+    }));
+}
+
 function asDate(value: Date | string): Date | null {
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) return null;

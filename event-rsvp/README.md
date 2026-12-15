@@ -239,6 +239,11 @@ Optional env:
 - After RSVP, guests can download a `.ics` calendar for segments they marked attending (with a start time).
 - File opens in Apple Calendar, Google Calendar, Outlook, and similar apps.
 
+## Host calendar (v23)
+
+- Share bar and Invite tab download a `.ics` for all timed ceremonies (uses `endsAt` when set).
+- Appears once at least one segment has a start time.
+
 ## Still later
 
 Payments.

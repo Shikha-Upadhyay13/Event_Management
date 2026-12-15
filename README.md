@@ -90,6 +90,7 @@ Host browses curated vendors (and later: match by counts & budget)
 21. **v20 — Guest-list CSV** — download household replies from the Replies tab *(shipped)*
 22. **v21 — Guest WhatsApp nudge** — prefilled check-in from Replies / People when phone is set *(shipped)*
 23. **v22 — Guest calendar** — download .ics for attending segments after RSVP *(shipped)*
+24. **v23 — Host calendar** — download .ics for timed ceremonies from share / Invite *(shipped)*
 
 ---
 

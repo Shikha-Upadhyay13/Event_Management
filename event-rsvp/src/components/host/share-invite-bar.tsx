@@ -2,20 +2,35 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  buildInviteIcs,
+  ceremoniesToIcsEvents,
+  downloadIcsFile,
+  type CeremonyCalendarInput,
+} from "@/lib/ics";
 import { isLocalOnlyUrl } from "@/lib/utils";
 
 export function ShareInviteBar({
   title,
   inviteUrl,
+  ceremonies = [],
 }: {
   title: string;
   inviteUrl: string;
+  ceremonies?: CeremonyCalendarInput[];
 }) {
   const [copied, setCopied] = useState(false);
   const localOnly = isLocalOnlyUrl(inviteUrl);
   const waText = encodeURIComponent(
     `You're invited to ${title}. Open the card and reply with your food preference: ${inviteUrl}`,
   );
+  const ics = buildInviteIcs({
+    events: ceremoniesToIcsEvents({
+      eventTitle: title,
+      ceremonies,
+      descriptionPrefix: `Host calendar for ${title}.`,
+    }),
+  });
 
   return (
     <div className="gc-panel sticky top-16 z-10 -mx-4 mb-6 px-4 py-3 lg:mx-0">
@@ -49,9 +64,7 @@ export function ShareInviteBar({
           </Button>
           <Button asChild size="sm" disabled={localOnly}>
             <a
-              href={
-                localOnly ? undefined : `https://wa.me/?text=${waText}`
-              }
+              href={localOnly ? undefined : `https://wa.me/?text=${waText}`}
               target="_blank"
               rel="noreferrer"
               aria-disabled={localOnly}
@@ -60,6 +73,19 @@ export function ShareInviteBar({
               WhatsApp
             </a>
           </Button>
+          {ics ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                const safe = title.replace(/[^\w\-]+/g, "_") || "event";
+                downloadIcsFile(`${safe}_calendar`, ics);
+              }}
+            >
+              Calendar
+            </Button>
+          ) : null}
         </div>
       </div>
       {localOnly && (

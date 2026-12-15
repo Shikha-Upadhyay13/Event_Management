@@ -207,7 +207,11 @@ export function EventWorkspace({
       </div>
 
       {inviteUrl && !archived ? (
-        <ShareInviteBar title={event.title} inviteUrl={inviteUrl} />
+        <ShareInviteBar
+          title={event.title}
+          inviteUrl={inviteUrl}
+          ceremonies={event.ceremonies}
+        />
       ) : null}
 
       {archived ? (
@@ -417,6 +421,7 @@ export function EventWorkspace({
                 inviteUrl={inviteUrl}
                 posterAiEnabled={posterAiEnabled}
                 hasAiPoster={hasAiPoster}
+                ceremonies={event.ceremonies}
               />
             ) : (
               <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-5 text-sm shadow-[var(--shadow-sm)]">
