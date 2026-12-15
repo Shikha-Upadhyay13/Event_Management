@@ -93,6 +93,7 @@ export default async function PublicInvitePage({
           </div>
           <RsvpForm
             token={token}
+            eventTitle={invite.event.title}
             ceremonies={invite.event.ceremonies.map((c) => ({
               id: c.id,
               label: c.label,

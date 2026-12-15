@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { buildInviteIcs, downloadIcsFile } from "@/lib/ics";
 
 type Ceremony = {
   id: string;
@@ -35,9 +36,11 @@ function defaultAttendance(ceremonies: Ceremony[]) {
 
 export function RsvpForm({
   token,
+  eventTitle,
   ceremonies,
 }: {
   token: string;
+  eventTitle: string;
   ceremonies: Ceremony[];
 }) {
   const [step, setStep] = useState(0);
@@ -142,6 +145,20 @@ export function RsvpForm({
   }
 
   if (done) {
+    const calendarEvents = ceremonies
+      .filter((ceremony) => {
+        const draft = attendance[ceremony.id];
+        return draft?.attending === "YES" && Boolean(ceremony.startsAt);
+      })
+      .map((ceremony) => ({
+        uid: `${ceremony.id}@gathercount`,
+        summary: `${ceremony.label} · ${eventTitle}`,
+        startsAt: ceremony.startsAt!,
+        location: ceremony.venue,
+        description: `You're marked attending for ${ceremony.label} at ${eventTitle}.`,
+      }));
+    const ics = buildInviteIcs({ events: calendarEvents });
+
     return (
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
         <h2 className="font-[family-name:var(--font-display)] text-3xl">
@@ -150,18 +167,40 @@ export function RsvpForm({
         <p className="mt-3 text-[var(--muted)]">
           Thank you, {name}. The hosts will use this for catering.
         </p>
-        <Button
-          type="button"
-          variant="outline"
-          className="mt-6"
-          onClick={() => {
-            setDone(false);
-            setStep(2);
-            setIsUpdate(true);
-          }}
-        >
-          Edit reply
-        </Button>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {ics ? (
+            <Button
+              type="button"
+              onClick={() => {
+                const safe = eventTitle.replace(/[^\w\-]+/g, "_") || "event";
+                downloadIcsFile(`${safe}_calendar`, ics);
+              }}
+            >
+              Add to calendar
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setDone(false);
+              setStep(2);
+              setIsUpdate(true);
+            }}
+          >
+            Edit reply
+          </Button>
+        </div>
+        {ics ? (
+          <p className="mt-3 text-xs text-[var(--muted)]">
+            Downloads a .ics file for the segments you marked attending.
+          </p>
+        ) : (
+          <p className="mt-3 text-xs text-[var(--muted)]">
+            Calendar download appears when a segment you attend has a start
+            time.
+          </p>
+        )}
       </div>
     );
   }

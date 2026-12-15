@@ -89,6 +89,7 @@ Host browses curated vendors (and later: match by counts & budget)
 20. **v19 — Edit event details** — title, names, city, and date on Overview after create *(shipped)*
 21. **v20 — Guest-list CSV** — download household replies from the Replies tab *(shipped)*
 22. **v21 — Guest WhatsApp nudge** — prefilled check-in from Replies / People when phone is set *(shipped)*
+23. **v22 — Guest calendar** — download .ics for attending segments after RSVP *(shipped)*
 
 ---
 

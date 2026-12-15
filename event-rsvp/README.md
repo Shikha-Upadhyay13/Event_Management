@@ -234,6 +234,11 @@ Optional env:
 - Replies and People detail open a prefilled `wa.me` check-in when the household left a phone.
 - Message includes the invite link so guests can update attendance or meals — no Cloud blast required.
 
+## Guest calendar (v22)
+
+- After RSVP, guests can download a `.ics` calendar for segments they marked attending (with a start time).
+- File opens in Apple Calendar, Google Calendar, Outlook, and similar apps.
+
 ## Still later
 
 Payments.
