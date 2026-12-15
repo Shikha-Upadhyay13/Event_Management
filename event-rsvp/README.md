@@ -229,6 +229,11 @@ Optional env:
 - Replies tab downloads a household guest list CSV (`/events/[id]/replies/export`).
 - Rows are one per attendance (name, phone, party size, notes, ceremony, meal, allergy).
 
+## Guest WhatsApp nudge (v21)
+
+- Replies and People detail open a prefilled `wa.me` check-in when the household left a phone.
+- Message includes the invite link so guests can update attendance or meals — no Cloud blast required.
+
 ## Still later
 
 Payments.

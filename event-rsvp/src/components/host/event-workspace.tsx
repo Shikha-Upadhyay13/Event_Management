@@ -21,6 +21,7 @@ import type { EventStatus, EventType } from "@prisma/client";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { computeDayOfReadiness } from "@/lib/day-of-readiness";
+import { guestWhatsAppNudgeHref } from "@/lib/guest-nudge";
 import type { TimelineContact, TimelineVendor } from "@/lib/timeline";
 import { VENDOR_CATEGORY_LABELS } from "@/lib/vendors";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,7 @@ type Attendance = {
 type Response = {
   id: string;
   respondentName: string;
+  phone: string | null;
   partySize: number;
   attendances: Attendance[];
 };
@@ -491,37 +493,57 @@ export function EventWorkspace({
             </p>
           ) : (
             <ul className="gc-panel divide-y divide-[var(--border)] overflow-hidden">
-              {responses.map((response) => (
-                <li
-                  key={response.id}
-                  className="px-4 py-3 text-sm transition-colors hover:bg-[var(--surface-hover)]"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Link
-                      href={`/people/${response.id}`}
-                      className="font-medium text-[var(--accent-hover)] hover:underline"
-                    >
-                      {response.respondentName}
-                    </Link>
-                    <span className="text-[var(--muted)]">
-                      {response.partySize}{" "}
-                      {response.partySize === 1 ? "person" : "people"}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[var(--muted)]">
-                    {response.attendances
-                      .map((a) => {
-                        const ceremony = event.ceremonies.find(
-                          (c) => c.id === a.ceremonyId,
-                        );
-                        return `${ceremony?.label ?? "Ceremony"}: ${a.attending}${
-                          a.mealPreference ? ` (${a.mealPreference})` : ""
-                        }`;
-                      })
-                      .join(" · ")}
-                  </p>
-                </li>
-              ))}
+              {responses.map((response) => {
+                const nudgeHref = guestWhatsAppNudgeHref({
+                  phone: response.phone,
+                  respondentName: response.respondentName,
+                  eventTitle: event.title,
+                  inviteUrl,
+                });
+                return (
+                  <li
+                    key={response.id}
+                    className="px-4 py-3 text-sm transition-colors hover:bg-[var(--surface-hover)]"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Link
+                        href={`/people/${response.id}`}
+                        className="font-medium text-[var(--accent-hover)] hover:underline"
+                      >
+                        {response.respondentName}
+                      </Link>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-[var(--muted)]">
+                          {response.partySize}{" "}
+                          {response.partySize === 1 ? "person" : "people"}
+                        </span>
+                        {nudgeHref ? (
+                          <a
+                            href={nudgeHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-medium text-[var(--accent-hover)] hover:underline"
+                          >
+                            WhatsApp
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+                    <p className="mt-1 text-[var(--muted)]">
+                      {response.attendances
+                        .map((a) => {
+                          const ceremony = event.ceremonies.find(
+                            (c) => c.id === a.ceremonyId,
+                          );
+                          return `${ceremony?.label ?? "Ceremony"}: ${a.attending}${
+                            a.mealPreference ? ` (${a.mealPreference})` : ""
+                          }`;
+                        })
+                        .join(" · ")}
+                    </p>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

@@ -91,6 +91,7 @@ export default async function EventDetailPage({
         event.invite?.responses.map((response) => ({
           id: response.id,
           respondentName: response.respondentName,
+          phone: response.phone,
           partySize: response.partySize,
           attendances: response.attendances.map((a) => ({
             ceremonyId: a.ceremonyId,

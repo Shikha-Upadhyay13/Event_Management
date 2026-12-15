@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { Button } from "@/components/ui/button";
+import { absoluteUrl } from "@/lib/absolute-url";
+import { guestWhatsAppNudgeHref } from "@/lib/guest-nudge";
 import { prisma } from "@/lib/prisma";
 
 export default async function PersonDetailPage({
@@ -45,6 +48,13 @@ export default async function PersonDetailPage({
   }
 
   const event = response.invite.event;
+  const inviteUrl = await absoluteUrl(`/i/${response.invite.publicToken}`);
+  const whatsappHref = guestWhatsAppNudgeHref({
+    phone: response.phone,
+    respondentName: response.respondentName,
+    eventTitle: event.title,
+    inviteUrl,
+  });
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -112,18 +122,23 @@ export default async function PersonDetailPage({
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Link
-          href={`/events/${event.id}`}
-          className="rounded-md bg-[var(--accent)] px-3 py-2 text-sm text-[var(--accent-foreground)]"
-        >
-          Open event
-        </Link>
-        <Link
-          href="/people"
-          className="rounded-md border border-[var(--border)] px-3 py-2 text-sm"
-        >
-          Back to people
-        </Link>
+        {whatsappHref ? (
+          <Button asChild>
+            <a href={whatsappHref} target="_blank" rel="noreferrer">
+              WhatsApp nudge
+            </a>
+          </Button>
+        ) : (
+          <p className="w-full text-sm text-[var(--muted)]">
+            Add a phone on the guest reply to send a WhatsApp check-in.
+          </p>
+        )}
+        <Button asChild variant="secondary">
+          <Link href={`/events/${event.id}`}>Open event</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/people">Back to people</Link>
+        </Button>
       </div>
     </div>
   );
