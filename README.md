@@ -92,6 +92,7 @@ Host browses curated vendors (and later: match by counts & budget)
 23. **v22 — Guest calendar** — download .ics for attending segments after RSVP *(shipped)*
 24. **v23 — Host calendar** — download .ics for timed ceremonies from share / Invite *(shipped)*
 25. **v24 — Allergy rollup** — catering sheet lists guest allergy notes with copy / WhatsApp / CSV *(shipped)*
+26. **v25 — Maybe chase** — Replies attendance filter plus bulk check-in list / sequential WhatsApp nudge *(shipped)*
 
 ---
 

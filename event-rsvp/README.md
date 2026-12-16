@@ -249,6 +249,11 @@ Optional env:
 - Catering tab lists allergy / dietary notes from yes/maybe households.
 - Copy sheet / WhatsApp include plate counts plus the allergy list; CSV export appends an allergies section.
 
+## Maybe chase (v25)
+
+- Replies tab filters households by Yes / Maybe / No on any segment.
+- Copy a check-in contact list, or open sequential prefilled `wa.me` nudges for filtered guests with phones.
+
 ## Still later
 
 Payments.

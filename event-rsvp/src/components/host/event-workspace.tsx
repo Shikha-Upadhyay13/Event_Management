@@ -13,6 +13,7 @@ import {
 } from "@/components/host/event-vendors-panel";
 import { EventTeamPanel } from "@/components/host/event-team-panel";
 import { InviteEditor } from "@/components/host/invite-editor";
+import { RepliesPanel } from "@/components/host/replies-panel";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { ShareInviteBar } from "@/components/host/share-invite-bar";
 import { TimelinePanel } from "@/components/host/timeline-panel";
@@ -24,7 +25,6 @@ import type {
 } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { computeDayOfReadiness } from "@/lib/day-of-readiness";
-import { guestWhatsAppNudgeHref } from "@/lib/guest-nudge";
 import type { TimelineContact, TimelineVendor } from "@/lib/timeline";
 import { VENDOR_CATEGORY_LABELS } from "@/lib/vendors";
 import { cn } from "@/lib/utils";
@@ -478,87 +478,16 @@ export function EventWorkspace({
       )}
 
       {tab === "replies" && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-[family-name:var(--font-display)] text-2xl">
-                Replies
-              </h2>
-              <p className="text-sm text-[var(--muted)]">
-                {responseCount} household{" "}
-                {responseCount === 1 ? "reply" : "replies"} so far. Download a
-                guest list CSV for spreadsheets or vendors.
-              </p>
-            </div>
-            <Button asChild variant="secondary">
-              <a href={`/events/${event.id}/replies/export`}>Download CSV</a>
-            </Button>
-          </div>
-          <ReplyDigestBar
-            eventId={event.id}
-            emailConfigured={emailConfigured}
-            whatsappCloudConfigured={whatsappCloudConfigured}
-          />
-          {responses.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
-              No replies yet. Share the invite link on WhatsApp.
-            </p>
-          ) : (
-            <ul className="gc-panel divide-y divide-[var(--border)] overflow-hidden">
-              {responses.map((response) => {
-                const nudgeHref = guestWhatsAppNudgeHref({
-                  phone: response.phone,
-                  respondentName: response.respondentName,
-                  eventTitle: event.title,
-                  inviteUrl,
-                });
-                return (
-                  <li
-                    key={response.id}
-                    className="px-4 py-3 text-sm transition-colors hover:bg-[var(--surface-hover)]"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Link
-                        href={`/people/${response.id}`}
-                        className="font-medium text-[var(--accent-hover)] hover:underline"
-                      >
-                        {response.respondentName}
-                      </Link>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-[var(--muted)]">
-                          {response.partySize}{" "}
-                          {response.partySize === 1 ? "person" : "people"}
-                        </span>
-                        {nudgeHref ? (
-                          <a
-                            href={nudgeHref}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs font-medium text-[var(--accent-hover)] hover:underline"
-                          >
-                            WhatsApp
-                          </a>
-                        ) : null}
-                      </div>
-                    </div>
-                    <p className="mt-1 text-[var(--muted)]">
-                      {response.attendances
-                        .map((a) => {
-                          const ceremony = event.ceremonies.find(
-                            (c) => c.id === a.ceremonyId,
-                          );
-                          return `${ceremony?.label ?? "Ceremony"}: ${a.attending}${
-                            a.mealPreference ? ` (${a.mealPreference})` : ""
-                          }`;
-                        })
-                        .join(" · ")}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+        <RepliesPanel
+          eventId={event.id}
+          eventTitle={event.title}
+          inviteUrl={inviteUrl}
+          ceremonies={event.ceremonies}
+          responses={responses}
+          responseCount={responseCount}
+          emailConfigured={emailConfigured}
+          whatsappCloudConfigured={whatsappCloudConfigured}
+        />
       )}
 
       {tab === "team" && (
