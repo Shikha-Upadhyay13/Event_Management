@@ -6,6 +6,8 @@ export type AttendanceRow = {
   partySize: number;
   ceremonyId: string;
   ceremonyLabel: string;
+  respondentName?: string | null;
+  allergyNote?: string | null;
 };
 
 export type MealBreakdown = Record<MealPreference | "UNSPECIFIED", number>;
@@ -19,6 +21,15 @@ export type CeremonyCateringSummary = {
   meals: MealBreakdown;
   recommendedGuarantee: number;
   bufferPercent: number;
+};
+
+export type AllergyNoteEntry = {
+  ceremonyId: string;
+  ceremonyLabel: string;
+  respondentName: string;
+  partySize: number;
+  attending: AttendanceStatus;
+  note: string;
 };
 
 function emptyMeals(): MealBreakdown {
@@ -86,6 +97,32 @@ export function buildCateringSheet(
   });
 }
 
+/** Allergy notes for guests who may still eat (confirmed or maybe). */
+export function collectAllergyNotes(rows: AttendanceRow[]): AllergyNoteEntry[] {
+  const entries: AllergyNoteEntry[] = [];
+
+  for (const row of rows) {
+    const note = row.allergyNote?.trim();
+    if (!note || row.partySize <= 0) continue;
+    if (row.attending !== "YES" && row.attending !== "MAYBE") continue;
+
+    entries.push({
+      ceremonyId: row.ceremonyId,
+      ceremonyLabel: row.ceremonyLabel,
+      respondentName: row.respondentName?.trim() || "Guest",
+      partySize: row.partySize,
+      attending: row.attending,
+      note,
+    });
+  }
+
+  return entries.sort((a, b) => {
+    const ceremony = a.ceremonyLabel.localeCompare(b.ceremonyLabel);
+    if (ceremony !== 0) return ceremony;
+    return a.respondentName.localeCompare(b.respondentName);
+  });
+}
+
 export function cateringToCsv(summaries: CeremonyCateringSummary[]): string {
   const header = [
     "Ceremony",
@@ -120,6 +157,68 @@ export function cateringToCsv(summaries: CeremonyCateringSummary[]): string {
   );
 
   return [header, ...lines].join("\n");
+}
+
+export function allergiesToCsv(entries: AllergyNoteEntry[]): string {
+  const header = [
+    "Ceremony",
+    "Guest",
+    "Party size",
+    "Attending",
+    "Allergy note",
+  ].join(",");
+
+  const lines = entries.map((entry) =>
+    [
+      csvEscape(entry.ceremonyLabel),
+      csvEscape(entry.respondentName),
+      entry.partySize,
+      entry.attending,
+      csvEscape(entry.note),
+    ].join(","),
+  );
+
+  return [header, ...lines].join("\n");
+}
+
+/** Plate counts CSV, with an allergy section when notes exist. */
+export function cateringExportCsv(
+  summaries: CeremonyCateringSummary[],
+  allergies: AllergyNoteEntry[] = [],
+): string {
+  const sheet = cateringToCsv(summaries);
+  if (allergies.length === 0) return sheet;
+  return `${sheet}\n\n${allergiesToCsv(allergies)}`;
+}
+
+export function buildCateringShareText(input: {
+  eventTitle: string;
+  summaries: CeremonyCateringSummary[];
+  allergies?: AllergyNoteEntry[];
+}): string {
+  const lines = [`Catering sheet — ${input.eventTitle}`, ""];
+
+  for (const summary of input.summaries) {
+    lines.push(
+      `${summary.label}: ${summary.confirmedGuests} confirmed · guarantee ${summary.recommendedGuarantee} (buffer ${summary.bufferPercent}%)`,
+    );
+    lines.push(
+      `  Veg ${summary.meals.VEG} · Non-veg ${summary.meals.NON_VEG} · Jain ${summary.meals.JAIN} · Child ${summary.meals.CHILD} · Maybe ${summary.maybeGuests}`,
+    );
+  }
+
+  const allergies = input.allergies ?? [];
+  if (allergies.length > 0) {
+    lines.push("", "Allergies / dietary notes");
+    for (const entry of allergies) {
+      const maybe = entry.attending === "MAYBE" ? " (maybe)" : "";
+      lines.push(
+        `- ${entry.ceremonyLabel} · ${entry.respondentName} (${entry.partySize})${maybe}: ${entry.note}`,
+      );
+    }
+  }
+
+  return lines.join("\n").trim();
 }
 
 function csvEscape(value: string): string {

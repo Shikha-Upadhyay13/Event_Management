@@ -244,6 +244,11 @@ Optional env:
 - Share bar and Invite tab download a `.ics` for all timed ceremonies (uses `endsAt` when set).
 - Appears once at least one segment has a start time.
 
+## Allergy rollup (v24)
+
+- Catering tab lists allergy / dietary notes from yes/maybe households.
+- Copy sheet / WhatsApp include plate counts plus the allergy list; CSV export appends an allergies section.
+
 ## Still later
 
 Payments.

@@ -29,7 +29,7 @@ export default async function EventDetailPage({
     notFound();
   }
 
-  const { event, summaries, responseCount } = catering;
+  const { event, summaries, allergies, responseCount } = catering;
   const members = await prisma.eventMember.findMany({
     where: { eventId: id },
     include: {
@@ -84,6 +84,7 @@ export default async function EventDetailPage({
           : null,
       }}
       summaries={summaries}
+      allergies={allergies}
       responseCount={responseCount}
       inviteUrl={inviteUrl}
       posterUrl={posterUrl}

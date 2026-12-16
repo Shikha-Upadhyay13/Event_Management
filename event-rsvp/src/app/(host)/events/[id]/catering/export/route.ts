@@ -1,7 +1,7 @@
 import { EventMemberRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { cateringToCsv } from "@/lib/catering";
+import { cateringExportCsv } from "@/lib/catering";
 import { getEventCatering } from "@/lib/catering-query";
 import { getEventAccess, roleAtLeast } from "@/lib/ownership";
 
@@ -25,7 +25,7 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const csv = cateringToCsv(catering.summaries);
+  const csv = cateringExportCsv(catering.summaries, catering.allergies);
   const filename = `${catering.event.title.replace(/[^\w\-]+/g, "_")}_catering.csv`;
 
   return new NextResponse(csv, {

@@ -18,7 +18,10 @@ import { ShareInviteBar } from "@/components/host/share-invite-bar";
 import { TimelinePanel } from "@/components/host/timeline-panel";
 import { Button } from "@/components/ui/button";
 import type { EventStatus, EventType } from "@prisma/client";
-import type { CeremonyCateringSummary } from "@/lib/catering";
+import type {
+  AllergyNoteEntry,
+  CeremonyCateringSummary,
+} from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { computeDayOfReadiness } from "@/lib/day-of-readiness";
 import { guestWhatsAppNudgeHref } from "@/lib/guest-nudge";
@@ -72,6 +75,7 @@ type Tab = (typeof TABS)[number];
 export function EventWorkspace({
   event,
   summaries,
+  allergies = [],
   responseCount,
   inviteUrl,
   posterUrl,
@@ -105,6 +109,7 @@ export function EventWorkspace({
     } | null;
   };
   summaries: CeremonyCateringSummary[];
+  allergies?: AllergyNoteEntry[];
   responseCount: number;
   inviteUrl: string | null;
   posterUrl: string | null;
@@ -464,8 +469,10 @@ export function EventWorkspace({
       {tab === "catering" && (
         <CateringPanel
           eventId={event.id}
+          eventTitle={event.title}
           bufferPercent={event.bufferPercent}
           summaries={summaries}
+          allergies={allergies}
           responseCount={responseCount}
         />
       )}

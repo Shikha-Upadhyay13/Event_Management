@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { updateBufferAction } from "@/actions/events";
-import type { CeremonyCateringSummary } from "@/lib/catering";
+import {
+  buildCateringShareText,
+  type AllergyNoteEntry,
+  type CeremonyCateringSummary,
+} from "@/lib/catering";
+import { waMeLink } from "@/lib/whatsapp";
 import { FormMessage } from "@/components/ui/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,16 +16,52 @@ import { SubmitButton } from "@/components/ui/submit-button";
 
 export function CateringPanel({
   eventId,
+  eventTitle,
   bufferPercent,
   summaries,
+  allergies = [],
   responseCount,
 }: {
   eventId: string;
+  eventTitle: string;
   bufferPercent: number;
   summaries: CeremonyCateringSummary[];
+  allergies?: AllergyNoteEntry[];
   responseCount: number;
 }) {
   const [message, setMessage] = useState<string | null>(null);
+  const [shareMessage, setShareMessage] = useState<string | null>(null);
+  const [shareTone, setShareTone] = useState<"success" | "error">("success");
+  const [pending, startTransition] = useTransition();
+
+  const shareText = buildCateringShareText({
+    eventTitle,
+    summaries,
+    allergies,
+  });
+
+  function copySheet() {
+    setShareMessage(null);
+    startTransition(async () => {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        setShareTone("success");
+        setShareMessage("Catering sheet copied");
+      } catch {
+        setShareTone("error");
+        setShareMessage("Could not copy. Try again.");
+      }
+    });
+  }
+
+  function shareWhatsApp() {
+    setShareMessage(null);
+    startTransition(() => {
+      window.open(waMeLink(shareText), "_blank", "noopener,noreferrer");
+      setShareTone("success");
+      setShareMessage("Opened WhatsApp · catering");
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -34,10 +75,32 @@ export function CateringPanel({
             so far. Guarantee uses confirmed guests plus your buffer.
           </p>
         </div>
-        <Button asChild variant="secondary">
-          <a href={`/events/${eventId}/catering/export`}>Download CSV</a>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            disabled={pending}
+            onClick={copySheet}
+          >
+            Copy sheet
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={shareWhatsApp}
+          >
+            WhatsApp
+          </Button>
+          <Button asChild variant="secondary" size="sm">
+            <a href={`/events/${eventId}/catering/export`}>Download CSV</a>
+          </Button>
+        </div>
       </div>
+
+      <FormMessage message={shareMessage} tone={shareTone} />
 
       <form
         className="flex flex-wrap items-end gap-3"
@@ -108,6 +171,48 @@ export function CateringPanel({
           </tbody>
         </table>
       </div>
+
+      <section className="gc-panel space-y-3 p-5">
+        <div>
+          <h3 className="font-[family-name:var(--font-display)] text-xl">
+            Allergies & dietary notes
+          </h3>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            From households marked yes or maybe — share with the caterer
+            alongside plate counts.
+          </p>
+        </div>
+        {allergies.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[var(--border)] px-4 py-6 text-center text-sm text-[var(--muted)]">
+            No allergy notes yet. Guests can add them when they RSVP.
+          </p>
+        ) : (
+          <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            {allergies.map((entry) => (
+              <li
+                key={`${entry.ceremonyId}-${entry.respondentName}-${entry.note}`}
+                className="px-4 py-3 text-sm"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-medium text-[var(--foreground)]">
+                    {entry.respondentName}
+                    <span className="font-normal text-[var(--muted)]">
+                      {" "}
+                      · {entry.ceremonyLabel}
+                    </span>
+                  </p>
+                  <p className="text-xs text-[var(--muted)]">
+                    {entry.partySize}{" "}
+                    {entry.partySize === 1 ? "person" : "people"}
+                    {entry.attending === "MAYBE" ? " · maybe" : ""}
+                  </p>
+                </div>
+                <p className="mt-1 text-[var(--foreground)]">{entry.note}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
