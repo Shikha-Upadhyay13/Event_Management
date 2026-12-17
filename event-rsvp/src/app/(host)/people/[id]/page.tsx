@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { EventMemberRole } from "@prisma/client";
 import { auth } from "@/auth";
 import { DeleteGuestResponseButton } from "@/components/host/delete-guest-response-button";
+import { GuestContactForm } from "@/components/host/guest-contact-form";
 import { Button } from "@/components/ui/button";
 import { absoluteUrl } from "@/lib/absolute-url";
 import { guestWhatsAppNudgeHref } from "@/lib/guest-nudge";
@@ -103,12 +104,22 @@ export default async function PersonDetailPage({
           <span className="text-[var(--muted)]">Last updated:</span>{" "}
           {response.updatedAt.toLocaleString("en-IN")}
         </p>
-        {response.notes && (
+        {response.notes ? (
           <p>
             <span className="text-[var(--muted)]">Notes:</span> {response.notes}
           </p>
-        )}
+        ) : null}
       </div>
+
+      {canEdit ? (
+        <GuestContactForm
+          responseId={response.id}
+          respondentName={response.respondentName}
+          phone={response.phone}
+          partySize={response.partySize}
+          notes={response.notes}
+        />
+      ) : null}
 
       <div>
         <h2 className="font-[family-name:var(--font-display)] text-xl">
@@ -144,7 +155,9 @@ export default async function PersonDetailPage({
           </Button>
         ) : (
           <p className="w-full text-sm text-[var(--muted)]">
-            Add a phone on the guest reply to send a WhatsApp check-in.
+            {canEdit
+              ? "Save a phone above to enable WhatsApp check-in."
+              : "No usable phone on this reply for WhatsApp check-in."}
           </p>
         )}
         <Button asChild variant="secondary">

@@ -260,6 +260,12 @@ Optional env:
 - Cascades ceremony attendances; catering counts and allergy rollups refresh after delete.
 - Blocked on archived events until restored.
 
+## Edit guest contact (v27)
+
+- People detail lets editors update household name, phone, party size, and notes.
+- Phone uniqueness is checked per invite so WhatsApp nudges stay pointed at the right guest.
+- Blocked on archived / view-only access.
+
 ## Still later
 
 Payments.

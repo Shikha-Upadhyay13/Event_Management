@@ -82,6 +82,20 @@ export const guestResponseIdSchema = z.object({
   redirectTo: z.string().trim().max(200).optional().or(z.literal("")),
 });
 
+export const updateGuestResponseSchema = z.object({
+  responseId: z.string().cuid(),
+  respondentName: z.string().trim().min(2).max(100),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .regex(/^[+0-9\s-]*$/, "Use digits only")
+    .optional()
+    .or(z.literal("")),
+  partySize: z.coerce.number().int().min(1).max(30),
+  notes: z.string().trim().max(500).optional().or(z.literal("")),
+});
+
 const attendanceInput = z.object({
   ceremonyId: z.string().cuid(),
   attending: z.enum(["YES", "NO", "MAYBE"]),
