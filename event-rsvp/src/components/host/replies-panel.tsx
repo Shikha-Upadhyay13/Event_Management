@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
+import { DeleteGuestResponseButton } from "@/components/host/delete-guest-response-button";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
@@ -43,6 +44,7 @@ export function RepliesPanel({
   responseCount,
   emailConfigured,
   whatsappCloudConfigured,
+  canEdit = false,
 }: {
   eventId: string;
   eventTitle: string;
@@ -52,6 +54,7 @@ export function RepliesPanel({
   responseCount: number;
   emailConfigured: boolean;
   whatsappCloudConfigured?: boolean;
+  canEdit?: boolean;
 }) {
   const [filter, setFilter] = useState<AttendanceFilter>("ALL");
   const [nudgeIndex, setNudgeIndex] = useState(0);
@@ -262,6 +265,12 @@ export function RepliesPanel({
                           >
                             WhatsApp
                           </a>
+                        ) : null}
+                        {canEdit ? (
+                          <DeleteGuestResponseButton
+                            responseId={response.id}
+                            respondentName={response.respondentName}
+                          />
                         ) : null}
                       </div>
                     </div>

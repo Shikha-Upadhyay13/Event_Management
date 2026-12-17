@@ -487,6 +487,7 @@ export function EventWorkspace({
           responseCount={responseCount}
           emailConfigured={emailConfigured}
           whatsappCloudConfigured={whatsappCloudConfigured}
+          canEdit={editsAllowed}
         />
       )}
 

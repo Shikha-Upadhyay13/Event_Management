@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { EventMemberRole } from "@prisma/client";
 import { auth } from "@/auth";
+import { DeleteGuestResponseButton } from "@/components/host/delete-guest-response-button";
 import { Button } from "@/components/ui/button";
 import { absoluteUrl } from "@/lib/absolute-url";
 import { guestWhatsAppNudgeHref } from "@/lib/guest-nudge";
+import { getEventAccess, roleAtLeast } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 
 export default async function PersonDetailPage({
@@ -36,7 +39,13 @@ export default async function PersonDetailPage({
       invite: {
         include: {
           event: {
-            select: { id: true, title: true, coupleNames: true, city: true },
+            select: {
+              id: true,
+              title: true,
+              coupleNames: true,
+              city: true,
+              status: true,
+            },
           },
         },
       },
@@ -48,6 +57,11 @@ export default async function PersonDetailPage({
   }
 
   const event = response.invite.event;
+  const access = await getEventAccess(event.id, session.user.id);
+  const canEdit =
+    Boolean(access) &&
+    roleAtLeast(access!.role, EventMemberRole.EDITOR) &&
+    event.status !== "ARCHIVED";
   const inviteUrl = await absoluteUrl(`/i/${response.invite.publicToken}`);
   const whatsappHref = guestWhatsAppNudgeHref({
     phone: response.phone,
@@ -121,7 +135,7 @@ export default async function PersonDetailPage({
         </ul>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         {whatsappHref ? (
           <Button asChild>
             <a href={whatsappHref} target="_blank" rel="noreferrer">
@@ -139,6 +153,14 @@ export default async function PersonDetailPage({
         <Button asChild variant="outline">
           <Link href="/people">Back to people</Link>
         </Button>
+        {canEdit ? (
+          <DeleteGuestResponseButton
+            responseId={response.id}
+            respondentName={response.respondentName}
+            redirectTo="/people"
+            size="default"
+          />
+        ) : null}
       </div>
     </div>
   );

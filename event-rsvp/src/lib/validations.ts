@@ -77,6 +77,11 @@ export const eventIdSchema = z.object({
   eventId: z.string().cuid(),
 });
 
+export const guestResponseIdSchema = z.object({
+  responseId: z.string().cuid(),
+  redirectTo: z.string().trim().max(200).optional().or(z.literal("")),
+});
+
 const attendanceInput = z.object({
   ceremonyId: z.string().cuid(),
   attending: z.enum(["YES", "NO", "MAYBE"]),

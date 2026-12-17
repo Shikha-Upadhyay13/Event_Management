@@ -254,6 +254,12 @@ Optional env:
 - Replies tab filters households by Yes / Maybe / No on any segment.
 - Copy a check-in contact list, or open sequential prefilled `wa.me` nudges for filtered guests with phones.
 
+## Delete guest reply (v26)
+
+- Editors can delete a household RSVP from Replies or People detail (confirm required).
+- Cascades ceremony attendances; catering counts and allergy rollups refresh after delete.
+- Blocked on archived events until restored.
+
 ## Still later
 
 Payments.
