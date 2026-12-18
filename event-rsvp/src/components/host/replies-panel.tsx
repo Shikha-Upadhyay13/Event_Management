@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
+import { AddHouseholdForm } from "@/components/host/add-household-form";
 import { DeleteGuestResponseButton } from "@/components/host/delete-guest-response-button";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ type Response = {
 type Ceremony = {
   id: string;
   label: string;
+  sortOrder?: number;
 };
 
 export function RepliesPanel({
@@ -167,9 +169,14 @@ export function RepliesPanel({
         whatsappCloudConfigured={whatsappCloudConfigured}
       />
 
+      {canEdit ? (
+        <AddHouseholdForm eventId={eventId} ceremonies={ceremonies} />
+      ) : null}
+
       {responses.length === 0 ? (
         <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
-          No replies yet. Share the invite link on WhatsApp.
+          No replies yet. Share the invite link on WhatsApp
+          {canEdit ? ", or add a household reply above" : ""}.
         </p>
       ) : (
         <>

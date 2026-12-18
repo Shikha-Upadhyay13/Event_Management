@@ -126,5 +126,20 @@ export const updateGuestAttendancesSchema = z.object({
   attendances: z.array(attendanceInputSchema).min(1),
 });
 
+export const createGuestResponseSchema = z.object({
+  eventId: z.string().cuid(),
+  respondentName: z.string().trim().min(2).max(100),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .regex(/^[+0-9\s-]*$/, "Use digits only")
+    .optional()
+    .or(z.literal("")),
+  partySize: z.coerce.number().int().min(1).max(30),
+  notes: z.string().trim().max(500).optional().or(z.literal("")),
+  attendances: z.array(attendanceInputSchema).min(1),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type RsvpInput = z.infer<typeof rsvpSchema>;

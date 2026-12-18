@@ -272,6 +272,12 @@ Optional env:
 - Replaces ceremony attendance rows so catering counts and allergy rollups refresh after save.
 - Viewers still see a read-only ceremony list.
 
+## Add household reply (v29)
+
+- Replies tab “Add household” records name, phone, party size, notes, and per-segment attendance without the public invite.
+- Attaches to the event invite; phone uniqueness matches guest RSVP; redirects to People detail after save.
+- Blocked on archived events or when no invite / segments exist.
+
 ## Still later
 
 Payments.
