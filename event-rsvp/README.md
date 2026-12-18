@@ -266,6 +266,12 @@ Optional env:
 - Phone uniqueness is checked per invite so WhatsApp nudges stay pointed at the right guest.
 - Blocked on archived / view-only access.
 
+## Edit guest attendance (v28)
+
+- People detail lets editors set Coming / Maybe / Can’t make it per segment, plus meal preference and allergy note.
+- Replaces ceremony attendance rows so catering counts and allergy rollups refresh after save.
+- Viewers still see a read-only ceremony list.
+
 ## Still later
 
 Payments.

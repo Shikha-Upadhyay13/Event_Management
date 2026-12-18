@@ -96,7 +96,7 @@ export const updateGuestResponseSchema = z.object({
   notes: z.string().trim().max(500).optional().or(z.literal("")),
 });
 
-const attendanceInput = z.object({
+export const attendanceInputSchema = z.object({
   ceremonyId: z.string().cuid(),
   attending: z.enum(["YES", "NO", "MAYBE"]),
   mealPreference: z
@@ -118,7 +118,12 @@ export const rsvpSchema = z.object({
     .or(z.literal("")),
   partySize: z.number().int().min(1).max(30),
   notes: z.string().trim().max(500).optional().or(z.literal("")),
-  attendances: z.array(attendanceInput).min(1),
+  attendances: z.array(attendanceInputSchema).min(1),
+});
+
+export const updateGuestAttendancesSchema = z.object({
+  responseId: z.string().cuid(),
+  attendances: z.array(attendanceInputSchema).min(1),
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;

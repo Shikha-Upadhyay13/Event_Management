@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { EventMemberRole } from "@prisma/client";
 import { auth } from "@/auth";
 import { DeleteGuestResponseButton } from "@/components/host/delete-guest-response-button";
+import { GuestAttendancesForm } from "@/components/host/guest-attendances-form";
 import { GuestContactForm } from "@/components/host/guest-contact-form";
 import { Button } from "@/components/ui/button";
 import { absoluteUrl } from "@/lib/absolute-url";
@@ -46,6 +47,10 @@ export default async function PersonDetailPage({
               coupleNames: true,
               city: true,
               status: true,
+              ceremonies: {
+                select: { id: true, label: true, sortOrder: true },
+                orderBy: { sortOrder: "asc" },
+              },
             },
           },
         },
@@ -121,30 +126,43 @@ export default async function PersonDetailPage({
         />
       ) : null}
 
-      <div>
-        <h2 className="font-[family-name:var(--font-display)] text-xl">
-          Ceremonies
-        </h2>
-        <ul className="mt-3 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-          {response.attendances
-            .slice()
-            .sort((a, b) => a.ceremony.sortOrder - b.ceremony.sortOrder)
-            .map((attendance) => (
-              <li key={attendance.id} className="px-4 py-3 text-sm">
-                <p className="font-medium">{attendance.ceremony.label}</p>
-                <p className="text-[var(--muted)]">
-                  {attendance.attending}
-                  {attendance.attending === "YES" && attendance.mealPreference
-                    ? ` · ${attendance.mealPreference}`
-                    : ""}
-                  {attendance.allergyNote
-                    ? ` · allergy: ${attendance.allergyNote}`
-                    : ""}
-                </p>
-              </li>
-            ))}
-        </ul>
-      </div>
+      {canEdit ? (
+        <GuestAttendancesForm
+          responseId={response.id}
+          ceremonies={event.ceremonies}
+          initialAttendances={response.attendances.map((attendance) => ({
+            ceremonyId: attendance.ceremonyId,
+            attending: attendance.attending,
+            mealPreference: attendance.mealPreference,
+            allergyNote: attendance.allergyNote,
+          }))}
+        />
+      ) : (
+        <div>
+          <h2 className="font-[family-name:var(--font-display)] text-xl">
+            Ceremonies
+          </h2>
+          <ul className="mt-3 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            {response.attendances
+              .slice()
+              .sort((a, b) => a.ceremony.sortOrder - b.ceremony.sortOrder)
+              .map((attendance) => (
+                <li key={attendance.id} className="px-4 py-3 text-sm">
+                  <p className="font-medium">{attendance.ceremony.label}</p>
+                  <p className="text-[var(--muted)]">
+                    {attendance.attending}
+                    {attendance.attending === "YES" && attendance.mealPreference
+                      ? ` · ${attendance.mealPreference}`
+                      : ""}
+                    {attendance.allergyNote
+                      ? ` · allergy: ${attendance.allergyNote}`
+                      : ""}
+                  </p>
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-start gap-3">
         {whatsappHref ? (

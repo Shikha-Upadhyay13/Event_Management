@@ -95,6 +95,7 @@ Host browses curated vendors (and later: match by counts & budget)
 26. **v25 — Maybe chase** — Replies attendance filter plus bulk check-in list / sequential WhatsApp nudge *(shipped)*
 27. **v26 — Delete guest reply** — editors remove test/wrong household RSVPs from Replies or People *(shipped)*
 28. **v27 — Edit guest contact** — editors update household name, phone, party size, and notes on People *(shipped)*
+29. **v28 — Edit guest attendance** — editors fix yes/maybe/no, meals, and allergy notes on People *(shipped)*
 
 ---
 
