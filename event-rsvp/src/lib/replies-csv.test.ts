@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { repliesToCsv } from "./replies-csv";
+import { parseRepliesCsv, repliesToCsv } from "./replies-csv";
 
 describe("repliesToCsv", () => {
   it("exports a header and one row per attendance", () => {
@@ -51,5 +51,66 @@ describe("repliesToCsv", () => {
     const lines = csv.split("\n");
     assert.equal(lines.length, 2);
     assert.match(lines[1]!, /^Rohan,,1,,/);
+  });
+});
+
+describe("parseRepliesCsv", () => {
+  it("round-trips exported households including quoted fields", () => {
+    const csv = repliesToCsv([
+      {
+        respondentName: "Ananya, host",
+        phone: "+91 98765 43210",
+        partySize: 3,
+        notes: 'Needs "aisle" seat',
+        updatedAt: "2026-12-14T10:00:00.000Z",
+        attendances: [
+          {
+            ceremonyLabel: "Haldi",
+            attending: "YES",
+            mealPreference: "VEG",
+            allergyNote: null,
+          },
+          {
+            ceremonyLabel: "Reception",
+            attending: "MAYBE",
+            mealPreference: null,
+            allergyNote: "Nuts",
+          },
+        ],
+      },
+    ]);
+
+    const parsed = parseRepliesCsv(csv);
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.households.length, 1);
+    assert.equal(parsed.households[0]!.respondentName, "Ananya, host");
+    assert.equal(parsed.households[0]!.phone, "+91 98765 43210");
+    assert.equal(parsed.households[0]!.notes, 'Needs "aisle" seat');
+    assert.equal(parsed.households[0]!.attendances.length, 2);
+    assert.equal(parsed.households[0]!.attendances[0]!.mealPreference, "VEG");
+    assert.equal(parsed.households[0]!.attendances[1]!.attending, "MAYBE");
+  });
+
+  it("groups rows by phone and rejects Coming without a meal", () => {
+    const missingMeal = parseRepliesCsv(
+      [
+        "Name,Phone,Party size,Notes,Updated at,Ceremony,Attending,Meal,Allergy note",
+        "Priya,+9198,2,,2026-12-14T10:00:00.000Z,Haldi,YES,,",
+      ].join("\n"),
+    );
+    assert.equal(missingMeal.ok, false);
+
+    const grouped = parseRepliesCsv(
+      [
+        "Name,Phone,Party size,Notes,Updated at,Ceremony,Attending,Meal,Allergy note",
+        "Priya,+919876543210,2,,2026-12-14T10:00:00.000Z,Haldi,YES,VEG,",
+        "Priya,+919876543210,2,,2026-12-14T10:00:00.000Z,Reception,NO,,",
+      ].join("\n"),
+    );
+    assert.equal(grouped.ok, true);
+    if (!grouped.ok) return;
+    assert.equal(grouped.households.length, 1);
+    assert.equal(grouped.households[0]!.attendances.length, 2);
   });
 });

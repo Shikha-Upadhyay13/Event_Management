@@ -97,6 +97,7 @@ Host browses curated vendors (and later: match by counts & budget)
 28. **v27 — Edit guest contact** — editors update household name, phone, party size, and notes on People *(shipped)*
 29. **v28 — Edit guest attendance** — editors fix yes/maybe/no, meals, and allergy notes on People *(shipped)*
 30. **v29 — Add household reply** — editors record offline RSVPs from Replies without the public invite *(shipped)*
+31. **v30 — Guest-list CSV import** — editors upload the guest-list export to create or update households *(shipped)*
 
 ---
 

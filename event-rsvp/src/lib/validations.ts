@@ -141,5 +141,10 @@ export const createGuestResponseSchema = z.object({
   attendances: z.array(attendanceInputSchema).min(1),
 });
 
+export const importGuestResponsesSchema = z.object({
+  eventId: z.string().cuid(),
+  csv: z.string().min(1).max(400_000),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type RsvpInput = z.infer<typeof rsvpSchema>;

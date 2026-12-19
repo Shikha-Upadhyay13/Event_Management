@@ -6,9 +6,11 @@ import { auth } from "@/auth";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { assertEventEditor } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
+import { parseRepliesCsv } from "@/lib/replies-csv";
 import {
   createGuestResponseSchema,
   guestResponseIdSchema,
+  importGuestResponsesSchema,
   updateGuestAttendancesSchema,
   updateGuestResponseSchema,
 } from "@/lib/validations";
@@ -18,6 +20,8 @@ type ActionState = {
   ok?: boolean;
   message?: string;
   responseId?: string;
+  created?: number;
+  updated?: number;
 } | null;
 
 async function requireUserId() {
@@ -130,6 +134,188 @@ export async function createGuestResponseAction(
   } catch (error) {
     return {
       error: friendlyDbError(error, "Could not add household reply. Try again."),
+    };
+  }
+}
+
+export async function importGuestResponsesAction(
+  input: unknown,
+): Promise<ActionState> {
+  try {
+    const userId = await requireUserId();
+    const parsed = importGuestResponsesSchema.safeParse(input);
+    if (!parsed.success) {
+      return { error: "Choose a guest-list CSV to import." };
+    }
+
+    await assertEventEditor(parsed.data.eventId, userId);
+
+    const event = await withDbRetry(() =>
+      prisma.event.findUnique({
+        where: { id: parsed.data.eventId },
+        select: {
+          id: true,
+          status: true,
+          invite: { select: { id: true } },
+          ceremonies: {
+            select: { id: true, label: true },
+            orderBy: { sortOrder: "asc" },
+          },
+        },
+      }),
+    );
+
+    if (!event) {
+      return { error: "Event not found." };
+    }
+    if (event.status === "ARCHIVED") {
+      return { error: "Restore the event before importing replies." };
+    }
+    if (!event.invite) {
+      return { error: "Create an invite for this event first." };
+    }
+    if (event.ceremonies.length === 0) {
+      return { error: "Add at least one segment before importing replies." };
+    }
+
+    const parsedCsv = parseRepliesCsv(parsed.data.csv);
+    if (!parsedCsv.ok) {
+      return { error: parsedCsv.error };
+    }
+
+    const ceremonyByLabel = new Map(
+      event.ceremonies.map((ceremony) => [
+        ceremony.label.trim().toLowerCase(),
+        ceremony.id,
+      ]),
+    );
+
+    type Prepared = {
+      respondentName: string;
+      phone: string | null;
+      partySize: number;
+      notes: string | null;
+      attendances: Array<{
+        ceremonyId: string;
+        attending: "YES" | "NO" | "MAYBE";
+        mealPreference: "VEG" | "NON_VEG" | "JAIN" | "CHILD" | "OTHER" | null;
+        allergyNote: string | null;
+      }>;
+    };
+
+    const prepared: Prepared[] = [];
+    for (const household of parsedCsv.households) {
+      const attendances: Prepared["attendances"] = [];
+      for (const attendance of household.attendances) {
+        const ceremonyId = ceremonyByLabel.get(
+          attendance.ceremonyLabel.trim().toLowerCase(),
+        );
+        if (!ceremonyId) {
+          return {
+            error: `Unknown ceremony “${attendance.ceremonyLabel}” for ${household.respondentName}.`,
+          };
+        }
+        attendances.push({
+          ceremonyId,
+          attending: attendance.attending,
+          mealPreference: attendance.mealPreference,
+          allergyNote: attendance.allergyNote,
+        });
+      }
+
+      const seen = new Set(attendances.map((row) => row.ceremonyId));
+      for (const ceremony of event.ceremonies) {
+        if (!seen.has(ceremony.id)) {
+          attendances.push({
+            ceremonyId: ceremony.id,
+            attending: "MAYBE",
+            mealPreference: null,
+            allergyNote: null,
+          });
+        }
+      }
+
+      prepared.push({
+        respondentName: household.respondentName,
+        phone: household.phone,
+        partySize: household.partySize,
+        notes: household.notes,
+        attendances,
+      });
+    }
+
+    const result = await withDbRetry(() =>
+      prisma.$transaction(async (tx) => {
+        let created = 0;
+        let updated = 0;
+
+        for (const household of prepared) {
+          const existing = household.phone
+            ? await tx.guestResponse.findFirst({
+                where: { inviteId: event.invite!.id, phone: household.phone },
+                select: { id: true },
+              })
+            : null;
+
+          if (existing) {
+            await tx.ceremonyAttendance.deleteMany({
+              where: { guestResponseId: existing.id },
+            });
+            await tx.guestResponse.update({
+              where: { id: existing.id },
+              data: {
+                respondentName: household.respondentName,
+                partySize: household.partySize,
+                notes: household.notes,
+                attendances: {
+                  create: household.attendances.map((attendance) => ({
+                    ceremonyId: attendance.ceremonyId,
+                    attending: attendance.attending,
+                    mealPreference: attendance.mealPreference,
+                    allergyNote: attendance.allergyNote,
+                  })),
+                },
+              },
+            });
+            updated += 1;
+            continue;
+          }
+
+          await tx.guestResponse.create({
+            data: {
+              inviteId: event.invite!.id,
+              respondentName: household.respondentName,
+              phone: household.phone,
+              partySize: household.partySize,
+              notes: household.notes,
+              attendances: {
+                create: household.attendances.map((attendance) => ({
+                  ceremonyId: attendance.ceremonyId,
+                  attending: attendance.attending,
+                  mealPreference: attendance.mealPreference,
+                  allergyNote: attendance.allergyNote,
+                })),
+              },
+            },
+          });
+          created += 1;
+        }
+
+        return { created, updated };
+      }),
+    );
+
+    revalidatePath(`/events/${event.id}`);
+    revalidatePath("/people");
+    return {
+      ok: true,
+      created: result.created,
+      updated: result.updated,
+      message: `Imported ${result.created} new and updated ${result.updated} existing household${result.created + result.updated === 1 ? "" : "s"}.`,
+    };
+  } catch (error) {
+    return {
+      error: friendlyDbError(error, "Could not import guest list. Try again."),
     };
   }
 }

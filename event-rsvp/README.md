@@ -278,6 +278,12 @@ Optional env:
 - Attaches to the event invite; phone uniqueness matches guest RSVP; redirects to People detail after save.
 - Blocked on archived events or when no invite / segments exist.
 
+## Guest-list CSV import (v30)
+
+- Replies tab imports the same guest-list CSV that Download CSV produces.
+- Groups rows into households; matching phones update existing replies; missing segments default to Maybe.
+- Coming rows need a meal; unknown ceremony labels are rejected.
+
 ## Still later
 
 Payments.

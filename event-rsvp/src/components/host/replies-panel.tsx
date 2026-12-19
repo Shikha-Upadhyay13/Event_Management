@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { AddHouseholdForm } from "@/components/host/add-household-form";
 import { DeleteGuestResponseButton } from "@/components/host/delete-guest-response-button";
+import { ImportRepliesCsv } from "@/components/host/import-replies-csv";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
@@ -170,7 +171,10 @@ export function RepliesPanel({
       />
 
       {canEdit ? (
-        <AddHouseholdForm eventId={eventId} ceremonies={ceremonies} />
+        <>
+          <AddHouseholdForm eventId={eventId} ceremonies={ceremonies} />
+          <ImportRepliesCsv eventId={eventId} />
+        </>
       ) : null}
 
       {responses.length === 0 ? (
