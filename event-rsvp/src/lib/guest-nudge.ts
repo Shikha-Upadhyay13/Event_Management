@@ -52,6 +52,24 @@ export function responseMatchesAttendanceFilter(
   return attendances.some((attendance) => attendance.attending === filter);
 }
 
+/** Match Replies search by household name or phone digits. */
+export function responseMatchesQuery(
+  response: { respondentName: string; phone: string | null | undefined },
+  query: string,
+): boolean {
+  const q = query.trim();
+  if (!q) return true;
+
+  if (response.respondentName.toLowerCase().includes(q.toLowerCase())) {
+    return true;
+  }
+
+  const queryDigits = toWhatsAppDigits(q);
+  if (!queryDigits) return false;
+  const phoneDigits = response.phone ? toWhatsAppDigits(response.phone) : "";
+  return phoneDigits.includes(queryDigits);
+}
+
 export function responsesWithNudgePhone<
   T extends { phone: string | null | undefined },
 >(responses: T[]): T[] {

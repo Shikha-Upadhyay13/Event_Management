@@ -8,11 +8,13 @@ import { ImportRepliesCsv } from "@/components/host/import-replies-csv";
 import { ReplyDigestBar } from "@/components/host/reply-digest-bar";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
+import { Input } from "@/components/ui/input";
 import {
   ATTENDANCE_FILTERS,
   buildBulkNudgeListText,
   guestWhatsAppNudgeHref,
   responseMatchesAttendanceFilter,
+  responseMatchesQuery,
   responsesWithNudgePhone,
   type AttendanceFilter,
 } from "@/lib/guest-nudge";
@@ -60,6 +62,7 @@ export function RepliesPanel({
   canEdit?: boolean;
 }) {
   const [filter, setFilter] = useState<AttendanceFilter>("ALL");
+  const [query, setQuery] = useState("");
   const [nudgeIndex, setNudgeIndex] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [tone, setTone] = useState<"success" | "error">("success");
@@ -67,10 +70,12 @@ export function RepliesPanel({
 
   const filtered = useMemo(
     () =>
-      responses.filter((response) =>
-        responseMatchesAttendanceFilter(response.attendances, filter),
+      responses.filter(
+        (response) =>
+          responseMatchesAttendanceFilter(response.attendances, filter) &&
+          responseMatchesQuery(response, query),
       ),
-    [responses, filter],
+    [responses, filter, query],
   );
 
   const nudgeable = useMemo(
@@ -83,6 +88,12 @@ export function RepliesPanel({
 
   function selectFilter(next: AttendanceFilter) {
     setFilter(next);
+    setNudgeIndex(0);
+    setMessage(null);
+  }
+
+  function updateQuery(next: string) {
+    setQuery(next);
     setNudgeIndex(0);
     setMessage(null);
   }
@@ -185,6 +196,17 @@ export function RepliesPanel({
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-[14rem] flex-1 sm:max-w-xs">
+              <label htmlFor="replies-q" className="sr-only">
+                Search name or phone
+              </label>
+              <Input
+                id="replies-q"
+                value={query}
+                onChange={(event) => updateQuery(event.target.value)}
+                placeholder="Priya or 98…"
+              />
+            </div>
             <div className="gc-tab-track w-full max-w-md sm:w-auto">
               {ATTENDANCE_FILTERS.map((item) => (
                 <button
@@ -229,6 +251,7 @@ export function RepliesPanel({
           <p className="text-sm text-[var(--muted)]">
             Showing {filtered.length} of {responses.length}
             {filter === "ALL" ? "" : ` · ${filterLabel.toLowerCase()} on any segment`}
+            {query.trim() ? ` · search “${query.trim()}”` : ""}
             {nudgeable.length > 0
               ? ` · ${nudgeable.length} with phone`
               : filtered.length > 0
@@ -239,7 +262,9 @@ export function RepliesPanel({
 
           {filtered.length === 0 ? (
             <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
-              No households match this attendance filter.
+              {query.trim()
+                ? "No households match this search and filter."
+                : "No households match this attendance filter."}
             </p>
           ) : (
             <ul className="gc-panel divide-y divide-[var(--border)] overflow-hidden">
@@ -266,6 +291,7 @@ export function RepliesPanel({
                         <span className="text-[var(--muted)]">
                           {response.partySize}{" "}
                           {response.partySize === 1 ? "person" : "people"}
+                          {response.phone ? ` · ${response.phone}` : ""}
                         </span>
                         {nudgeHref ? (
                           <a

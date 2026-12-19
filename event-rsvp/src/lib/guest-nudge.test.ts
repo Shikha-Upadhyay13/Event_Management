@@ -5,6 +5,7 @@ import {
   guestNudgeMessage,
   guestWhatsAppNudgeHref,
   responseMatchesAttendanceFilter,
+  responseMatchesQuery,
   responsesWithNudgePhone,
 } from "./guest-nudge";
 
@@ -68,6 +69,29 @@ describe("responseMatchesAttendanceFilter", () => {
     assert.equal(responseMatchesAttendanceFilter(attendances, "MAYBE"), true);
     assert.equal(responseMatchesAttendanceFilter(attendances, "YES"), true);
     assert.equal(responseMatchesAttendanceFilter(attendances, "NO"), false);
+  });
+});
+
+describe("responseMatchesQuery", () => {
+  const response = {
+    respondentName: "Priya Sharma",
+    phone: "+91 98765 43210",
+  };
+
+  it("matches empty query", () => {
+    assert.equal(responseMatchesQuery(response, "  "), true);
+  });
+
+  it("matches name case-insensitively", () => {
+    assert.equal(responseMatchesQuery(response, "priya"), true);
+    assert.equal(responseMatchesQuery(response, "SHARMA"), true);
+    assert.equal(responseMatchesQuery(response, "Aman"), false);
+  });
+
+  it("matches phone digits ignoring formatting", () => {
+    assert.equal(responseMatchesQuery(response, "98765"), true);
+    assert.equal(responseMatchesQuery(response, "91 98765"), true);
+    assert.equal(responseMatchesQuery(response, "11111"), false);
   });
 });
 

@@ -284,6 +284,11 @@ Optional env:
 - Groups rows into households; matching phones update existing replies; missing segments default to Maybe.
 - Coming rows need a meal; unknown ceremony labels are rejected.
 
+## Replies search (v31)
+
+- Replies tab searches household name or phone digits, composed with Yes / Maybe / No chips.
+- Phone is shown on each row so a match is visible; nudge and copy-list actions use the filtered set.
+
 ## Still later
 
 Payments.
