@@ -96,6 +96,8 @@ export async function buildHostContext(userId: string) {
         nonVeg: s.meals.NON_VEG,
         jain: s.meals.JAIN,
         child: s.meals.CHILD,
+        other: s.meals.OTHER,
+        unspecified: s.meals.UNSPECIFIED,
         guarantee: s.recommendedGuarantee,
       })),
       vendorMatch,

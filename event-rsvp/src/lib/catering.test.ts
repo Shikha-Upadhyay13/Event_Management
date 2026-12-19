@@ -128,11 +128,11 @@ describe("collectAllergyNotes", () => {
         maybeGuests: 0,
         declinedGuests: 0,
         meals: {
-          VEG: 4,
+          VEG: 3,
           NON_VEG: 0,
           JAIN: 0,
           CHILD: 0,
-          OTHER: 0,
+          OTHER: 1,
           UNSPECIFIED: 0,
         },
         recommendedGuarantee: 5,
@@ -162,6 +162,8 @@ describe("collectAllergyNotes", () => {
       allergies,
     });
     assert.match(text, /Catering sheet — Ananya & Rohan/);
+    assert.match(text, /Other 1/);
+    assert.match(text, /Unspecified 0/);
     assert.match(text, /Allergies \/ dietary notes/);
     assert.match(text, /Reception · Priya \(4\): Nuts/);
   });

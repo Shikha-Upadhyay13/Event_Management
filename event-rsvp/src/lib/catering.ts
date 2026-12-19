@@ -203,7 +203,7 @@ export function buildCateringShareText(input: {
       `${summary.label}: ${summary.confirmedGuests} confirmed · guarantee ${summary.recommendedGuarantee} (buffer ${summary.bufferPercent}%)`,
     );
     lines.push(
-      `  Veg ${summary.meals.VEG} · Non-veg ${summary.meals.NON_VEG} · Jain ${summary.meals.JAIN} · Child ${summary.meals.CHILD} · Maybe ${summary.maybeGuests}`,
+      `  Veg ${summary.meals.VEG} · Non-veg ${summary.meals.NON_VEG} · Jain ${summary.meals.JAIN} · Child ${summary.meals.CHILD} · Other ${summary.meals.OTHER} · Unspecified ${summary.meals.UNSPECIFIED} · Maybe ${summary.maybeGuests}`,
     );
   }
 

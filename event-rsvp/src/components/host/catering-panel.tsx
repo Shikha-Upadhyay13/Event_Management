@@ -149,6 +149,8 @@ export function CateringPanel({
               <th className="px-4 py-3 font-medium">Non-veg</th>
               <th className="px-4 py-3 font-medium">Jain</th>
               <th className="px-4 py-3 font-medium">Child</th>
+              <th className="px-4 py-3 font-medium">Other</th>
+              <th className="px-4 py-3 font-medium">Unspecified</th>
               <th className="px-4 py-3 font-medium">Maybe</th>
               <th className="px-4 py-3 font-medium">Guarantee</th>
             </tr>
@@ -162,6 +164,8 @@ export function CateringPanel({
                 <td className="px-4 py-3">{row.meals.NON_VEG}</td>
                 <td className="px-4 py-3">{row.meals.JAIN}</td>
                 <td className="px-4 py-3">{row.meals.CHILD}</td>
+                <td className="px-4 py-3">{row.meals.OTHER}</td>
+                <td className="px-4 py-3">{row.meals.UNSPECIFIED}</td>
                 <td className="px-4 py-3">{row.maybeGuests}</td>
                 <td className="px-4 py-3 font-semibold text-[var(--accent)]">
                   {row.recommendedGuarantee}

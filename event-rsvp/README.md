@@ -289,6 +289,11 @@ Optional env:
 - Replies tab searches household name or phone digits, composed with Yes / Maybe / No chips.
 - Phone is shown on each row so a match is visible; nudge and copy-list actions use the filtered set.
 
+## Other plates (v32)
+
+- Catering table and Copy / WhatsApp sheet include Other and Unspecified meal counts alongside Veg / Non-veg / Jain / Child.
+- Vendor match meal mix and assistant catering context include the same Other / Unspecified totals.
+
 ## Still later
 
 Payments.

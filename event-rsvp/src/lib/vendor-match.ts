@@ -7,6 +7,8 @@ export type MatchMealMix = {
   nonVeg: number;
   jain: number;
   child: number;
+  other: number;
+  unspecified: number;
 };
 
 export type EventMatchProfile = {
@@ -53,7 +55,14 @@ export function buildEventMatchProfile(input: {
 }): EventMatchProfile {
   let peakGuarantee = 0;
   let peakCeremonyLabel: string | null = null;
-  const mealMix: MatchMealMix = { veg: 0, nonVeg: 0, jain: 0, child: 0 };
+  const mealMix: MatchMealMix = {
+    veg: 0,
+    nonVeg: 0,
+    jain: 0,
+    child: 0,
+    other: 0,
+    unspecified: 0,
+  };
 
   for (const summary of input.summaries) {
     if (summary.recommendedGuarantee >= peakGuarantee) {
@@ -64,6 +73,8 @@ export function buildEventMatchProfile(input: {
     mealMix.nonVeg += summary.meals.NON_VEG;
     mealMix.jain += summary.meals.JAIN;
     mealMix.child += summary.meals.CHILD;
+    mealMix.other += summary.meals.OTHER;
+    mealMix.unspecified += summary.meals.UNSPECIFIED;
   }
 
   return {
@@ -132,7 +143,10 @@ function cateringFit(
   const vegShare =
     profile.mealMix.veg + profile.mealMix.jain + profile.mealMix.child;
   const totalMeals =
-    vegShare + profile.mealMix.nonVeg || profile.peakGuarantee;
+    vegShare +
+      profile.mealMix.nonVeg +
+      profile.mealMix.other +
+      profile.mealMix.unspecified || profile.peakGuarantee;
   const vegRatio = vegShare / Math.max(totalMeals, 1);
 
   let score = 18;

@@ -99,6 +99,7 @@ Host browses curated vendors (and later: match by counts & budget)
 30. **v29 — Add household reply** — editors record offline RSVPs from Replies without the public invite *(shipped)*
 31. **v30 — Guest-list CSV import** — editors upload the guest-list export to create or update households *(shipped)*
 32. **v31 — Replies search** — filter households on Replies by name or phone, with attendance chips *(shipped)*
+33. **v32 — Other plates** — catering sheet, copy/WhatsApp, and vendor match show Other / Unspecified meals *(shipped)*
 
 ---
 

@@ -222,7 +222,11 @@ export default async function VendorMatchPage({
                   Meal mix from RSVPs: veg {result.profile.mealMix.veg} ·
                   non-veg {result.profile.mealMix.nonVeg} · Jain{" "}
                   {result.profile.mealMix.jain} · child{" "}
-                  {result.profile.mealMix.child}
+                  {result.profile.mealMix.child} · other{" "}
+                  {result.profile.mealMix.other}
+                  {result.profile.mealMix.unspecified > 0
+                    ? ` · unspecified ${result.profile.mealMix.unspecified}`
+                    : ""}
                 </p>
               </div>
 
