@@ -294,6 +294,12 @@ Optional env:
 - Catering table and Copy / WhatsApp sheet include Other and Unspecified meal counts alongside Veg / Non-veg / Jain / Child.
 - Vendor match meal mix and assistant catering context include the same Other / Unspecified totals.
 
+## Multi-day events (v33)
+
+- Optional **End date** on create and in Event details (editors); validated so it cannot precede the start, and requires a start date.
+- Dashboard cards, the event header, and the read-only details view show ranges like `14–18 Dec 2026`.
+- Assistant context includes `endsOn`.
+
 ## Still later
 
 Payments.

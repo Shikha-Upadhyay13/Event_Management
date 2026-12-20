@@ -15,6 +15,7 @@ import {
   defaultPosterTheme,
 } from "@/lib/ceremonies";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
+import { parseDateInput, validateEventDateRange } from "@/lib/event-dates";
 import {
   assertEventEditor,
   assertEventOwner,
@@ -55,6 +56,7 @@ export async function createEventAction(
       coupleNames: formData.get("coupleNames") || "",
       city: formData.get("city") || "",
       startsOn: formData.get("startsOn") || "",
+      endsOn: formData.get("endsOn") || "",
       includeDefaults: formData.get("includeDefaults") !== "false",
     });
 
@@ -63,7 +65,12 @@ export async function createEventAction(
     }
 
     const data = parsed.data;
-    const startsOn = data.startsOn ? new Date(data.startsOn) : null;
+    const startsOn = parseDateInput(data.startsOn);
+    const endsOn = parseDateInput(data.endsOn);
+    const rangeError = validateEventDateRange(startsOn, endsOn);
+    if (rangeError) {
+      return { error: rangeError };
+    }
     const ceremonies = defaultCeremoniesForEventType(data.eventType);
 
     const event = await withDbRetry(() =>
@@ -75,6 +82,7 @@ export async function createEventAction(
           coupleNames: data.coupleNames || null,
           city: data.city || null,
           startsOn,
+          endsOn,
           status: EventStatus.ACTIVE,
           ceremonies: data.includeDefaults
             ? {
@@ -141,6 +149,7 @@ export async function updateEventDetailsAction(
       coupleNames: formData.get("coupleNames") || "",
       city: formData.get("city") || "",
       startsOn: formData.get("startsOn") || "",
+      endsOn: formData.get("endsOn") || "",
     });
 
     if (!parsed.success) {
@@ -156,9 +165,12 @@ export async function updateEventDetailsAction(
       return { error: "Restore the event before editing details." };
     }
 
-    const startsOn = parsed.data.startsOn
-      ? new Date(parsed.data.startsOn)
-      : null;
+    const startsOn = parseDateInput(parsed.data.startsOn);
+    const endsOn = parseDateInput(parsed.data.endsOn);
+    const rangeError = validateEventDateRange(startsOn, endsOn);
+    if (rangeError) {
+      return { error: rangeError };
+    }
 
     await withDbRetry(() =>
       prisma.event.update({
@@ -168,6 +180,7 @@ export async function updateEventDetailsAction(
           coupleNames: parsed.data.coupleNames || null,
           city: parsed.data.city || null,
           startsOn,
+          endsOn,
         },
       }),
     );

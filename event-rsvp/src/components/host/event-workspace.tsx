@@ -25,6 +25,7 @@ import type {
 } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { computeDayOfReadiness } from "@/lib/day-of-readiness";
+import { formatEventDateRange } from "@/lib/event-dates";
 import type { TimelineContact, TimelineVendor } from "@/lib/timeline";
 import { VENDOR_CATEGORY_LABELS } from "@/lib/vendors";
 import { cn } from "@/lib/utils";
@@ -99,6 +100,7 @@ export function EventWorkspace({
     coupleNames: string | null;
     city: string | null;
     startsOn: Date | string | null;
+    endsOn?: Date | string | null;
     bufferPercent: number;
     ceremonies: Ceremony[];
     invite: {
@@ -160,13 +162,7 @@ export function EventWorkspace({
     ),
   });
 
-  const eventDate = event.startsOn
-    ? new Date(event.startsOn).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : null;
+  const eventDate = formatEventDateRange(event.startsOn, event.endsOn);
 
   return (
     <div>
@@ -274,6 +270,7 @@ export function EventWorkspace({
             coupleNames={event.coupleNames}
             city={event.city}
             startsOn={event.startsOn}
+            endsOn={event.endsOn}
             editable={editsAllowed}
           />
 

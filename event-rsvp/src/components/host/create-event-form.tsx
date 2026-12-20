@@ -93,6 +93,18 @@ export function CreateEventForm() {
             className="mt-1.5 h-11"
           />
         </div>
+        <div>
+          <Label htmlFor="endsOn">End date (optional)</Label>
+          <Input
+            id="endsOn"
+            name="endsOn"
+            type="date"
+            className="mt-1.5 h-11"
+          />
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            For multi-day events. Leave empty for a single day.
+          </p>
+        </div>
       </div>
 
       <input type="hidden" name="includeDefaults" value="true" />

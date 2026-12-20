@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { EVENT_TYPE_OPTIONS } from "@/lib/ceremonies";
+import { formatEventDateRange } from "@/lib/event-dates";
 
 function toDateInput(value: Date | string | null) {
   if (!value) return "";
@@ -17,17 +18,6 @@ function toDateInput(value: Date | string | null) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function formatEventDate(value: Date | string | null) {
-  if (!value) return null;
-  const date = typeof value === "string" ? new Date(value) : value;
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 export function EventDetailsForm({
   eventId,
   eventType,
@@ -35,6 +25,7 @@ export function EventDetailsForm({
   coupleNames,
   city,
   startsOn,
+  endsOn = null,
   editable,
 }: {
   eventId: string;
@@ -43,6 +34,7 @@ export function EventDetailsForm({
   coupleNames: string | null;
   city: string | null;
   startsOn: Date | string | null;
+  endsOn?: Date | string | null;
   editable: boolean;
 }) {
   const [state, formAction] = useActionState(updateEventDetailsAction, null);
@@ -55,7 +47,7 @@ export function EventDetailsForm({
 
   if (!editable) {
     const subtitle = [coupleNames, city].filter(Boolean).join(" · ");
-    const dateLabel = formatEventDate(startsOn);
+    const dateLabel = formatEventDateRange(startsOn, endsOn);
     return (
       <div className="gc-panel p-5">
         <h2 className="font-[family-name:var(--font-display)] text-xl">
@@ -151,6 +143,16 @@ export function EventDetailsForm({
             name="startsOn"
             type="date"
             defaultValue={toDateInput(startsOn)}
+            className="mt-1.5 h-11"
+          />
+        </div>
+        <div>
+          <Label htmlFor="event-ends-on">End date (optional)</Label>
+          <Input
+            id="event-ends-on"
+            name="endsOn"
+            type="date"
+            defaultValue={toDateInput(endsOn)}
             className="mt-1.5 h-11"
           />
         </div>

@@ -6,6 +6,7 @@ export const createEventSchema = z.object({
   coupleNames: z.string().trim().max(120).optional().or(z.literal("")),
   city: z.string().trim().max(80).optional().or(z.literal("")),
   startsOn: z.string().optional().or(z.literal("")),
+  endsOn: z.string().optional().or(z.literal("")),
   includeDefaults: z.boolean().default(true),
 });
 
@@ -15,6 +16,7 @@ export const updateEventDetailsSchema = z.object({
   coupleNames: z.string().trim().max(120).optional().or(z.literal("")),
   city: z.string().trim().max(80).optional().or(z.literal("")),
   startsOn: z.string().optional().or(z.literal("")),
+  endsOn: z.string().optional().or(z.literal("")),
 });
 
 export const updateInviteSchema = z.object({

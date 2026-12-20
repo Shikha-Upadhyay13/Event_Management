@@ -5,18 +5,10 @@ import { auth } from "@/auth";
 import { DashboardSearch } from "@/components/host/dashboard-search";
 import { Button } from "@/components/ui/button";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
+import { formatEventDateRange } from "@/lib/event-dates";
 import { accessibleEventsWhere } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
-
-function formatEventDate(value: Date | null) {
-  if (!value) return null;
-  return value.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 export default async function DashboardPage({
   searchParams,
@@ -92,7 +84,7 @@ export default async function DashboardPage({
     return (
       <ul className="grid gap-4 sm:grid-cols-2">
         {items.map((event) => {
-          const dateLabel = formatEventDate(event.startsOn);
+          const dateLabel = formatEventDateRange(event.startsOn, event.endsOn);
           const subtitle = [event.coupleNames, event.city]
             .filter(Boolean)
             .join(" · ");

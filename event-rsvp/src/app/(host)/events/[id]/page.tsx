@@ -72,6 +72,7 @@ export default async function EventDetailPage({
         coupleNames: event.coupleNames,
         city: event.city,
         startsOn: event.startsOn,
+        endsOn: event.endsOn,
         bufferPercent: event.bufferPercent,
         ceremonies: event.ceremonies,
         invite: event.invite
