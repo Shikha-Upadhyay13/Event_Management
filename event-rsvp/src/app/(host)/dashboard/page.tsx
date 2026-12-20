@@ -113,7 +113,9 @@ export default async function DashboardPage({
                       "shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] font-semibold tracking-wide uppercase",
                       event.status === EventStatus.ARCHIVED
                         ? "bg-[var(--surface-muted)] text-[var(--muted)]"
-                        : "bg-[var(--accent-soft)] text-[var(--accent-hover)]",
+                        : event.status === EventStatus.DRAFT
+                          ? "border border-dashed border-[var(--border-strong)] text-[var(--muted)]"
+                          : "bg-[var(--accent-soft)] text-[var(--accent-hover)]",
                     )}
                   >
                     {event.status.toLowerCase()}

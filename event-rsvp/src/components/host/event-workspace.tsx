@@ -7,6 +7,7 @@ import { CateringPanel } from "@/components/host/catering-panel";
 import { DayOfReadinessCard } from "@/components/host/day-of-readiness-card";
 import { EventArchiveControls } from "@/components/host/event-archive-controls";
 import { EventDetailsForm } from "@/components/host/event-details-form";
+import { EventPublishControls } from "@/components/host/event-publish-controls";
 import {
   EventVendorsPanel,
   type EventVendorPin,
@@ -129,6 +130,7 @@ export function EventWorkspace({
 }) {
   const [tab, setTab] = useState<Tab>("overview");
   const archived = event.status === "ARCHIVED";
+  const draft = event.status === "DRAFT";
   const editsAllowed = canEdit && !archived;
   const timelineVendors: TimelineVendor[] = vendorPins.map((pin) => ({
     id: pin.id,
@@ -196,6 +198,11 @@ export function EventWorkspace({
               View only
             </span>
           ) : null}
+          {draft ? (
+            <span className="rounded-full border border-dashed border-[var(--border-strong)] px-2.5 py-1 text-xs font-semibold tracking-wide text-[var(--muted)] uppercase">
+              Draft
+            </span>
+          ) : null}
         </div>
         <p className="relative mt-2 text-[var(--muted)]">
           {[event.coupleNames, event.city, eventDate]
@@ -207,7 +214,16 @@ export function EventWorkspace({
         </p>
       </div>
 
-      {inviteUrl && !archived ? (
+      {draft ? (
+        <div className="mb-6 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-sm text-[var(--muted)]">
+          This event is a draft. The guest link is closed
+          {editsAllowed
+            ? " — publish it from Overview when you are ready."
+            : " until the host publishes it."}
+        </div>
+      ) : null}
+
+      {inviteUrl && !archived && !draft ? (
         <ShareInviteBar
           title={event.title}
           inviteUrl={inviteUrl}
@@ -357,6 +373,10 @@ export function EventWorkspace({
                 />
               </div>
             </div>
+          ) : null}
+
+          {editsAllowed ? (
+            <EventPublishControls eventId={event.id} draft={draft} />
           ) : null}
 
           {canManageTeam ? (

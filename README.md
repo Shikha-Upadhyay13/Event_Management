@@ -101,6 +101,7 @@ Host browses curated vendors (and later: match by counts & budget)
 32. **v31 — Replies search** — filter households on Replies by name or phone, with attendance chips *(shipped)*
 33. **v32 — Other plates** — catering sheet, copy/WhatsApp, and vendor match show Other / Unspecified meals *(shipped)*
 34. **v33 — Multi-day events** — optional end date on create/edit with range display *(shipped)*
+35. **v34 — Draft events** — save as draft, publish / move to draft, guest link tied to status *(shipped)*
 
 ---
 

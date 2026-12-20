@@ -109,6 +109,23 @@ export function CreateEventForm() {
 
       <input type="hidden" name="includeDefaults" value="true" />
 
+      <label className="flex cursor-pointer items-start gap-3 text-sm">
+        <input
+          type="checkbox"
+          name="saveAsDraft"
+          value="true"
+          className="mt-1 h-4 w-4 accent-[var(--accent)]"
+        />
+        <span>
+          <span className="font-medium text-[var(--foreground)]">
+            Save as draft
+          </span>
+          <span className="block text-[var(--muted)]">
+            Keep the guest link closed until you publish.
+          </span>
+        </span>
+      </label>
+
       <div className="space-y-4 border-t border-[var(--border)] pt-6">
         <p className="text-sm text-[var(--muted)]">{option.segmentsBlurb}</p>
         {state?.error && <FormMessage message={state.error} tone="error" />}

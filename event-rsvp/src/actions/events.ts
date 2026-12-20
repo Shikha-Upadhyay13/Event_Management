@@ -17,6 +17,11 @@ import {
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { parseDateInput, validateEventDateRange } from "@/lib/event-dates";
 import {
+  canPublish,
+  canUnpublish,
+  inviteOpenForStatus,
+} from "@/lib/event-status";
+import {
   assertEventEditor,
   assertEventOwner,
   requireEventAccess,
@@ -72,6 +77,10 @@ export async function createEventAction(
       return { error: rangeError };
     }
     const ceremonies = defaultCeremoniesForEventType(data.eventType);
+    const status =
+      formData.get("saveAsDraft") === "true"
+        ? EventStatus.DRAFT
+        : EventStatus.ACTIVE;
 
     const event = await withDbRetry(() =>
       prisma.event.create({
@@ -83,7 +92,7 @@ export async function createEventAction(
           city: data.city || null,
           startsOn,
           endsOn,
-          status: EventStatus.ACTIVE,
+          status,
           ceremonies: data.includeDefaults
             ? {
                 create: ceremonies.map((c) => ({
@@ -102,7 +111,7 @@ export async function createEventAction(
                 peopleNames: data.coupleNames,
               }),
               posterTheme: defaultPosterTheme(data.eventType),
-              isActive: true,
+              isActive: inviteOpenForStatus(status),
             },
           },
           members: {
@@ -505,5 +514,79 @@ export async function unarchiveEventAction(
         "Could not restore the event. Try again.",
       ),
     };
+  }
+}
+
+async function setEventPublished(formData: FormData, publish: boolean) {
+  const userId = await requireUserId();
+  const parsed = eventIdSchema.safeParse({
+    eventId: formData.get("eventId"),
+  });
+  if (!parsed.success) {
+    return { error: "Missing event." };
+  }
+
+  const access = await requireEventAccess(
+    parsed.data.eventId,
+    userId,
+    EventMemberRole.EDITOR,
+  );
+  const current = access.event.status;
+  if (current === EventStatus.ARCHIVED) {
+    return { error: "Restore the event first." };
+  }
+  if (publish ? !canPublish(current) : !canUnpublish(current)) {
+    return { ok: true };
+  }
+
+  const next = publish ? EventStatus.ACTIVE : EventStatus.DRAFT;
+  await withDbRetry(() =>
+    prisma.$transaction([
+      prisma.event.update({
+        where: { id: parsed.data.eventId },
+        data: { status: next },
+      }),
+      prisma.invite.updateMany({
+        where: { eventId: parsed.data.eventId },
+        data: { isActive: inviteOpenForStatus(next) },
+      }),
+    ]),
+  );
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/events/${parsed.data.eventId}`);
+  revalidatePath(`/events/${parsed.data.eventId}/invite`);
+  return { ok: true };
+}
+
+function publishError(error: unknown, fallback: string): ActionState {
+  if (error instanceof Error && error.message === "Unauthorized") {
+    return { error: "Please sign in again." };
+  }
+  if (error instanceof Error && error.message === "Event not found") {
+    return { error: "You do not have permission to change this event." };
+  }
+  return { error: friendlyDbError(error, fallback) };
+}
+
+export async function publishEventAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    return await setEventPublished(formData, true);
+  } catch (error) {
+    return publishError(error, "Could not publish the event. Try again.");
+  }
+}
+
+export async function unpublishEventAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    return await setEventPublished(formData, false);
+  } catch (error) {
+    return publishError(error, "Could not move the event to draft. Try again.");
   }
 }

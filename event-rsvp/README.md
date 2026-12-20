@@ -300,6 +300,12 @@ Optional env:
 - Dashboard cards, the event header, and the read-only details view show ranges like `14–18 Dec 2026`.
 - Assistant context includes `endsOn`.
 
+## Draft events (v34)
+
+- **Save as draft** on create keeps the guest link closed; the event shows a Draft badge on the dashboard and workspace.
+- Editors can **Publish and open replies** or **Move to draft** from Overview; both toggle the invite together with the status.
+- Opening replies manually in the invite editor is blocked while the event is a draft (or archived). Restoring from archive still returns an event to active.
+
 ## Still later
 
 Payments.

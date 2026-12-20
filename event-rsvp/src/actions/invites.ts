@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { saveInvitePoster } from "@/lib/gemini-poster";
+import { repliesBlockedReason } from "@/lib/event-status";
 import { assertEventEditor, assertEventOwner } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { createPublicToken } from "@/lib/tokens";
@@ -32,6 +33,19 @@ export async function updateInviteAction(formData: FormData) {
     }
 
     await assertEventEditor(parsed.data.eventId, userId);
+
+    if (parsed.data.isActive) {
+      const event = await withDbRetry(() =>
+        prisma.event.findUnique({
+          where: { id: parsed.data.eventId },
+          select: { status: true },
+        }),
+      );
+      const blocked = event ? repliesBlockedReason(event.status) : null;
+      if (blocked) {
+        return { error: blocked };
+      }
+    }
 
     await withDbRetry(() =>
       prisma.invite.update({
