@@ -27,6 +27,7 @@ import type {
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { computeDayOfReadiness } from "@/lib/day-of-readiness";
 import { formatEventDateRange } from "@/lib/event-dates";
+import { inviteReplyStatus } from "@/lib/reply-deadline";
 import type { TimelineContact, TimelineVendor } from "@/lib/timeline";
 import { VENDOR_CATEGORY_LABELS } from "@/lib/vendors";
 import { cn } from "@/lib/utils";
@@ -108,6 +109,7 @@ export function EventWorkspace({
       message: string | null;
       posterTheme: string;
       isActive: boolean;
+      replyBy?: Date | string | null;
       publicToken: string;
     } | null;
   };
@@ -131,6 +133,15 @@ export function EventWorkspace({
   const [tab, setTab] = useState<Tab>("overview");
   const archived = event.status === "ARCHIVED";
   const draft = event.status === "DRAFT";
+  const replyStatus = event.invite
+    ? inviteReplyStatus({
+        isActive: event.invite.isActive,
+        replyBy: event.invite.replyBy,
+      })
+    : null;
+  const replyByInput = event.invite?.replyBy
+    ? new Date(event.invite.replyBy).toISOString().slice(0, 10)
+    : "";
   const editsAllowed = canEdit && !archived;
   const timelineVendors: TimelineVendor[] = vendorPins.map((pin) => ({
     id: pin.id,
@@ -274,7 +285,7 @@ export function EventWorkspace({
             <div className="gc-stat p-5">
               <p className="text-sm text-[var(--muted)]">Invite</p>
               <p className="mt-1 text-lg font-semibold text-[var(--accent-hover)]">
-                {event.invite?.isActive ? "Accepting replies" : "Closed"}
+                {replyStatus ? replyStatus.label : "Closed"}
               </p>
             </div>
           </div>
@@ -439,6 +450,7 @@ export function EventWorkspace({
                 message={event.invite.message ?? ""}
                 posterTheme={event.invite.posterTheme}
                 isActive={event.invite.isActive}
+                replyBy={replyByInput}
                 title={event.title}
                 inviteUrl={inviteUrl}
                 posterAiEnabled={posterAiEnabled}
@@ -453,7 +465,7 @@ export function EventWorkspace({
                 </p>
                 <p className="mt-4 text-[var(--muted)]">
                   Theme: {event.invite.posterTheme} ·{" "}
-                  {event.invite.isActive ? "Accepting replies" : "Closed"}
+                  {replyStatus?.label ?? "Closed"}
                 </p>
                 <p className="mt-2 text-xs text-[var(--muted)]">
                   {archived

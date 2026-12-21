@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
+import { isReplyDeadlinePassed } from "@/lib/reply-deadline";
 import { rsvpSchema } from "@/lib/validations";
 
 export type LookupRsvpResult =
@@ -35,12 +36,15 @@ export async function lookupRsvpAction(
     const invite = await withDbRetry(() =>
       prisma.invite.findUnique({
         where: { publicToken: token },
-        select: { id: true, isActive: true },
+        select: { id: true, isActive: true, replyBy: true },
       }),
     );
 
     if (!invite || !invite.isActive) {
       return { error: "This invite link is no longer active." };
+    }
+    if (isReplyDeadlinePassed(invite.replyBy)) {
+      return { error: "The reply deadline for this invite has passed." };
     }
 
     const existing = await withDbRetry(() =>
@@ -107,6 +111,9 @@ export async function submitRsvpAction(input: unknown) {
 
     if (!invite || !invite.isActive) {
       return { error: "This invite link is no longer active." };
+    }
+    if (isReplyDeadlinePassed(invite.replyBy)) {
+      return { error: "The reply deadline for this invite has passed." };
     }
 
     const ceremonyIds = new Set(invite.event.ceremonies.map((c) => c.id));

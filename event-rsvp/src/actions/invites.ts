@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { saveInvitePoster } from "@/lib/gemini-poster";
+import { parseDateInput } from "@/lib/event-dates";
 import { repliesBlockedReason } from "@/lib/event-status";
+import { validateReplyBy } from "@/lib/reply-deadline";
 import { assertEventEditor, assertEventOwner } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 import { createPublicToken } from "@/lib/tokens";
@@ -26,6 +28,7 @@ export async function updateInviteAction(formData: FormData) {
       message: formData.get("message") || "",
       posterTheme: formData.get("posterTheme"),
       isActive: formData.get("isActive") === "true",
+      replyBy: formData.get("replyBy") || "",
     });
 
     if (!parsed.success) {
@@ -34,17 +37,22 @@ export async function updateInviteAction(formData: FormData) {
 
     await assertEventEditor(parsed.data.eventId, userId);
 
+    const replyBy = parseDateInput(parsed.data.replyBy);
+    const event = await withDbRetry(() =>
+      prisma.event.findUnique({
+        where: { id: parsed.data.eventId },
+        select: { status: true, startsOn: true },
+      }),
+    );
     if (parsed.data.isActive) {
-      const event = await withDbRetry(() =>
-        prisma.event.findUnique({
-          where: { id: parsed.data.eventId },
-          select: { status: true },
-        }),
-      );
       const blocked = event ? repliesBlockedReason(event.status) : null;
       if (blocked) {
         return { error: blocked };
       }
+    }
+    const replyByError = validateReplyBy(replyBy, event?.startsOn ?? null);
+    if (replyByError) {
+      return { error: replyByError };
     }
 
     await withDbRetry(() =>
@@ -54,6 +62,7 @@ export async function updateInviteAction(formData: FormData) {
           message: parsed.data.message || null,
           posterTheme: parsed.data.posterTheme,
           isActive: parsed.data.isActive ?? true,
+          replyBy,
         },
       }),
     );

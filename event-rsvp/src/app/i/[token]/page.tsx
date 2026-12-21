@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { InvitePoster } from "@/components/guest/invite-poster";
 import { RsvpForm } from "@/components/guest/rsvp-form";
 import { prisma } from "@/lib/prisma";
+import { isReplyDeadlinePassed, replyDeadlineLabel } from "@/lib/reply-deadline";
 import { absoluteUrl } from "@/lib/absolute-url";
 
 async function getInvite(token: string) {
@@ -64,6 +65,9 @@ export default async function PublicInvitePage({
   }
 
   const posterUrl = await absoluteUrl(`/api/og/${token}`);
+  const deadlinePassed = isReplyDeadlinePassed(invite.replyBy);
+  const deadlineLabel = replyDeadlineLabel(invite.replyBy);
+  const repliesOpen = invite.isActive && !deadlinePassed;
 
   return (
     <div className="space-y-6">
@@ -72,11 +76,16 @@ export default async function PublicInvitePage({
         alt={`Invitation for ${invite.event.title}`}
       />
 
-      {!invite.isActive ? (
+      {!repliesOpen ? (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
           <h1 className="font-[family-name:var(--font-display)] text-2xl">
             Replies are closed
           </h1>
+          {invite.isActive && deadlineLabel ? (
+            <p className="mt-2 text-[var(--muted)]">
+              The reply deadline was {deadlineLabel}.
+            </p>
+          ) : null}
           <p className="mt-2 text-[var(--muted)]">
             Please contact the hosts directly if your plans changed.
           </p>
@@ -90,6 +99,11 @@ export default async function PublicInvitePage({
             {invite.message && (
               <p className="mt-2 text-[var(--muted)]">{invite.message}</p>
             )}
+            {deadlineLabel ? (
+              <p className="mt-2 text-sm font-medium text-[var(--accent-hover)]">
+                Please reply by {deadlineLabel}
+              </p>
+            ) : null}
           </div>
           <RsvpForm
             token={token}

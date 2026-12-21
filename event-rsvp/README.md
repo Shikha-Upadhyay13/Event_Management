@@ -306,6 +306,12 @@ Optional env:
 - Editors can **Publish and open replies** or **Move to draft** from Overview; both toggle the invite together with the status.
 - Opening replies manually in the invite editor is blocked while the event is a draft (or archived). Restoring from archive still returns an event to active.
 
+## Reply-by deadline (v35)
+
+- Optional **Reply by** date on the invite (new `Invite.replyBy` column, migration `202612210001_invite_reply_by`).
+- Guests see "Please reply by …"; lookups and submissions close automatically at the end of that day (IST). After it passes the card shows "Replies are closed — the reply deadline was …".
+- Host overview and invite panel show "Accepting replies until …" or "Closed — deadline …". The deadline must not be after the event start. Hosts can still edit households after the deadline.
+
 ## Still later
 
 Payments.

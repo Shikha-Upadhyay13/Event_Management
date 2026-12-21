@@ -190,6 +190,8 @@ model Invite {
   posterImage    Bytes?
   posterMimeType String?
   isActive       Boolean  @default(true)
+  /// Last day (inclusive, IST) guests can reply. Null means no deadline.
+  replyBy        DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   event          Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)

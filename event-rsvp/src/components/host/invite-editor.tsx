@@ -7,6 +7,7 @@ import {
   updateInviteAction,
 } from "@/actions/invites";
 import { FormMessage } from "@/components/ui/form-message";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,6 +25,7 @@ export function InviteEditor({
   message,
   posterTheme,
   isActive,
+  replyBy = "",
   title,
   inviteUrl,
   posterAiEnabled,
@@ -34,6 +36,8 @@ export function InviteEditor({
   message: string;
   posterTheme: string;
   isActive: boolean;
+  /** `yyyy-mm-dd` for the date input, or empty. */
+  replyBy?: string;
   title: string;
   inviteUrl: string;
   posterAiEnabled: boolean;
@@ -163,6 +167,20 @@ export function InviteEditor({
             <option value="true">Accepting replies</option>
             <option value="false">Closed</option>
           </select>
+        </div>
+        <div>
+          <Label htmlFor="replyBy">Reply by (optional)</Label>
+          <Input
+            id="replyBy"
+            name="replyBy"
+            type="date"
+            defaultValue={replyBy}
+            className="mt-1.5 h-10"
+          />
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Replies close automatically at the end of this day (IST). Hosts
+            can still edit households afterwards.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SubmitButton pendingLabel="Saving…">Save invite</SubmitButton>

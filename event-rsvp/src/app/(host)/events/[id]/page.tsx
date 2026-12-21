@@ -80,6 +80,7 @@ export default async function EventDetailPage({
               message: event.invite.message,
               posterTheme: event.invite.posterTheme,
               isActive: event.invite.isActive,
+              replyBy: event.invite.replyBy,
               publicToken: event.invite.publicToken,
             }
           : null,
