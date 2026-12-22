@@ -41,6 +41,7 @@ export const updateCeremonySchema = z.object({
   startsAt: z.string().optional().or(z.literal("")),
   endsAt: z.string().optional().or(z.literal("")),
   hostNotes: z.string().trim().max(400).optional().or(z.literal("")),
+  capacity: z.string().optional().or(z.literal("")),
 });
 
 export const addCeremonySchema = z.object({

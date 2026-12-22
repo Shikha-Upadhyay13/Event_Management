@@ -22,6 +22,7 @@ type Ceremony = {
   startsAt: Date | string | null;
   endsAt: Date | string | null;
   hostNotes: string | null;
+  capacity?: number | null;
   sortOrder: number;
 };
 
@@ -254,7 +255,24 @@ export function CeremonyEditor({
                   className="mt-1.5"
                 />
               </div>
-              <div className="sm:col-span-2 lg:col-span-4">
+              <div>
+                <Label htmlFor={`capacity-${ceremony.id}`}>
+                  Venue capacity
+                </Label>
+                <Input
+                  id={`capacity-${ceremony.id}`}
+                  name="capacity"
+                  type="number"
+                  min={1}
+                  max={20000}
+                  step={1}
+                  inputMode="numeric"
+                  defaultValue={ceremony.capacity ?? ""}
+                  placeholder="Seats (optional)"
+                  className="mt-1.5"
+                />
+              </div>
+              <div className="sm:col-span-2 lg:col-span-3">
                 <Label htmlFor={`notes-${ceremony.id}`}>Host notes</Label>
                 <Textarea
                   id={`notes-${ceremony.id}`}

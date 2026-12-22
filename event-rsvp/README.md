@@ -324,6 +324,12 @@ Optional env:
 - The guest form caps the party-size input, shows "Up to N people per reply", and the server rejects larger submissions so the cap can't be bypassed.
 - Editors can still record or edit any household size from Replies and People; the cap only applies to the public invite.
 
+## Venue capacity (v38)
+
+- Optional **Venue capacity** (seats) per segment in the Ceremonies editor (new `Ceremony.capacity` column, migration `202612220002_ceremony_capacity`).
+- Timeline shows `confirmed / capacity seats` per segment and warns when it is nearly full (≥90% confirmed), could overflow if every maybe says yes, or is over capacity on confirmed guests alone.
+- Copy run-of-day / coordinator brief include `cap N` and any over / maybe-over warning. Duplicate event copies capacities. Guests are never blocked — this is a host-side heads-up only.
+
 ## Still later
 
 Payments.

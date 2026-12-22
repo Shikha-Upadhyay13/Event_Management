@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { capacityStatus } from "@/lib/capacity";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 import {
   buildCoordinatorBriefText,
@@ -154,6 +155,11 @@ export function TimelinePanel({
               const segmentVendors = vendors.filter(
                 (vendor) => vendor.ceremonyId === ceremony.id,
               );
+              const seats = capacityStatus(
+                ceremony.capacity,
+                summary?.confirmedGuests ?? 0,
+                summary?.maybeGuests ?? 0,
+              );
               return (
                 <li key={ceremony.id} className="relative">
                   <span className="absolute top-4 -left-[1.6rem] h-2.5 w-2.5 rounded-full bg-[var(--accent)] ring-4 ring-[var(--background)]" />
@@ -185,6 +191,20 @@ export function TimelinePanel({
                         </div>
                       ) : null}
                     </div>
+                    {seats.label ? (
+                      <p
+                        className={`mt-3 rounded-xl px-3 py-2 text-sm ${
+                          seats.state === "over"
+                            ? "bg-[var(--danger-soft)] text-[var(--danger)]"
+                            : seats.state === "ok"
+                              ? "bg-[var(--surface-muted)] text-[var(--foreground)]"
+                              : "bg-[var(--accent-soft)] text-[var(--accent-hover)]"
+                        }`}
+                      >
+                        <span className="font-medium">{seats.label}</span>
+                        {seats.warning ? ` · ${seats.warning}` : null}
+                      </p>
+                    ) : null}
                     {ceremony.hostNotes ? (
                       <p className="mt-3 rounded-xl bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--foreground)]">
                         {ceremony.hostNotes}

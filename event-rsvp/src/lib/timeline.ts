@@ -1,3 +1,4 @@
+import { capacityStatus } from "@/lib/capacity";
 import type { CeremonyCateringSummary } from "@/lib/catering";
 
 export type TimelineVendor = {
@@ -23,6 +24,7 @@ export type TimelineCeremony = {
   startsAt: Date | string | null;
   endsAt: Date | string | null;
   hostNotes: string | null;
+  capacity?: number | null;
   sortOrder: number;
 };
 
@@ -137,7 +139,16 @@ export function buildRunOfDayText(input: {
       const counts = summary
         ? ` · ${summary.confirmedGuests} yes / ${summary.maybeGuests} maybe`
         : "";
-      lines.push(`• ${time} — ${ceremony.label}${venue}${counts}`);
+      const seats = capacityStatus(
+        ceremony.capacity,
+        summary?.confirmedGuests ?? 0,
+        summary?.maybeGuests ?? 0,
+      );
+      const cap = seats.capacity ? ` · cap ${seats.capacity}` : "";
+      lines.push(`• ${time} — ${ceremony.label}${venue}${counts}${cap}`);
+      if (seats.warning && (seats.state === "over" || seats.state === "maybe_over")) {
+        lines.push(`  Capacity: ${seats.warning}`);
+      }
       if (ceremony.hostNotes) {
         lines.push(`  Note: ${ceremony.hostNotes}`);
       }

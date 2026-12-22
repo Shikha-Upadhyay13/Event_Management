@@ -16,6 +16,7 @@ import {
 } from "@/lib/ceremonies";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { parseDateInput, validateEventDateRange } from "@/lib/event-dates";
+import { parseCapacityInput } from "@/lib/capacity";
 import { duplicateEventTitle } from "@/lib/event-duplicate";
 import {
   canPublish,
@@ -254,10 +255,16 @@ export async function updateCeremonyAction(formData: FormData) {
       startsAt: formData.get("startsAt") || "",
       endsAt: formData.get("endsAt") || "",
       hostNotes: formData.get("hostNotes") || "",
+      capacity: formData.get("capacity") || "",
     });
 
     if (!parsed.success) {
       return { error: "Could not update ceremony." };
+    }
+
+    const capacity = parseCapacityInput(parsed.data.capacity);
+    if (!capacity.ok) {
+      return { error: capacity.error };
     }
 
     await assertEventEditor(parsed.data.eventId, userId);
@@ -273,6 +280,7 @@ export async function updateCeremonyAction(formData: FormData) {
             : null,
           endsAt: parsed.data.endsAt ? new Date(parsed.data.endsAt) : null,
           hostNotes: parsed.data.hostNotes || null,
+          capacity: capacity.value,
         },
       }),
     );
@@ -612,6 +620,7 @@ export async function duplicateEventAction(
               label: c.label,
               venue: c.venue,
               hostNotes: c.hostNotes,
+              capacity: c.capacity,
               sortOrder: c.sortOrder,
             })),
           },

@@ -171,6 +171,8 @@ model Ceremony {
   endsAt      DateTime?
   venue       String?
   hostNotes   String?
+  /// Venue seat capacity for this segment. Null means not set.
+  capacity    Int?
   sortOrder   Int                   @default(0)
   createdAt   DateTime              @default(now())
   updatedAt   DateTime              @updatedAt
