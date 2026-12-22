@@ -312,6 +312,12 @@ Optional env:
 - Guests see "Please reply by …"; lookups and submissions close automatically at the end of that day (IST). After it passes the card shows "Replies are closed — the reply deadline was …".
 - Host overview and invite panel show "Accepting replies until …" or "Closed — deadline …". The deadline must not be after the event start. Hosts can still edit households after the deadline.
 
+## Duplicate event (v36)
+
+- Editors can **Duplicate as draft** from Overview to reuse a plan (e.g. next year's event or a sibling's wedding).
+- Copies title (as "… (copy)"), type, people, city, buffer, segments with venues and host notes, and the invite message and poster; a fresh guest link is generated and kept closed.
+- Does not copy guests, replies, vendor pins, team members, dates, segment times, or the reply-by deadline. The caller becomes the owner of the copy.
+
 ## Still later
 
 Payments.

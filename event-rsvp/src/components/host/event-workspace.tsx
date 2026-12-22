@@ -7,6 +7,7 @@ import { CateringPanel } from "@/components/host/catering-panel";
 import { DayOfReadinessCard } from "@/components/host/day-of-readiness-card";
 import { EventArchiveControls } from "@/components/host/event-archive-controls";
 import { EventDetailsForm } from "@/components/host/event-details-form";
+import { EventDuplicateControls } from "@/components/host/event-duplicate-controls";
 import { EventPublishControls } from "@/components/host/event-publish-controls";
 import {
   EventVendorsPanel,
@@ -389,6 +390,8 @@ export function EventWorkspace({
           {editsAllowed ? (
             <EventPublishControls eventId={event.id} draft={draft} />
           ) : null}
+
+          {canEdit ? <EventDuplicateControls eventId={event.id} /> : null}
 
           {canManageTeam ? (
             <EventArchiveControls eventId={event.id} archived={archived} />

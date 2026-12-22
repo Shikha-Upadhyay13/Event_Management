@@ -16,6 +16,7 @@ import {
 } from "@/lib/ceremonies";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { parseDateInput, validateEventDateRange } from "@/lib/event-dates";
+import { duplicateEventTitle } from "@/lib/event-duplicate";
 import {
   canPublish,
   canUnpublish,
@@ -557,6 +558,103 @@ async function setEventPublished(formData: FormData, publish: boolean) {
   revalidatePath(`/events/${parsed.data.eventId}`);
   revalidatePath(`/events/${parsed.data.eventId}/invite`);
   return { ok: true };
+}
+
+function isRedirectError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    typeof (error as { digest?: unknown }).digest === "string" &&
+    (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+  );
+}
+
+/**
+ * Copy an event's structure (details, segments, invite wording and poster)
+ * into a new draft owned by the caller. Guests, replies, vendor pins, team
+ * members, dates, and the reply-by deadline are intentionally not copied.
+ */
+export async function duplicateEventAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const userId = await requireUserId();
+    const parsed = eventIdSchema.safeParse({
+      eventId: formData.get("eventId"),
+    });
+    if (!parsed.success) {
+      return { error: "Missing event." };
+    }
+
+    const access = await requireEventAccess(
+      parsed.data.eventId,
+      userId,
+      EventMemberRole.EDITOR,
+    );
+    const source = access.event;
+
+    const copy = await withDbRetry(() =>
+      prisma.event.create({
+        data: {
+          hostId: userId,
+          title: duplicateEventTitle(source.title),
+          eventType: source.eventType,
+          coupleNames: source.coupleNames,
+          city: source.city,
+          timezone: source.timezone,
+          bufferPercent: source.bufferPercent,
+          status: EventStatus.DRAFT,
+          ceremonies: {
+            create: source.ceremonies.map((c) => ({
+              type: c.type,
+              label: c.label,
+              venue: c.venue,
+              hostNotes: c.hostNotes,
+              sortOrder: c.sortOrder,
+            })),
+          },
+          invite: {
+            create: {
+              publicToken: createPublicToken(),
+              message: source.invite?.message ?? null,
+              posterTheme:
+                source.invite?.posterTheme ??
+                defaultPosterTheme(source.eventType),
+              posterImage: source.invite?.posterImage ?? null,
+              posterMimeType: source.invite?.posterMimeType ?? null,
+              isActive: false,
+            },
+          },
+          members: {
+            create: {
+              userId,
+              role: EventMemberRole.OWNER,
+              invitedBy: userId,
+            },
+          },
+        },
+        select: { id: true },
+      }),
+    );
+
+    revalidatePath("/dashboard");
+    redirect(`/events/${copy.id}`);
+  } catch (error) {
+    if (isRedirectError(error)) {
+      throw error;
+    }
+    if (error instanceof Error && error.message === "Unauthorized") {
+      return { error: "Please sign in again." };
+    }
+    if (error instanceof Error && error.message === "Event not found") {
+      return { error: "You do not have permission to copy this event." };
+    }
+    return {
+      error: friendlyDbError(error, "Could not duplicate the event. Try again."),
+    };
+  }
 }
 
 function publishError(error: unknown, fallback: string): ActionState {
