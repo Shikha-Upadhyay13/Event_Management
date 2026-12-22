@@ -26,6 +26,7 @@ export function InviteEditor({
   posterTheme,
   isActive,
   replyBy = "",
+  maxPartySize = null,
   title,
   inviteUrl,
   posterAiEnabled,
@@ -38,6 +39,8 @@ export function InviteEditor({
   isActive: boolean;
   /** `yyyy-mm-dd` for the date input, or empty. */
   replyBy?: string;
+  /** Host cap on people per household reply, or null for no limit. */
+  maxPartySize?: number | null;
   title: string;
   inviteUrl: string;
   posterAiEnabled: boolean;
@@ -180,6 +183,26 @@ export function InviteEditor({
           <p className="mt-1 text-xs text-[var(--muted)]">
             Replies close automatically at the end of this day (IST). Hosts
             can still edit households afterwards.
+          </p>
+        </div>
+        <div>
+          <Label htmlFor="maxPartySize">Max people per household (optional)</Label>
+          <Input
+            id="maxPartySize"
+            name="maxPartySize"
+            type="number"
+            min={1}
+            max={30}
+            step={1}
+            inputMode="numeric"
+            defaultValue={maxPartySize ?? ""}
+            placeholder="No limit"
+            className="mt-1.5 h-10"
+          />
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Guests cannot claim more people than this on one reply. Leave
+            blank for no limit (up to 30). Hosts can still set any size when
+            editing households.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

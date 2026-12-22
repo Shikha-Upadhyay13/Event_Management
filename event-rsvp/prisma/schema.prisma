@@ -192,6 +192,8 @@ model Invite {
   isActive       Boolean  @default(true)
   /// Last day (inclusive, IST) guests can reply. Null means no deadline.
   replyBy        DateTime?
+  /// Max people a guest can claim per household reply. Null means no host limit.
+  maxPartySize   Int?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   event          Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)

@@ -111,6 +111,7 @@ export function EventWorkspace({
       posterTheme: string;
       isActive: boolean;
       replyBy?: Date | string | null;
+      maxPartySize?: number | null;
       publicToken: string;
     } | null;
   };
@@ -454,6 +455,7 @@ export function EventWorkspace({
                 posterTheme={event.invite.posterTheme}
                 isActive={event.invite.isActive}
                 replyBy={replyByInput}
+                maxPartySize={event.invite.maxPartySize ?? null}
                 title={event.title}
                 inviteUrl={inviteUrl}
                 posterAiEnabled={posterAiEnabled}

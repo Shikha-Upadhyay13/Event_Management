@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InvitePoster } from "@/components/guest/invite-poster";
 import { RsvpForm } from "@/components/guest/rsvp-form";
+import { effectiveMaxPartySize } from "@/lib/party-size";
 import { prisma } from "@/lib/prisma";
 import { isReplyDeadlinePassed, replyDeadlineLabel } from "@/lib/reply-deadline";
 import { absoluteUrl } from "@/lib/absolute-url";
@@ -108,6 +109,7 @@ export default async function PublicInvitePage({
           <RsvpForm
             token={token}
             eventTitle={invite.event.title}
+            maxPartySize={effectiveMaxPartySize(invite.maxPartySize)}
             ceremonies={invite.event.ceremonies.map((c) => ({
               id: c.id,
               label: c.label,

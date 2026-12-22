@@ -315,8 +315,14 @@ Optional env:
 ## Duplicate event (v36)
 
 - Editors can **Duplicate as draft** from Overview to reuse a plan (e.g. next year's event or a sibling's wedding).
-- Copies title (as "… (copy)"), type, people, city, buffer, segments with venues and host notes, and the invite message and poster; a fresh guest link is generated and kept closed.
+- Copies title (as "… (copy)"), type, people, city, buffer, segments with venues and host notes, and the invite message, poster, and household limit; a fresh guest link is generated and kept closed.
 - Does not copy guests, replies, vendor pins, team members, dates, segment times, or the reply-by deadline. The caller becomes the owner of the copy.
+
+## Household limit (v37)
+
+- Optional **Max people per household** on the Invite tab (new `Invite.maxPartySize` column, migration `202612220001_invite_max_party_size`). Blank means no host limit (the existing ceiling of 30 still applies).
+- The guest form caps the party-size input, shows "Up to N people per reply", and the server rejects larger submissions so the cap can't be bypassed.
+- Editors can still record or edit any household size from Replies and People; the cap only applies to the public invite.
 
 ## Still later
 

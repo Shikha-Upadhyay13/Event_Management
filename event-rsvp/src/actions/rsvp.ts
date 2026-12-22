@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
+import { validatePartySize } from "@/lib/party-size";
 import { rateLimit } from "@/lib/rate-limit";
 import { isReplyDeadlinePassed } from "@/lib/reply-deadline";
 import { rsvpSchema } from "@/lib/validations";
@@ -114,6 +115,14 @@ export async function submitRsvpAction(input: unknown) {
     }
     if (isReplyDeadlinePassed(invite.replyBy)) {
       return { error: "The reply deadline for this invite has passed." };
+    }
+
+    const partySizeError = validatePartySize(
+      data.partySize,
+      invite.maxPartySize,
+    );
+    if (partySizeError) {
+      return { error: partySizeError };
     }
 
     const ceremonyIds = new Set(invite.event.ceremonies.map((c) => c.id));

@@ -624,6 +624,7 @@ export async function duplicateEventAction(
                 defaultPosterTheme(source.eventType),
               posterImage: source.invite?.posterImage ?? null,
               posterMimeType: source.invite?.posterMimeType ?? null,
+              maxPartySize: source.invite?.maxPartySize ?? null,
               isActive: false,
             },
           },

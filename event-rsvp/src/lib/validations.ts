@@ -25,6 +25,7 @@ export const updateInviteSchema = z.object({
   posterTheme: z.enum(["marigold", "ink", "jade"]),
   isActive: z.boolean().optional(),
   replyBy: z.string().optional().or(z.literal("")),
+  maxPartySize: z.string().optional().or(z.literal("")),
 });
 
 export const updateBufferSchema = z.object({

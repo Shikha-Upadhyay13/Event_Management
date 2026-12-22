@@ -81,6 +81,7 @@ export default async function EventDetailPage({
               posterTheme: event.invite.posterTheme,
               isActive: event.invite.isActive,
               replyBy: event.invite.replyBy,
+              maxPartySize: event.invite.maxPartySize,
               publicToken: event.invite.publicToken,
             }
           : null,

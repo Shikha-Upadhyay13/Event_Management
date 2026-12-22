@@ -6,6 +6,7 @@ import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { saveInvitePoster } from "@/lib/gemini-poster";
 import { parseDateInput } from "@/lib/event-dates";
 import { repliesBlockedReason } from "@/lib/event-status";
+import { parseMaxPartySize } from "@/lib/party-size";
 import { validateReplyBy } from "@/lib/reply-deadline";
 import { assertEventEditor, assertEventOwner } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
@@ -29,6 +30,7 @@ export async function updateInviteAction(formData: FormData) {
       posterTheme: formData.get("posterTheme"),
       isActive: formData.get("isActive") === "true",
       replyBy: formData.get("replyBy") || "",
+      maxPartySize: formData.get("maxPartySize") || "",
     });
 
     if (!parsed.success) {
@@ -55,6 +57,11 @@ export async function updateInviteAction(formData: FormData) {
       return { error: replyByError };
     }
 
+    const maxParty = parseMaxPartySize(parsed.data.maxPartySize);
+    if (!maxParty.ok) {
+      return { error: maxParty.error };
+    }
+
     await withDbRetry(() =>
       prisma.invite.update({
         where: { eventId: parsed.data.eventId },
@@ -63,6 +70,7 @@ export async function updateInviteAction(formData: FormData) {
           posterTheme: parsed.data.posterTheme,
           isActive: parsed.data.isActive ?? true,
           replyBy,
+          maxPartySize: maxParty.value,
         },
       }),
     );

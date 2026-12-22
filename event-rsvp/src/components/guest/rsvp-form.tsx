@@ -11,6 +11,7 @@ import {
   ceremoniesToIcsEvents,
   downloadIcsFile,
 } from "@/lib/ics";
+import { validatePartySize } from "@/lib/party-size";
 
 type Ceremony = {
   id: string;
@@ -42,10 +43,12 @@ export function RsvpForm({
   token,
   eventTitle,
   ceremonies,
+  maxPartySize = 30,
 }: {
   token: string;
   eventTitle: string;
   ceremonies: Ceremony[];
+  maxPartySize?: number;
 }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
@@ -80,6 +83,11 @@ export function RsvpForm({
 
   async function continueFromHousehold() {
     setError(null);
+    const sizeError = validatePartySize(partySize, maxPartySize);
+    if (sizeError) {
+      setError(sizeError);
+      return;
+    }
     const cleaned = phone.trim();
     if (!cleaned) {
       setIsUpdate(false);
@@ -252,11 +260,17 @@ export function RsvpForm({
                 id="partySize"
                 type="number"
                 min={1}
-                max={30}
+                max={maxPartySize}
                 value={partySize}
                 onChange={(e) => setPartySize(Number(e.target.value))}
                 className="mt-1.5"
               />
+              {maxPartySize < 30 ? (
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  Up to {maxPartySize}{" "}
+                  {maxPartySize === 1 ? "person" : "people"} per reply.
+                </p>
+              ) : null}
             </div>
             <div>
               <Label htmlFor="phone">Phone (optional)</Label>
