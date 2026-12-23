@@ -50,15 +50,20 @@ export async function getEventCatering(eventId: string): Promise<{
     }
   }
 
-  const summaries = buildCateringSheet(rows, event.bufferPercent).sort(
-    (a, b) => {
+  const summaries = buildCateringSheet(rows, event.bufferPercent)
+    .map((summary) => ({
+      ...summary,
+      capacity:
+        event.ceremonies.find((c) => c.id === summary.ceremonyId)?.capacity ??
+        null,
+    }))
+    .sort((a, b) => {
       const orderA =
         event.ceremonies.find((c) => c.id === a.ceremonyId)?.sortOrder ?? 0;
       const orderB =
         event.ceremonies.find((c) => c.id === b.ceremonyId)?.sortOrder ?? 0;
       return orderA - orderB;
-    },
-  );
+    });
 
   const ceremonyOrder = new Map(
     event.ceremonies.map((ceremony, index) => [ceremony.id, index] as const),

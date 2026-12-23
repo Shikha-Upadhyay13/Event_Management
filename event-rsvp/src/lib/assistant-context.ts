@@ -101,6 +101,7 @@ export async function buildHostContext(userId: string) {
         other: s.meals.OTHER,
         unspecified: s.meals.UNSPECIFIED,
         guarantee: s.recommendedGuarantee,
+        capacity: s.capacity ?? null,
       })),
       vendorMatch,
       households,

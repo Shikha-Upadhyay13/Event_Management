@@ -67,7 +67,8 @@ describe("buildCateringSheet", () => {
     ]);
 
     assert.match(csv.split("\n")[0]!, /Recommended guarantee/);
-    assert.match(csv, /Haldi,10,1,2,7,2,1,0,0,0,7,11/);
+    assert.match(csv.split("\n")[0]!, /Capacity/);
+    assert.match(csv, /Haldi,10,1,2,7,2,1,0,0,0,7,11,/);
   });
 });
 
@@ -166,5 +167,55 @@ describe("collectAllergyNotes", () => {
     assert.match(text, /Unspecified 0/);
     assert.match(text, /Allergies \/ dietary notes/);
     assert.match(text, /Reception · Priya \(4\): Nuts/);
+  });
+
+  it("includes capacity and a warning on the share sheet when set", () => {
+    const text = buildCateringShareText({
+      eventTitle: "Ananya & Rohan",
+      summaries: [
+        {
+          ceremonyId: "c1",
+          label: "Reception",
+          confirmedGuests: 112,
+          maybeGuests: 3,
+          declinedGuests: 0,
+          meals: {
+            VEG: 80,
+            NON_VEG: 32,
+            JAIN: 0,
+            CHILD: 0,
+            OTHER: 0,
+            UNSPECIFIED: 0,
+          },
+          recommendedGuarantee: 120,
+          bufferPercent: 7,
+          capacity: 100,
+        },
+      ],
+    });
+    assert.match(text, /cap 100/);
+    assert.match(text, /Over capacity by 12/);
+
+    const csv = cateringToCsv([
+      {
+        ceremonyId: "c1",
+        label: "Reception",
+        confirmedGuests: 112,
+        maybeGuests: 3,
+        declinedGuests: 0,
+        meals: {
+          VEG: 80,
+          NON_VEG: 32,
+          JAIN: 0,
+          CHILD: 0,
+          OTHER: 0,
+          UNSPECIFIED: 0,
+        },
+        recommendedGuarantee: 120,
+        bufferPercent: 7,
+        capacity: 100,
+      },
+    ]);
+    assert.match(csv, /Reception,112,3,0,80,32,0,0,0,0,7,120,100/);
   });
 });

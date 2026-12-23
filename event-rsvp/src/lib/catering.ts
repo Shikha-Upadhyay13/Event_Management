@@ -1,4 +1,5 @@
 import type { AttendanceStatus, MealPreference } from "@prisma/client";
+import { capacityStatus } from "@/lib/capacity";
 
 export type AttendanceRow = {
   attending: AttendanceStatus;
@@ -21,6 +22,8 @@ export type CeremonyCateringSummary = {
   meals: MealBreakdown;
   recommendedGuarantee: number;
   bufferPercent: number;
+  /** Venue seat capacity for this segment, if the host set one. */
+  capacity?: number | null;
 };
 
 export type AllergyNoteEntry = {
@@ -137,6 +140,7 @@ export function cateringToCsv(summaries: CeremonyCateringSummary[]): string {
     "Unspecified",
     "Buffer %",
     "Recommended guarantee",
+    "Capacity",
   ].join(",");
 
   const lines = summaries.map((s) =>
@@ -153,6 +157,7 @@ export function cateringToCsv(summaries: CeremonyCateringSummary[]): string {
       s.meals.UNSPECIFIED,
       s.bufferPercent,
       s.recommendedGuarantee,
+      s.capacity ?? "",
     ].join(","),
   );
 
@@ -199,12 +204,21 @@ export function buildCateringShareText(input: {
   const lines = [`Catering sheet — ${input.eventTitle}`, ""];
 
   for (const summary of input.summaries) {
+    const seats = capacityStatus(
+      summary.capacity,
+      summary.confirmedGuests,
+      summary.maybeGuests,
+    );
+    const cap = seats.capacity ? ` · cap ${seats.capacity}` : "";
     lines.push(
-      `${summary.label}: ${summary.confirmedGuests} confirmed · guarantee ${summary.recommendedGuarantee} (buffer ${summary.bufferPercent}%)`,
+      `${summary.label}: ${summary.confirmedGuests} confirmed · guarantee ${summary.recommendedGuarantee} (buffer ${summary.bufferPercent}%)${cap}`,
     );
     lines.push(
       `  Veg ${summary.meals.VEG} · Non-veg ${summary.meals.NON_VEG} · Jain ${summary.meals.JAIN} · Child ${summary.meals.CHILD} · Other ${summary.meals.OTHER} · Unspecified ${summary.meals.UNSPECIFIED} · Maybe ${summary.maybeGuests}`,
     );
+    if (seats.warning) {
+      lines.push(`  Capacity: ${seats.warning}`);
+    }
   }
 
   const allergies = input.allergies ?? [];

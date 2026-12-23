@@ -336,6 +336,12 @@ Optional env:
 - Replies tab shows the same countdown. WhatsApp check-ins, People WhatsApp links, and the copied check-in list include `Please reply by …` while the deadline is still open.
 - After the deadline the reminder line is omitted and guest replies stay closed as in v35. Hosts can still edit households.
 
+## Catering capacity (v40)
+
+- Catering sheet table, Copy / WhatsApp, and CSV export show each segment’s venue capacity from v38 (blank when unset).
+- Over / maybe-over / nearly-full warnings appear under the ceremony name on the Catering tab, and in the copied sheet when a warning applies.
+- Assistant catering context includes `capacity` so it can reason about seats vs plates.
+
 ## Still later
 
 Payments.

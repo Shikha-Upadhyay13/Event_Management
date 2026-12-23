@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateBufferAction } from "@/actions/events";
+import { capacityStatus } from "@/lib/capacity";
 import {
   buildCateringShareText,
   type AllergyNoteEntry,
@@ -153,12 +154,32 @@ export function CateringPanel({
               <th className="px-4 py-3 font-medium">Unspecified</th>
               <th className="px-4 py-3 font-medium">Maybe</th>
               <th className="px-4 py-3 font-medium">Guarantee</th>
+              <th className="px-4 py-3 font-medium">Capacity</th>
             </tr>
           </thead>
           <tbody>
-            {summaries.map((row) => (
+            {summaries.map((row) => {
+              const seats = capacityStatus(
+                row.capacity,
+                row.confirmedGuests,
+                row.maybeGuests,
+              );
+              return (
               <tr key={row.ceremonyId} className="border-t border-[var(--border)]">
-                <td className="px-4 py-3 font-medium">{row.label}</td>
+                <td className="px-4 py-3 font-medium">
+                  {row.label}
+                  {seats.warning ? (
+                    <p
+                      className={`mt-1 text-xs font-normal ${
+                        seats.state === "over"
+                          ? "text-[var(--danger)]"
+                          : "text-[var(--accent-hover)]"
+                      }`}
+                    >
+                      {seats.warning}
+                    </p>
+                  ) : null}
+                </td>
                 <td className="px-4 py-3">{row.confirmedGuests}</td>
                 <td className="px-4 py-3">{row.meals.VEG}</td>
                 <td className="px-4 py-3">{row.meals.NON_VEG}</td>
@@ -170,8 +191,12 @@ export function CateringPanel({
                 <td className="px-4 py-3 font-semibold text-[var(--accent)]">
                   {row.recommendedGuarantee}
                 </td>
+                <td className="px-4 py-3">
+                  {seats.capacity ?? "—"}
+                </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

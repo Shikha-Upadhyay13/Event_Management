@@ -107,6 +107,7 @@ Host browses curated vendors (and later: match by counts & budget)
 38. **v37 — Household limit** — optional cap on people per guest reply, enforced on the invite *(shipped)*
 39. **v38 — Venue capacity** — per-segment seat capacity with near-full / over-capacity warnings on the Timeline *(shipped)*
 40. **v39 — Reply-by reminders** — countdown on Overview/Replies; check-in nudges include the deadline while it is open *(shipped)*
+41. **v40 — Catering capacity** — venue seats vs plate counts on the catering sheet, copy, CSV, and assistant *(shipped)*
 
 ---
 
