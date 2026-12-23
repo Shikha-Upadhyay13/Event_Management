@@ -38,6 +38,65 @@ export function replyDeadlineLabel(replyBy: DateInput): string | null {
   return formatEventDateRange(replyBy, null);
 }
 
+/** IST calendar date for an instant, as UTC midnight of that day. */
+function istCalendarUtcMidnight(now: Date): number {
+  const ist = new Date(now.getTime() + IST_OFFSET_MS);
+  return Date.UTC(
+    ist.getUTCFullYear(),
+    ist.getUTCMonth(),
+    ist.getUTCDate(),
+  );
+}
+
+function replyByUtcMidnight(replyBy: DateInput): number | null {
+  const date = toDate(replyBy);
+  if (!date) return null;
+  return Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+  );
+}
+
+/**
+ * Whole IST calendar days until the reply-by date.
+ * 0 = last day; negative = past; null = no deadline.
+ */
+export function replyDeadlineDaysLeft(
+  replyBy: DateInput,
+  now: Date = new Date(),
+): number | null {
+  const deadlineDay = replyByUtcMidnight(replyBy);
+  if (deadlineDay === null) return null;
+  return Math.round((deadlineDay - istCalendarUtcMidnight(now)) / DAY_MS);
+}
+
+/** Host-facing countdown, e.g. "3 days left", "Last day to reply". */
+export function replyDeadlineCountdownLabel(
+  replyBy: DateInput,
+  now: Date = new Date(),
+): string | null {
+  const days = replyDeadlineDaysLeft(replyBy, now);
+  if (days === null) return null;
+  if (days < 0) {
+    const label = replyDeadlineLabel(replyBy);
+    return label ? `Deadline was ${label}` : "Deadline passed";
+  }
+  if (days === 0) return "Last day to reply";
+  if (days === 1) return "1 day left";
+  return `${days} days left`;
+}
+
+/** Guest-facing line for nudges; omitted once the deadline has passed. */
+export function replyDeadlineReminderLine(
+  replyBy: DateInput,
+  now: Date = new Date(),
+): string | null {
+  if (!replyBy || isReplyDeadlinePassed(replyBy, now)) return null;
+  const label = replyDeadlineLabel(replyBy);
+  return label ? `Please reply by ${label}.` : null;
+}
+
 export type InviteReplyStatus = {
   open: boolean;
   /** Short host-facing label, e.g. "Accepting replies until 10 Dec 2026". */
@@ -59,6 +118,14 @@ export function inviteReplyStatus(input: {
     return {
       open: false,
       label: dateLabel ? `Closed — deadline ${dateLabel}` : "Closed",
+      deadlinePassed,
+    };
+  }
+  const countdown = replyDeadlineCountdownLabel(input.replyBy, input.now);
+  if (dateLabel && countdown) {
+    return {
+      open: true,
+      label: `Accepting replies until ${dateLabel} · ${countdown}`,
       deadlinePassed,
     };
   }

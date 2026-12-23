@@ -8,6 +8,7 @@ import { GuestContactForm } from "@/components/host/guest-contact-form";
 import { Button } from "@/components/ui/button";
 import { absoluteUrl } from "@/lib/absolute-url";
 import { guestWhatsAppNudgeHref } from "@/lib/guest-nudge";
+import { replyDeadlineReminderLine } from "@/lib/reply-deadline";
 import { getEventAccess, roleAtLeast } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 
@@ -74,6 +75,7 @@ export default async function PersonDetailPage({
     respondentName: response.respondentName,
     eventTitle: event.title,
     inviteUrl,
+    replyByLine: replyDeadlineReminderLine(response.invite.replyBy),
   });
 
   return (

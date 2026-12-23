@@ -3,7 +3,10 @@ import { describe, it } from "node:test";
 import {
   inviteReplyStatus,
   isReplyDeadlinePassed,
+  replyDeadlineCountdownLabel,
+  replyDeadlineDaysLeft,
   replyDeadlineInstant,
+  replyDeadlineReminderLine,
   validateReplyBy,
 } from "./reply-deadline";
 
@@ -44,7 +47,7 @@ describe("inviteReplyStatus", () => {
     );
     assert.equal(
       inviteReplyStatus({ isActive: true, replyBy: DEC10, now: before }).label,
-      "Accepting replies until 10 Dec 2026",
+      "Accepting replies until 10 Dec 2026 · 9 days left",
     );
   });
 
@@ -64,6 +67,52 @@ describe("inviteReplyStatus", () => {
       inviteReplyStatus({ isActive: false, replyBy: DEC10, now: before }).open,
       false,
     );
+  });
+});
+
+describe("reply deadline countdown", () => {
+  it("counts IST calendar days until the reply-by date", () => {
+    assert.equal(
+      replyDeadlineDaysLeft(DEC10, new Date("2026-12-01T00:00:00.000Z")),
+      9,
+    );
+    assert.equal(
+      replyDeadlineDaysLeft(DEC10, new Date("2026-12-09T18:00:00.000Z")),
+      1,
+    );
+    assert.equal(
+      replyDeadlineDaysLeft(DEC10, new Date("2026-12-10T10:00:00.000Z")),
+      0,
+    );
+    assert.equal(
+      replyDeadlineCountdownLabel(DEC10, new Date("2026-12-01T00:00:00.000Z")),
+      "9 days left",
+    );
+    assert.equal(
+      replyDeadlineCountdownLabel(DEC10, new Date("2026-12-09T18:00:00.000Z")),
+      "1 day left",
+    );
+    assert.equal(
+      replyDeadlineCountdownLabel(DEC10, new Date("2026-12-10T10:00:00.000Z")),
+      "Last day to reply",
+    );
+    assert.equal(
+      replyDeadlineCountdownLabel(DEC10, new Date("2026-12-11T00:00:00.000Z")),
+      "Deadline was 10 Dec 2026",
+    );
+    assert.equal(replyDeadlineDaysLeft(null, new Date()), null);
+  });
+
+  it("builds a reminder line only while the deadline is still open", () => {
+    assert.equal(
+      replyDeadlineReminderLine(DEC10, new Date("2026-12-01T00:00:00.000Z")),
+      "Please reply by 10 Dec 2026.",
+    );
+    assert.equal(
+      replyDeadlineReminderLine(DEC10, new Date("2026-12-11T00:00:00.000Z")),
+      null,
+    );
+    assert.equal(replyDeadlineReminderLine(null), null);
   });
 });
 

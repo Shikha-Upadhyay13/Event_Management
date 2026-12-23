@@ -16,13 +16,17 @@ export function guestNudgeMessage(input: {
   respondentName: string;
   eventTitle: string;
   inviteUrl?: string | null;
+  /** Optional "Please reply by …" line when a deadline is still open. */
+  replyByLine?: string | null;
 }) {
   const name = input.respondentName.trim() || "there";
   const base = `Hi ${name}, quick check-in for ${input.eventTitle}.`;
+  const deadline = input.replyByLine?.trim();
+  const deadlineBit = deadline ? ` ${deadline}` : "";
   if (input.inviteUrl?.trim()) {
-    return `${base} If anything changed for your household, you can update the reply here: ${input.inviteUrl.trim()}`;
+    return `${base}${deadlineBit} If anything changed for your household, you can update the reply here: ${input.inviteUrl.trim()}`;
   }
-  return `${base} Reply here if your plans or meal preference changed.`;
+  return `${base}${deadlineBit} Reply here if your plans or meal preference changed.`;
 }
 
 export function guestWhatsAppNudgeHref(input: {
@@ -30,6 +34,7 @@ export function guestWhatsAppNudgeHref(input: {
   respondentName: string;
   eventTitle: string;
   inviteUrl?: string | null;
+  replyByLine?: string | null;
 }) {
   if (!input.phone?.trim()) return null;
   if (toWhatsAppDigits(input.phone).length < 10) return null;
@@ -38,6 +43,7 @@ export function guestWhatsAppNudgeHref(input: {
       respondentName: input.respondentName,
       eventTitle: input.eventTitle,
       inviteUrl: input.inviteUrl,
+      replyByLine: input.replyByLine,
     }),
     input.phone,
   );
@@ -85,6 +91,7 @@ export function buildBulkNudgeListText(input: {
   eventTitle: string;
   inviteUrl?: string | null;
   filterLabel: string;
+  replyByLine?: string | null;
   responses: Array<{
     respondentName: string;
     phone: string | null | undefined;
@@ -96,7 +103,13 @@ export function buildBulkNudgeListText(input: {
     "",
   ];
   if (input.inviteUrl?.trim()) {
-    lines.push(`Invite: ${input.inviteUrl.trim()}`, "");
+    lines.push(`Invite: ${input.inviteUrl.trim()}`);
+  }
+  if (input.replyByLine?.trim()) {
+    lines.push(input.replyByLine.trim());
+  }
+  if (input.inviteUrl?.trim() || input.replyByLine?.trim()) {
+    lines.push("");
   }
   for (const response of input.responses) {
     const phone = response.phone?.trim() || "no phone";

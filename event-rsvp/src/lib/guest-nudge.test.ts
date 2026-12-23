@@ -20,6 +20,17 @@ describe("guestNudgeMessage", () => {
     assert.match(text, /Ananya & Rohan/);
     assert.match(text, /gathercount\.vercel\.app\/i\/abc/);
   });
+
+  it("includes the reply-by reminder when present", () => {
+    const text = guestNudgeMessage({
+      respondentName: "Priya",
+      eventTitle: "Ananya & Rohan",
+      inviteUrl: "https://gathercount.vercel.app/i/abc",
+      replyByLine: "Please reply by 10 Dec 2026.",
+    });
+    assert.match(text, /Please reply by 10 Dec 2026/);
+    assert.match(text, /gathercount\.vercel\.app\/i\/abc/);
+  });
 });
 
 describe("guestWhatsAppNudgeHref", () => {
@@ -123,5 +134,16 @@ describe("buildBulkNudgeListText", () => {
     assert.match(text, /Invite: https:\/\/gathercount\.vercel\.app\/i\/abc/);
     assert.match(text, /Priya · \+919876543210/);
     assert.match(text, /Aman · no phone/);
+  });
+
+  it("includes the reply-by reminder when present", () => {
+    const text = buildBulkNudgeListText({
+      eventTitle: "Ananya & Rohan",
+      inviteUrl: "https://gathercount.vercel.app/i/abc",
+      filterLabel: "Maybe",
+      replyByLine: "Please reply by 10 Dec 2026.",
+      responses: [{ respondentName: "Priya", phone: "+919876543210" }],
+    });
+    assert.match(text, /Please reply by 10 Dec 2026/);
   });
 });

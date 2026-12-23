@@ -522,6 +522,7 @@ export function EventWorkspace({
           emailConfigured={emailConfigured}
           whatsappCloudConfigured={whatsappCloudConfigured}
           canEdit={editsAllowed}
+          replyBy={event.invite?.replyBy ?? null}
         />
       )}
 

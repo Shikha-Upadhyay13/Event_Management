@@ -18,6 +18,10 @@ import {
   responsesWithNudgePhone,
   type AttendanceFilter,
 } from "@/lib/guest-nudge";
+import {
+  replyDeadlineCountdownLabel,
+  replyDeadlineReminderLine,
+} from "@/lib/reply-deadline";
 import { cn } from "@/lib/utils";
 
 type Attendance = {
@@ -50,6 +54,7 @@ export function RepliesPanel({
   emailConfigured,
   whatsappCloudConfigured,
   canEdit = false,
+  replyBy = null,
 }: {
   eventId: string;
   eventTitle: string;
@@ -60,7 +65,10 @@ export function RepliesPanel({
   emailConfigured: boolean;
   whatsappCloudConfigured?: boolean;
   canEdit?: boolean;
+  replyBy?: Date | string | null;
 }) {
+  const replyByLine = replyDeadlineReminderLine(replyBy);
+  const countdown = replyDeadlineCountdownLabel(replyBy);
   const [filter, setFilter] = useState<AttendanceFilter>("ALL");
   const [query, setQuery] = useState("");
   const [nudgeIndex, setNudgeIndex] = useState(0);
@@ -112,6 +120,7 @@ export function RepliesPanel({
             eventTitle,
             inviteUrl,
             filterLabel,
+            replyByLine,
             responses: nudgeable,
           }),
         );
@@ -139,6 +148,7 @@ export function RepliesPanel({
         respondentName: response.respondentName,
         eventTitle,
         inviteUrl,
+        replyByLine,
       });
       if (!href) {
         setTone("error");
@@ -180,6 +190,15 @@ export function RepliesPanel({
         emailConfigured={emailConfigured}
         whatsappCloudConfigured={whatsappCloudConfigured}
       />
+
+      {countdown ? (
+        <p className="rounded-xl bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent-hover)]">
+          Reply deadline: {countdown}.
+          {replyByLine
+            ? " Check-in WhatsApp messages include “Please reply by …” while the deadline is still open."
+            : " Guest replies on the invite are closed."}
+        </p>
+      ) : null}
 
       {canEdit ? (
         <>
@@ -274,6 +293,7 @@ export function RepliesPanel({
                   respondentName: response.respondentName,
                   eventTitle,
                   inviteUrl,
+                  replyByLine,
                 });
                 return (
                   <li

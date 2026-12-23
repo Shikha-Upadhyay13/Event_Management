@@ -330,6 +330,12 @@ Optional env:
 - Timeline shows `confirmed / capacity seats` per segment and warns when it is nearly full (≥90% confirmed), could overflow if every maybe says yes, or is over capacity on confirmed guests alone.
 - Copy run-of-day / coordinator brief include `cap N` and any over / maybe-over warning. Duplicate event copies capacities. Guests are never blocked — this is a host-side heads-up only.
 
+## Reply-by reminders (v39)
+
+- Host Overview invite card shows the countdown: `Accepting replies until 10 Dec 2026 · 9 days left`, `1 day left`, or `Last day to reply`.
+- Replies tab shows the same countdown. WhatsApp check-ins, People WhatsApp links, and the copied check-in list include `Please reply by …` while the deadline is still open.
+- After the deadline the reminder line is omitted and guest replies stay closed as in v35. Hosts can still edit households.
+
 ## Still later
 
 Payments.

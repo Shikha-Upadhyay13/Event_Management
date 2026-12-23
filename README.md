@@ -106,6 +106,7 @@ Host browses curated vendors (and later: match by counts & budget)
 37. **v36 — Duplicate event** — copy an event's segments and invite into a fresh draft *(shipped)*
 38. **v37 — Household limit** — optional cap on people per guest reply, enforced on the invite *(shipped)*
 39. **v38 — Venue capacity** — per-segment seat capacity with near-full / over-capacity warnings on the Timeline *(shipped)*
+40. **v39 — Reply-by reminders** — countdown on Overview/Replies; check-in nudges include the deadline while it is open *(shipped)*
 
 ---
 
