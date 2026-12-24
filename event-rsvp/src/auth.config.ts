@@ -1,5 +1,9 @@
 import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
+import {
+  currentSessionEpoch,
+  tokenHasCurrentEpoch,
+} from "@/lib/session-epoch";
 
 const providers: NextAuthConfig["providers"] = [];
 
@@ -44,8 +48,11 @@ export const authConfig = {
     jwt({ token, user, trigger, session }) {
       if (user?.id) {
         token.sub = user.id;
+        token.sessionEpoch = currentSessionEpoch();
         // Fresh sign-in must pass 2FA when enabled (checked in host layout).
         token.twoFactorVerified = false;
+      } else if (!tokenHasCurrentEpoch(token)) {
+        return {};
       }
       if (user?.name) {
         token.name = user.name;
@@ -61,6 +68,9 @@ export const authConfig = {
       return token;
     },
     session({ session, token }) {
+      if (!token.sub || !tokenHasCurrentEpoch(token)) {
+        return { ...session, user: undefined as never };
+      }
       if (session.user && token.sub) {
         session.user.id = token.sub;
       }

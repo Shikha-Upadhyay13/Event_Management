@@ -5,6 +5,10 @@ import { authConfig } from "@/auth.config";
 import { withDbRetry } from "@/lib/db";
 import { authorizePasswordLogin } from "@/lib/password-auth";
 import { prisma } from "@/lib/prisma";
+import {
+  currentSessionEpoch,
+  tokenHasCurrentEpoch,
+} from "@/lib/session-epoch";
 
 const providers = [
   ...authConfig.providers,
@@ -41,6 +45,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
     async jwt({ token, user, trigger, session }) {
       if (user?.id) {
         token.sub = user.id;
+        token.sessionEpoch = currentSessionEpoch();
         const dbUser = await withDbRetry(() =>
           prisma.user.findUnique({
             where: { id: user.id },
@@ -51,6 +56,8 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         if (dbUser?.name) {
           token.name = dbUser.name;
         }
+      } else if (!tokenHasCurrentEpoch(token)) {
+        return {};
       }
       if (user?.name) {
         token.name = user.name;

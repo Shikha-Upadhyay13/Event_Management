@@ -143,6 +143,7 @@ Optional env:
 
 - Guests never authenticate; invite tokens are cryptographically random. The marketing site and `/i/…` invite stay public so guests can RSVP.
 - Host workspace routes require a signed-in username and password (or optional Google). Passwordless “continue without email” login is removed.
+- Existing host cookies from before this login change are rejected. Everyone must sign in again with username and password. Change `AUTH_SESSION_EPOCH` later to sign out every device.
 - Host mutations check event access (OWNER / EDITOR / VIEWER via EventMember) on every server action.
 - Public RSVP submits are rate-limited per IP + token.
 - Zod validates writes.
