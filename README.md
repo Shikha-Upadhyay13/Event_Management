@@ -109,6 +109,7 @@ Host browses curated vendors (and later: match by counts & budget)
 40. **v39 — Reply-by reminders** — countdown on Overview/Replies; check-in nudges include the deadline while it is open *(shipped)*
 41. **v40 — Catering capacity** — venue seats vs plate counts on the catering sheet, copy, CSV, and assistant *(shipped)*
 42. **v41 — Capacity readiness** — day-of checklist warns when replies exceed venue seats *(shipped)*
+43. **v42 — Dashboard reply status** — event cards show reply counts and reply-by countdown *(shipped)*
 
 ---
 

@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { DashboardSearch } from "@/components/host/dashboard-search";
 import { Button } from "@/components/ui/button";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
+import { dashboardInviteSummary } from "@/lib/dashboard-invite";
 import { formatEventDateRange } from "@/lib/event-dates";
 import { accessibleEventsWhere } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
@@ -47,7 +48,11 @@ export default async function DashboardPage({
     where,
     orderBy: { updatedAt: "desc" },
     include: {
-      invite: true,
+      invite: {
+        include: {
+          _count: { select: { responses: true } },
+        },
+      },
       members: {
         where: { userId },
         select: { role: true },
@@ -88,6 +93,12 @@ export default async function DashboardPage({
           const subtitle = [event.coupleNames, event.city]
             .filter(Boolean)
             .join(" · ");
+          const inviteSummary = dashboardInviteSummary({
+            eventStatus: event.status,
+            isActive: event.invite?.isActive ?? null,
+            replyBy: event.invite?.replyBy,
+            responseCount: event.invite?._count.responses ?? 0,
+          });
           return (
             <li key={event.id}>
               <Link
@@ -135,11 +146,19 @@ export default async function DashboardPage({
                       <span>{dateLabel}</span>
                     </>
                   ) : null}
-                  {event.invite?.isActive ? (
+                  <span aria-hidden>·</span>
+                  <span>{inviteSummary.repliesLabel}</span>
+                  {inviteSummary.inviteLabel ? (
                     <>
                       <span aria-hidden>·</span>
-                      <span className="text-[var(--accent-hover)]">
-                        Invite open
+                      <span
+                        className={
+                          inviteSummary.inviteLabel.startsWith("Invite open")
+                            ? "text-[var(--accent-hover)]"
+                            : undefined
+                        }
+                      >
+                        {inviteSummary.inviteLabel}
                       </span>
                     </>
                   ) : null}

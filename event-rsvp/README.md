@@ -354,6 +354,11 @@ Optional env:
 - If any segment with a capacity is nearly full, could overflow on maybes, or is over capacity on confirmed guests, the checklist warns and opens the Catering tab.
 - Copy / WhatsApp readiness summary includes the same line.
 
+## Dashboard reply status (v42)
+
+- Event cards on `/dashboard` show household reply counts.
+- Active cards also show `Invite open`, the reply-by countdown (`Invite open · 3 days left`), or the closed-deadline label. Draft cards show `Draft — invite closed`.
+
 ## Still later
 
 Payments.
