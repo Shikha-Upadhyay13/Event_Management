@@ -175,6 +175,12 @@ export function EventWorkspace({
       (peak, summary) => Math.max(peak, summary.recommendedGuarantee),
       0,
     ),
+    capacitySegments: summaries.map((summary) => ({
+      label: summary.label,
+      capacity: summary.capacity,
+      confirmedGuests: summary.confirmedGuests,
+      maybeGuests: summary.maybeGuests,
+    })),
   });
 
   const eventDate = formatEventDateRange(event.startsOn, event.endsOn);

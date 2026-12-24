@@ -18,7 +18,11 @@ describe("computeDayOfReadiness", () => {
       peakGuarantee: 0,
     });
 
-    assert.equal(readiness.totalCount, 8);
+    assert.equal(readiness.totalCount, 9);
+    assert.equal(
+      readiness.items.find((item) => item.id === "capacity")?.status,
+      "ok",
+    );
     assert.ok(readiness.readyCount < 3);
     assert.equal(
       readiness.items.find((item) => item.id === "schedule")?.status,
@@ -49,6 +53,37 @@ describe("computeDayOfReadiness", () => {
 
     assert.equal(readiness.readyCount, readiness.totalCount);
     assert.equal(readiness.scorePercent, 100);
+  });
+
+  it("warns when confirmed guests exceed a segment capacity", () => {
+    const readiness = computeDayOfReadiness({
+      ceremonies: [
+        {
+          startsAt: "2026-12-12T04:30:00.000Z",
+          venue: "Home courtyard",
+        },
+      ],
+      inviteActive: true,
+      responseCount: 12,
+      vendorCount: 2,
+      memberCount: 2,
+      hasNonHostEditor: true,
+      startsOn: "2026-12-12T00:00:00.000Z",
+      peakGuarantee: 86,
+      capacitySegments: [
+        {
+          label: "Reception",
+          capacity: 100,
+          confirmedGuests: 112,
+          maybeGuests: 3,
+        },
+      ],
+    });
+
+    const item = readiness.items.find((entry) => entry.id === "capacity");
+    assert.equal(item?.status, "warn");
+    assert.match(item?.detail ?? "", /Over capacity: Reception/);
+    assert.equal(item?.tab, "catering");
   });
 });
 

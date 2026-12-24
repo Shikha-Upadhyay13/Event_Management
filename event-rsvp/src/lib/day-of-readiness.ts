@@ -1,3 +1,5 @@
+import { capacityStatus } from "@/lib/capacity";
+
 export type ReadinessTab =
   | "timeline"
   | "ceremonies"
@@ -34,7 +36,70 @@ export type DayOfReadinessInput = {
   hasNonHostEditor: boolean;
   startsOn: Date | string | null;
   peakGuarantee: number;
+  /** Per-segment seats vs RSVP counts. Capacity is optional. */
+  capacitySegments?: Array<{
+    label: string;
+    capacity?: number | null;
+    confirmedGuests: number;
+    maybeGuests: number;
+  }>;
 };
+
+function capacityReadinessItem(
+  segments: NonNullable<DayOfReadinessInput["capacitySegments"]>,
+): ReadinessItem {
+  const withCapacity = segments.filter(
+    (segment) => capacityStatus(segment.capacity, 0, 0).capacity != null,
+  );
+  if (withCapacity.length === 0) {
+    return {
+      id: "capacity",
+      label: "Venue seats vs replies",
+      detail: "No seat capacities set — optional, add them on Ceremonies.",
+      status: "ok",
+      tab: "ceremonies",
+    };
+  }
+
+  const flagged = withCapacity
+    .map((segment) => ({
+      segment,
+      seats: capacityStatus(
+        segment.capacity,
+        segment.confirmedGuests,
+        segment.maybeGuests,
+      ),
+    }))
+    .filter(
+      (row) =>
+        row.seats.state === "over" ||
+        row.seats.state === "maybe_over" ||
+        row.seats.state === "near",
+    );
+
+  if (flagged.length === 0) {
+    return {
+      id: "capacity",
+      label: "Venue seats vs replies",
+      detail: `All ${withCapacity.length} segment${withCapacity.length === 1 ? "" : "s"} with a capacity are within seats.`,
+      status: "ok",
+      tab: "catering",
+    };
+  }
+
+  const over = flagged.filter((row) => row.seats.state === "over");
+  const names = flagged.map((row) => row.segment.label).join(", ");
+  return {
+    id: "capacity",
+    label: "Venue seats vs replies",
+    detail:
+      over.length > 0
+        ? `Over capacity: ${over.map((row) => row.segment.label).join(", ")}.`
+        : `Watch seats on ${names}.`,
+    status: "warn",
+    tab: "catering",
+  };
+}
 
 function hasValue(value: Date | string | null) {
   if (!value) return false;
@@ -131,6 +196,7 @@ export function computeDayOfReadiness(
       status: input.responseCount > 0 ? "ok" : "todo",
       tab: "invite",
     },
+    capacityReadinessItem(input.capacitySegments ?? []),
     {
       id: "catering",
       label: "Plate counts available",

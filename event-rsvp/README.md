@@ -348,6 +348,12 @@ Optional env:
 - Over / maybe-over / nearly-full warnings appear under the ceremony name on the Catering tab, and in the copied sheet when a warning applies.
 - Assistant catering context includes `capacity` so it can reason about seats vs plates.
 
+## Capacity readiness (v41)
+
+- Day-of readiness adds **Venue seats vs replies**. Segments with no capacity stay optional and do not lower the score.
+- If any segment with a capacity is nearly full, could overflow on maybes, or is over capacity on confirmed guests, the checklist warns and opens the Catering tab.
+- Copy / WhatsApp readiness summary includes the same line.
+
 ## Still later
 
 Payments.
