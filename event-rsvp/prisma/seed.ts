@@ -5,16 +5,24 @@ import {
   MealPreference,
   PrismaClient,
 } from "@prisma/client";
+import { hashPassword } from "../src/lib/password";
 import { createPublicToken } from "../src/lib/tokens";
 
 const prisma = new PrismaClient();
 
 async function main() {
+  const demoPassword = process.env.SEED_HOST_PASSWORD || "demo-host-local";
+  const passwordHash = await hashPassword(demoPassword);
   const host = await prisma.user.upsert({
     where: { email: "demo.host@gathercount.local" },
-    update: {},
+    update: {
+      username: "demo",
+      passwordHash,
+    },
     create: {
       email: "demo.host@gathercount.local",
+      username: "demo",
+      passwordHash,
       name: "Demo Host",
       emailVerified: new Date(),
     },
@@ -118,7 +126,7 @@ async function main() {
   const { upsertCuratedVendors } = await import("./upsert-vendors");
   const vendorCount = await upsertCuratedVendors(prisma);
 
-  console.log("Seeded demo host:", host.email);
+  console.log("Seeded demo host:", host.email, "(username: demo)");
   console.log("Seeded event:", event.id);
   console.log("Guest invite path: /i/" + event.invite!.publicToken);
   console.log("Seeded curated vendors:", vendorCount);

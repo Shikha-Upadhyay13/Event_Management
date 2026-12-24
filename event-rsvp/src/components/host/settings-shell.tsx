@@ -14,6 +14,7 @@ import {
   DeleteAccountPanel,
   type AccountDeletionImpact,
 } from "@/components/host/delete-account-panel";
+import { PasswordSettings } from "@/components/host/password-settings";
 import { ProfileForm } from "@/components/host/profile-form";
 import { TwoFactorSettings } from "@/components/host/two-factor-settings";
 import { WhatsAppIntegrationsPanel } from "@/components/host/whatsapp-integrations-panel";
@@ -53,6 +54,8 @@ export function SettingsShell({
   emailVerified,
   accountCreatedAt,
   twoFactorEnabled,
+  hasPassword,
+  username,
   authMethods,
   whatsappStatus,
   deletionImpact,
@@ -65,6 +68,8 @@ export function SettingsShell({
   emailVerified: boolean;
   accountCreatedAt: string | null;
   twoFactorEnabled: boolean;
+  hasPassword: boolean;
+  username: string;
   authMethods: AuthMethod[];
   whatsappStatus: WhatsAppOpsStatus;
   deletionImpact: AccountDeletionImpact;
@@ -291,6 +296,17 @@ export function SettingsShell({
             title="Sign-in methods"
             description="Providers available on this deployment. Enablement is controlled by environment configuration."
           >
+            {username ? (
+              <p className="mb-4 text-sm text-[var(--muted)]">
+                Username:{" "}
+                <span className="font-medium text-[var(--foreground)]">
+                  {username}
+                </span>
+              </p>
+            ) : null}
+            <div className="mb-6">
+              <PasswordSettings hasPassword={hasPassword} />
+            </div>
             <div className="divide-y divide-[var(--border)]">
               {authMethods.map((method) => (
                 <div
@@ -336,7 +352,7 @@ export function SettingsShell({
 
             <SettingsPanel
               title="Session"
-              description="Passwordless hosts should protect the inbox that receives magic links."
+              description="Keep your username and password private, and lock shared devices."
             >
               <div className="space-y-5">
                 <p className="text-sm text-[var(--muted)]">

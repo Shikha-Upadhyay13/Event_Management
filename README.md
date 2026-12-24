@@ -37,7 +37,7 @@ Existing wedding sites and marketplaces focus on discovery, inspiration, or book
 | People view | Search households across events |
 | Assistant | Chat grounded on *this host’s* RSVP and event data (not invented guests) |
 | Vendors (v2) | Hand-curated Delhi directory filterable by category and budget |
-| Account safety | Host login + optional authenticator 2FA |
+| Account safety | Host username + password login + optional authenticator 2FA |
 
 ### What we are *not* trying to be (yet)
 

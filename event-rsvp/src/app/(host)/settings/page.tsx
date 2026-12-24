@@ -16,6 +16,8 @@ export default async function SettingsPage() {
           select: {
             email: true,
             name: true,
+            username: true,
+            passwordHash: true,
             emailVerified: true,
             createdAt: true,
             twoFactorEnabled: true,
@@ -53,24 +55,18 @@ export default async function SettingsPage() {
 
   const authMethods = [
     {
-      id: "resend",
-      label: "Email magic link",
-      description: "Passwordless sign-in via Resend email.",
-      enabled: Boolean(process.env.AUTH_RESEND_KEY),
+      id: "password",
+      label: "Username and password",
+      description: "Standard host sign-in. Required for the planner workspace.",
+      enabled: true,
     },
     {
       id: "google",
       label: "Google",
-      description: "Sign in with a Google account.",
+      description: "Optional Google sign-in when OAuth keys are configured.",
       enabled: Boolean(
         process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
       ),
-    },
-    {
-      id: "dev-login",
-      label: "Continue without email",
-      description: "Local/dev credentials login when Resend is not configured.",
-      enabled: !process.env.AUTH_RESEND_KEY,
     },
   ];
 
@@ -90,6 +86,8 @@ export default async function SettingsPage() {
       emailVerified={Boolean(user?.emailVerified)}
       accountCreatedAt={user?.createdAt?.toISOString() ?? null}
       twoFactorEnabled={Boolean(user?.twoFactorEnabled)}
+      hasPassword={Boolean(user?.passwordHash)}
+      username={user?.username ?? ""}
       authMethods={authMethods}
       whatsappStatus={whatsappOpsStatus()}
       deletionImpact={deletionImpact}

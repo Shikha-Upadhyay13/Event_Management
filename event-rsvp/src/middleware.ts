@@ -17,5 +17,6 @@ export const config = {
     "/people/:path*",
     "/settings",
     "/settings/:path*",
+    "/api/assistant",
   ],
 };

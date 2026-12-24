@@ -22,7 +22,7 @@ GatherCount captures **per-ceremony household RSVPs** (attendance + meal prefere
 
 - Next.js 15 (App Router) + TypeScript
 - PostgreSQL + Prisma (Neon in production)
-- Auth.js (magic link / Google / local dev login) + optional TOTP 2FA
+- Auth.js (username + password, optional Google) + optional TOTP 2FA
 - Tailwind CSS + shared UI primitives
 - Groq-backed assistant; optional Gemini poster generation
 - GitHub Actions CI; optional Sentry
@@ -75,12 +75,15 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Host login uses a **magic link**. Without `AUTH_RESEND_KEY`, use **Continue without email** (dev login) or check the server console.
+Host login uses a **username and password**. After `npm run db:seed`, sign in as `demo` / `demo-host-local` (override with `SEED_HOST_PASSWORD`). New hosts can register at `/register`.
+
+If you already have a passwordless account from an earlier deploy, set `AUTH_BOOTSTRAP_EMAIL` (or `AUTH_BOOTSTRAP_USERNAME`) and `AUTH_BOOTSTRAP_PASSWORD` on the host, sign in once, then remove those vars. While still signed in you can also set a password in Settings.
 
 Optional env:
 
 - `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` — Google sign-in
-- `AUTH_RESEND_KEY` + `EMAIL_FROM` — real magic links + email digests
+- `AUTH_ALLOW_REGISTER=false` — block new host sign-ups
+- `AUTH_RESEND_KEY` + `EMAIL_FROM` — email digests and security alerts
 - `GROQ_API_KEY` — Assistant
 - `GEMINI_API_KEY` — AI invite posters
 - `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` — error tracking
@@ -109,7 +112,8 @@ Optional env:
 | Route | Who |
 |-------|-----|
 | `/` | Marketing |
-| `/login` | Host auth |
+| `/login` | Host username + password |
+| `/register` | Create a host account |
 | `/login/2fa` | TOTP challenge when 2FA is enabled |
 | `/dashboard` | Host event list |
 | `/events/new` | Create wedding + default ceremonies |
@@ -137,7 +141,8 @@ Optional env:
 
 ## Security notes
 
-- Guests never authenticate; invite tokens are cryptographically random.
+- Guests never authenticate; invite tokens are cryptographically random. The marketing site and `/i/…` invite stay public so guests can RSVP.
+- Host workspace routes require a signed-in username and password (or optional Google). Passwordless “continue without email” login is removed.
 - Host mutations check event access (OWNER / EDITOR / VIEWER via EventMember) on every server action.
 - Public RSVP submits are rate-limited per IP + token.
 - Zod validates writes.

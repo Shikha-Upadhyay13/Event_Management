@@ -151,5 +151,25 @@ export const importGuestResponsesSchema = z.object({
   csv: z.string().min(1).max(400_000),
 });
 
+export const loginSchema = z.object({
+  username: z.string().trim().min(1).max(120),
+  password: z.string().min(1).max(128),
+  callbackUrl: z.string().trim().max(200).optional().or(z.literal("")),
+});
+
+export const registerSchema = z.object({
+  username: z.string().trim().min(3).max(32),
+  password: z.string().min(8).max(128),
+  confirmPassword: z.string().min(8).max(128),
+  name: z.string().trim().max(80).optional().or(z.literal("")),
+  email: z.string().trim().email().max(120).optional().or(z.literal("")),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().max(128).optional().or(z.literal("")),
+  newPassword: z.string().min(8).max(128),
+  confirmPassword: z.string().min(8).max(128),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type RsvpInput = z.infer<typeof rsvpSchema>;

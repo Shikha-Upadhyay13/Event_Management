@@ -2,15 +2,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
 import { AuthError } from "next-auth";
-import { devLoginAction, magicLinkAction } from "@/actions/auth";
+import { passwordLoginAction } from "@/actions/auth";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 function loginErrorMessage(code?: string) {
   if (!code) return null;
+  if (code === "RateLimited") {
+    return "Too many sign-in attempts. Wait a few minutes and try again.";
+  }
   if (code === "CallbackRouteError" || code === "CredentialsSignin") {
-    return "Sign-in failed — the database may still be waking up. Wait a moment and try again.";
+    return "Invalid username or password.";
   }
   return `Could not sign in (${code}). Try again.`;
 }
@@ -28,7 +31,7 @@ export default async function LoginPage({
 
   const hasGoogle =
     !!process.env.AUTH_GOOGLE_ID && !!process.env.AUTH_GOOGLE_SECRET;
-  const hasResend = !!process.env.AUTH_RESEND_KEY;
+  const allowRegister = process.env.AUTH_ALLOW_REGISTER !== "false";
   const callbackUrl = params.callbackUrl || "/dashboard";
   const errorMessage = loginErrorMessage(params.error);
 
@@ -50,9 +53,8 @@ export default async function LoginPage({
             Planner workspace for hosts and event teams
           </h1>
           <p className="mt-4 max-w-sm text-base leading-relaxed text-white/70">
-            Sign in to manage gather counts, rituals, vendors, and timelines.
-            Guests keep using the public invite link — they never need an
-            account.
+            Sign in with your username and password. Guests keep using the
+            public invite link — they never need an account.
           </p>
         </div>
         <ul className="relative mt-12 space-y-4 text-sm text-white/75">
@@ -78,7 +80,7 @@ export default async function LoginPage({
             Welcome back
           </h2>
           <p className="mt-2 text-[var(--muted)]">
-            Sign in as a host or event planner to open your workspace.
+            Sign in with your username and password to open the workspace.
           </p>
 
           <div className="mt-8 space-y-5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-md)] sm:p-8">
@@ -91,51 +93,34 @@ export default async function LoginPage({
               </p>
             )}
 
-            {!hasResend && (
-              <form action={devLoginAction} className="space-y-4">
-                <input type="hidden" name="callbackUrl" value={callbackUrl} />
-                <div>
-                  <Label htmlFor="dev-email">Work email</Label>
-                  <Input
-                    id="dev-email"
-                    name="email"
-                    type="email"
-                    required
-                    defaultValue="host@gathercount.local"
-                    className="mt-1.5 h-11"
-                  />
-                </div>
-                <SubmitButton className="w-full" size="lg" pendingLabel="Signing in…">
-                  Continue without email
-                </SubmitButton>
-                <p className="text-xs text-[var(--muted)]">
-                  Local mode: signs you in immediately. No inbox required.
-                </p>
-              </form>
-            )}
-
-            {hasResend && (
-              <form action={magicLinkAction} className="space-y-4">
-                <input type="hidden" name="callbackUrl" value={callbackUrl} />
-                <div>
-                  <Label htmlFor="email">Work email</Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    placeholder="you@studio.com"
-                    className="mt-1.5 h-11"
-                  />
-                </div>
-                <SubmitButton className="w-full" size="lg" pendingLabel="Sending…">
-                  Email me a magic link
-                </SubmitButton>
-                <p className="text-xs text-[var(--muted)]">
-                  We will send a one-time sign-in link. No password to remember.
-                </p>
-              </form>
-            )}
+            <form action={passwordLoginAction} className="space-y-4">
+              <input type="hidden" name="callbackUrl" value={callbackUrl} />
+              <div>
+                <Label htmlFor="username">Username</Label>
+                <Input
+                  id="username"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  required
+                  className="mt-1.5 h-11"
+                />
+              </div>
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  className="mt-1.5 h-11"
+                />
+              </div>
+              <SubmitButton className="w-full" size="lg" pendingLabel="Signing in…">
+                Sign in
+              </SubmitButton>
+            </form>
 
             {hasGoogle && (
               <>
@@ -170,14 +155,18 @@ export default async function LoginPage({
           </div>
 
           <p className="mt-6 text-center text-sm text-[var(--muted)]">
-            New here?{" "}
-            <Link
-              href="/login"
-              className="font-medium text-[var(--accent-hover)] hover:underline"
-            >
-              Start with the same sign-in
-            </Link>{" "}
-            — your first event creates the planner workspace.{" "}
+            {allowRegister ? (
+              <>
+                New here?{" "}
+                <Link
+                  href="/register"
+                  className="font-medium text-[var(--accent-hover)] hover:underline"
+                >
+                  Create an account
+                </Link>{" "}
+                ·{" "}
+              </>
+            ) : null}
             <Link href="/" className="hover:underline">
               Back to home
             </Link>

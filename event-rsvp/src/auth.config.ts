@@ -1,17 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
-import Resend from "next-auth/providers/resend";
 
 const providers: NextAuthConfig["providers"] = [];
-
-if (process.env.AUTH_RESEND_KEY) {
-  providers.push(
-    Resend({
-      apiKey: process.env.AUTH_RESEND_KEY,
-      from: process.env.EMAIL_FROM ?? "Event RSVP <onboarding@resend.dev>",
-    }),
-  );
-}
 
 if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) {
   providers.push(
@@ -35,16 +25,17 @@ export const authConfig = {
   providers,
   pages: {
     signIn: "/login",
-    verifyRequest: "/login/check-email",
     error: "/login",
   },
   session: { strategy: "jwt" },
   callbacks: {
     authorized({ auth, request }) {
       const { pathname } = request.nextUrl;
-      const isHostArea = hostPrefixes.some(
-        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-      );
+      const isHostArea =
+        pathname === "/api/assistant" ||
+        hostPrefixes.some(
+          (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+        );
       if (isHostArea) {
         return !!auth?.user;
       }
