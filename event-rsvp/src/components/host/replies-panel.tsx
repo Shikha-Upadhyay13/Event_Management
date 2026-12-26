@@ -70,6 +70,7 @@ export function RepliesPanel({
   const replyByLine = replyDeadlineReminderLine(replyBy);
   const countdown = replyDeadlineCountdownLabel(replyBy);
   const [filter, setFilter] = useState<AttendanceFilter>("ALL");
+  const [segmentId, setSegmentId] = useState("");
   const [query, setQuery] = useState("");
   const [nudgeIndex, setNudgeIndex] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
@@ -80,10 +81,13 @@ export function RepliesPanel({
     () =>
       responses.filter(
         (response) =>
-          responseMatchesAttendanceFilter(response.attendances, filter) &&
-          responseMatchesQuery(response, query),
+          responseMatchesAttendanceFilter(
+            response.attendances,
+            filter,
+            segmentId || null,
+          ) && responseMatchesQuery(response, query),
       ),
-    [responses, filter, query],
+    [responses, filter, segmentId, query],
   );
 
   const nudgeable = useMemo(
@@ -91,11 +95,24 @@ export function RepliesPanel({
     [filtered],
   );
 
-  const filterLabel =
+  const statusLabel =
     ATTENDANCE_FILTERS.find((item) => item.id === filter)?.label ?? "All";
+  const segmentLabel = segmentId
+    ? ceremonies.find((ceremony) => ceremony.id === segmentId)?.label ?? null
+    : null;
+  const filterLabel =
+    filter !== "ALL" && segmentLabel
+      ? `${statusLabel} · ${segmentLabel}`
+      : statusLabel;
 
   function selectFilter(next: AttendanceFilter) {
     setFilter(next);
+    setNudgeIndex(0);
+    setMessage(null);
+  }
+
+  function selectSegment(next: string) {
+    setSegmentId(next);
     setNudgeIndex(0);
     setMessage(null);
   }
@@ -241,6 +258,26 @@ export function RepliesPanel({
                 </button>
               ))}
             </div>
+            {ceremonies.length > 1 ? (
+              <div>
+                <label htmlFor="replies-segment" className="sr-only">
+                  Segment
+                </label>
+                <select
+                  id="replies-segment"
+                  value={segmentId}
+                  onChange={(event) => selectSegment(event.target.value)}
+                  className="flex h-10 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--foreground)] hover:border-[var(--border-strong)]"
+                >
+                  <option value="">Any segment</option>
+                  {ceremonies.map((ceremony) => (
+                    <option key={ceremony.id} value={ceremony.id}>
+                      {ceremony.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -269,7 +306,9 @@ export function RepliesPanel({
 
           <p className="text-sm text-[var(--muted)]">
             Showing {filtered.length} of {responses.length}
-            {filter === "ALL" ? "" : ` · ${filterLabel.toLowerCase()} on any segment`}
+            {filter === "ALL"
+              ? ""
+              : ` · ${statusLabel.toLowerCase()} on ${segmentLabel ?? "any segment"}`}
             {query.trim() ? ` · search “${query.trim()}”` : ""}
             {nudgeable.length > 0
               ? ` · ${nudgeable.length} with phone`

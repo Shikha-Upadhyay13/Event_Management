@@ -81,6 +81,26 @@ describe("responseMatchesAttendanceFilter", () => {
     assert.equal(responseMatchesAttendanceFilter(attendances, "YES"), true);
     assert.equal(responseMatchesAttendanceFilter(attendances, "NO"), false);
   });
+
+  it("scopes the status to one segment when a ceremony is chosen", () => {
+    const scoped = [
+      { ceremonyId: "sangeet", attending: "MAYBE" },
+      { ceremonyId: "wedding", attending: "YES" },
+    ];
+    assert.equal(
+      responseMatchesAttendanceFilter(scoped, "MAYBE", "sangeet"),
+      true,
+    );
+    assert.equal(
+      responseMatchesAttendanceFilter(scoped, "MAYBE", "wedding"),
+      false,
+    );
+    assert.equal(
+      responseMatchesAttendanceFilter(scoped, "YES", "wedding"),
+      true,
+    );
+    assert.equal(responseMatchesAttendanceFilter(scoped, "ALL", "wedding"), true);
+  });
 });
 
 describe("responseMatchesQuery", () => {

@@ -359,6 +359,12 @@ Optional env:
 - Event cards on `/dashboard` show household reply counts.
 - Active cards also show `Invite open`, the reply-by countdown (`Invite open · 3 days left`), or the closed-deadline label. Draft cards show `Draft — invite closed`.
 
+## Replies segment filter (v43)
+
+- Replies tab adds an **Any segment** picker next to the Yes / Maybe / No chips (shown when the event has more than one segment).
+- Picking a segment scopes the status to that ceremony, e.g. Maybe · Sangeet lists only households unsure about Sangeet. All still shows every household.
+- Copy check-in list and Nudge next use the scoped list, and the copied list's filter line names the segment.
+
 ## Still later
 
 Payments.

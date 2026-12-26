@@ -49,13 +49,21 @@ export function guestWhatsAppNudgeHref(input: {
   );
 }
 
-/** Household matches when any ceremony attendance equals the filter. */
+/**
+ * Household matches when a ceremony attendance equals the filter. With a
+ * ceremonyId, only that segment's answer counts; "ALL" always matches.
+ */
 export function responseMatchesAttendanceFilter(
-  attendances: Array<{ attending: string }>,
+  attendances: Array<{ attending: string; ceremonyId?: string }>,
   filter: AttendanceFilter,
+  ceremonyId?: string | null,
 ): boolean {
   if (filter === "ALL") return true;
-  return attendances.some((attendance) => attendance.attending === filter);
+  return attendances.some(
+    (attendance) =>
+      attendance.attending === filter &&
+      (!ceremonyId || attendance.ceremonyId === ceremonyId),
+  );
 }
 
 /** Match Replies search by household name or phone digits. */
