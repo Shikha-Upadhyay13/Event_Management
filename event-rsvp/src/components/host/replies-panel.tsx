@@ -16,6 +16,7 @@ import {
   responseMatchesAttendanceFilter,
   responseMatchesQuery,
   responsesWithNudgePhone,
+  unansweredCeremonyIds,
   type AttendanceFilter,
 } from "@/lib/guest-nudge";
 import {
@@ -77,6 +78,11 @@ export function RepliesPanel({
   const [tone, setTone] = useState<"success" | "error">("success");
   const [pending, startTransition] = useTransition();
 
+  const ceremonyIds = useMemo(
+    () => ceremonies.map((ceremony) => ceremony.id),
+    [ceremonies],
+  );
+
   const filtered = useMemo(
     () =>
       responses.filter(
@@ -85,9 +91,10 @@ export function RepliesPanel({
             response.attendances,
             filter,
             segmentId || null,
+            ceremonyIds,
           ) && responseMatchesQuery(response, query),
       ),
-    [responses, filter, segmentId, query],
+    [responses, filter, segmentId, ceremonyIds, query],
   );
 
   const nudgeable = useMemo(
@@ -243,7 +250,7 @@ export function RepliesPanel({
                 placeholder="Priya or 98…"
               />
             </div>
-            <div className="gc-tab-track w-full max-w-md sm:w-auto">
+            <div className="gc-tab-track w-full max-w-lg sm:w-auto">
               {ATTENDANCE_FILTERS.map((item) => (
                 <button
                   key={item.id}
@@ -322,7 +329,9 @@ export function RepliesPanel({
             <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
               {query.trim()
                 ? "No households match this search and filter."
-                : "No households match this attendance filter."}
+                : filter === "NONE"
+                  ? `Every household has answered for ${segmentLabel ?? "every segment"}.`
+                  : "No households match this attendance filter."}
             </p>
           ) : (
             <ul className="gc-panel divide-y divide-[var(--border)] overflow-hidden">
@@ -371,16 +380,23 @@ export function RepliesPanel({
                       </div>
                     </div>
                     <p className="mt-1 text-[var(--muted)]">
-                      {response.attendances
-                        .map((a) => {
+                      {[
+                        ...response.attendances.map((a) => {
                           const ceremony = ceremonies.find(
                             (c) => c.id === a.ceremonyId,
                           );
                           return `${ceremony?.label ?? "Ceremony"}: ${a.attending}${
                             a.mealPreference ? ` (${a.mealPreference})` : ""
                           }`;
-                        })
-                        .join(" · ")}
+                        }),
+                        ...unansweredCeremonyIds(
+                          response.attendances,
+                          ceremonyIds,
+                        ).map(
+                          (id) =>
+                            `${ceremonies.find((c) => c.id === id)?.label ?? "Ceremony"}: no answer`,
+                        ),
+                      ].join(" · ")}
                     </p>
                   </li>
                 );

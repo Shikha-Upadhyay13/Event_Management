@@ -7,6 +7,7 @@ import {
   responseMatchesAttendanceFilter,
   responseMatchesQuery,
   responsesWithNudgePhone,
+  unansweredCeremonyIds,
 } from "./guest-nudge";
 
 describe("guestNudgeMessage", () => {
@@ -100,6 +101,43 @@ describe("responseMatchesAttendanceFilter", () => {
       true,
     );
     assert.equal(responseMatchesAttendanceFilter(scoped, "ALL", "wedding"), true);
+  });
+
+  it("finds households with no answer for a segment added later", () => {
+    const answered = [
+      { ceremonyId: "sangeet", attending: "YES" },
+      { ceremonyId: "wedding", attending: "NO" },
+    ];
+    const ids = ["mehendi", "sangeet", "wedding"];
+    assert.equal(
+      responseMatchesAttendanceFilter(answered, "NONE", null, ids),
+      true,
+    );
+    assert.equal(
+      responseMatchesAttendanceFilter(answered, "NONE", "mehendi", ids),
+      true,
+    );
+    assert.equal(
+      responseMatchesAttendanceFilter(answered, "NONE", "sangeet", ids),
+      false,
+    );
+    assert.equal(
+      responseMatchesAttendanceFilter(answered, "NONE", null, [
+        "sangeet",
+        "wedding",
+      ]),
+      false,
+    );
+  });
+});
+
+describe("unansweredCeremonyIds", () => {
+  it("keeps segment order and skips answered ones", () => {
+    assert.deepEqual(
+      unansweredCeremonyIds([{ ceremonyId: "b" }], ["a", "b", "c"]),
+      ["a", "c"],
+    );
+    assert.deepEqual(unansweredCeremonyIds([], []), []);
   });
 });
 

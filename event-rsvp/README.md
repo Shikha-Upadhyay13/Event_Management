@@ -365,6 +365,12 @@ Optional env:
 - Picking a segment scopes the status to that ceremony, e.g. Maybe · Sangeet lists only households unsure about Sangeet. All still shows every household.
 - Copy check-in list and Nudge next use the scoped list, and the copied list's filter line names the segment.
 
+## No-answer filter (v44)
+
+- Segments added after guests replied have no answer from those households. Replies adds a **No answer** chip that lists them.
+- With **Any segment** it shows households missing at least one segment; pick a segment (e.g. Mehendi) to see only those missing that one.
+- Each reply row lists missing segments as “Mehendi: no answer”. Copy check-in list and Nudge next work on the filtered list, and the guest page’s attendance form fills the gap.
+
 ## Still later
 
 Payments.

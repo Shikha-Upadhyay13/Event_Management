@@ -1,6 +1,6 @@
 import { toWhatsAppDigits, waMeLink } from "@/lib/whatsapp";
 
-export type AttendanceFilter = "ALL" | "YES" | "MAYBE" | "NO";
+export type AttendanceFilter = "ALL" | "YES" | "MAYBE" | "NO" | "NONE";
 
 export const ATTENDANCE_FILTERS: Array<{
   id: AttendanceFilter;
@@ -10,6 +10,7 @@ export const ATTENDANCE_FILTERS: Array<{
   { id: "YES", label: "Yes" },
   { id: "MAYBE", label: "Maybe" },
   { id: "NO", label: "No" },
+  { id: "NONE", label: "No answer" },
 ];
 
 export function guestNudgeMessage(input: {
@@ -49,16 +50,32 @@ export function guestWhatsAppNudgeHref(input: {
   );
 }
 
+/** Segment ids (in the given order) the household has no answer for. */
+export function unansweredCeremonyIds(
+  attendances: Array<{ ceremonyId?: string }>,
+  ceremonyIds: string[],
+): string[] {
+  const answered = new Set(attendances.map((attendance) => attendance.ceremonyId));
+  return ceremonyIds.filter((id) => !answered.has(id));
+}
+
 /**
  * Household matches when a ceremony attendance equals the filter. With a
  * ceremonyId, only that segment's answer counts; "ALL" always matches.
+ * "NONE" matches households missing an answer for the chosen segment, or for
+ * any of `ceremonyIds` when no segment is chosen.
  */
 export function responseMatchesAttendanceFilter(
   attendances: Array<{ attending: string; ceremonyId?: string }>,
   filter: AttendanceFilter,
   ceremonyId?: string | null,
+  ceremonyIds: string[] = [],
 ): boolean {
   if (filter === "ALL") return true;
+  if (filter === "NONE") {
+    const targets = ceremonyId ? [ceremonyId] : ceremonyIds;
+    return unansweredCeremonyIds(attendances, targets).length > 0;
+  }
   return attendances.some(
     (attendance) =>
       attendance.attending === filter &&
