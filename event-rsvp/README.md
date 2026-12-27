@@ -371,6 +371,11 @@ Optional env:
 - With **Any segment** it shows households missing at least one segment; pick a segment (e.g. Mehendi) to see only those missing that one.
 - Each reply row lists missing segments as “Mehendi: no answer”. Copy check-in list and Nudge next work on the filtered list, and the guest page’s attendance form fills the gap.
 
+## New-segment replies (v45)
+
+- When a returning guest looks up their reply by phone and the hosts have added a segment since, the invite flags it as **New**, leaves it unselected, and asks them to choose before continuing. It no longer silently defaults to “Coming · Veg”.
+- WhatsApp check-ins from Replies and the guest page name the missing segments (“We've added Mehendi. Please let us know if you can make it.”), and the copied check-in list notes “no answer for Mehendi” per household.
+
 ## Still later
 
 Payments.

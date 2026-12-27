@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { lookupRsvpAction, submitRsvpAction } from "@/actions/rsvp";
+import { joinSegmentLabels, unansweredCeremonyIds } from "@/lib/guest-nudge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,7 +60,14 @@ export function RsvpForm({
   const [done, setDone] = useState(false);
   const [isUpdate, setIsUpdate] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
+  /** Segments missing from the guest's earlier reply; they must pick an answer. */
+  const [newSegmentIds, setNewSegmentIds] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
+  const newSegmentLabels = joinSegmentLabels(
+    ceremonies
+      .filter((ceremony) => newSegmentIds.includes(ceremony.id))
+      .map((ceremony) => ceremony.label),
+  );
 
   const [attendance, setAttendance] = useState<Record<string, AttendanceDraft>>(
     () => defaultAttendance(ceremonies),
@@ -91,6 +99,7 @@ export function RsvpForm({
     const cleaned = phone.trim();
     if (!cleaned) {
       setIsUpdate(false);
+      setNewSegmentIds([]);
       setStep(1);
       return;
     }
@@ -119,8 +128,15 @@ export function RsvpForm({
           }
           return next;
         });
+        setNewSegmentIds(
+          unansweredCeremonyIds(
+            result.attendances,
+            ceremonies.map((ceremony) => ceremony.id),
+          ),
+        );
       } else {
         setIsUpdate(false);
+        setNewSegmentIds([]);
       }
       setStep(1);
     } finally {
@@ -291,15 +307,32 @@ export function RsvpForm({
 
         {step === 1 && (
           <div className="space-y-4">
+            {newSegmentLabels ? (
+              <p className="rounded-md bg-[var(--accent-soft)] px-3 py-2 text-sm text-[var(--accent-hover)]">
+                The hosts added {newSegmentLabels} since your last reply.
+                Choose an answer for {newSegmentIds.length === 1 ? "it" : "each"}{" "}
+                to continue.
+              </p>
+            ) : null}
             {ceremonies.map((ceremony) => {
               const draft = attendance[ceremony.id];
+              const isNew = newSegmentIds.includes(ceremony.id);
               return (
                 <fieldset
                   key={ceremony.id}
-                  className="rounded-lg border border-[var(--border)] p-4"
+                  className={`rounded-lg border p-4 ${
+                    isNew
+                      ? "border-[var(--accent)]"
+                      : "border-[var(--border)]"
+                  }`}
                 >
                   <legend className="px-1 text-sm font-semibold">
                     {ceremony.label}
+                    {isNew ? (
+                      <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent-hover)]">
+                        New
+                      </span>
+                    ) : null}
                   </legend>
                   {(ceremony.venue || ceremony.startsAt) && (
                     <p className="mb-2 text-xs text-[var(--muted)]">
@@ -324,11 +357,19 @@ export function RsvpForm({
                       <button
                         key={value}
                         type="button"
-                        onClick={() =>
-                          updateAttendance(ceremony.id, { attending: value })
-                        }
+                        onClick={() => {
+                          updateAttendance(ceremony.id, { attending: value });
+                          if (isNew) {
+                            setNewSegmentIds((prev) =>
+                              prev.filter((id) => id !== ceremony.id),
+                            );
+                            setError(null);
+                          }
+                        }}
                         className={`gc-chip px-3 py-2 text-sm ${
-                          draft.attending === value ? "gc-chip-active" : ""
+                          !isNew && draft.attending === value
+                            ? "gc-chip-active"
+                            : ""
                         }`}
                       >
                         {value === "YES"
@@ -339,7 +380,7 @@ export function RsvpForm({
                       </button>
                     ))}
                   </div>
-                  {draft.attending === "YES" && (
+                  {!isNew && draft.attending === "YES" && (
                     <div className="mt-3 space-y-3">
                       <div>
                         <Label>Food preference</Label>
@@ -453,7 +494,17 @@ export function RsvpForm({
               {lookingUp ? "Looking up…" : "Continue"}
             </Button>
           ) : step < 2 ? (
-            <Button type="button" onClick={() => setStep((s) => s + 1)}>
+            <Button
+              type="button"
+              onClick={() => {
+                if (newSegmentLabels) {
+                  setError(`Choose an answer for ${newSegmentLabels}.`);
+                  return;
+                }
+                setError(null);
+                setStep((s) => s + 1);
+              }}
+            >
               Continue
             </Button>
           ) : (

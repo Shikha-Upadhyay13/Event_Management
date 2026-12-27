@@ -83,6 +83,12 @@ export function RepliesPanel({
     [ceremonies],
   );
 
+  function missingSegmentLabels(response: Response): string[] {
+    return unansweredCeremonyIds(response.attendances, ceremonyIds).map(
+      (id) => ceremonies.find((c) => c.id === id)?.label ?? "Ceremony",
+    );
+  }
+
   const filtered = useMemo(
     () =>
       responses.filter(
@@ -145,7 +151,11 @@ export function RepliesPanel({
             inviteUrl,
             filterLabel,
             replyByLine,
-            responses: nudgeable,
+            responses: nudgeable.map((response) => ({
+              respondentName: response.respondentName,
+              phone: response.phone,
+              missingSegmentLabels: missingSegmentLabels(response),
+            })),
           }),
         );
         setTone("success");
@@ -173,6 +183,7 @@ export function RepliesPanel({
         eventTitle,
         inviteUrl,
         replyByLine,
+        missingSegmentLabels: missingSegmentLabels(response),
       });
       if (!href) {
         setTone("error");
@@ -336,12 +347,14 @@ export function RepliesPanel({
           ) : (
             <ul className="gc-panel divide-y divide-[var(--border)] overflow-hidden">
               {filtered.map((response) => {
+                const missing = missingSegmentLabels(response);
                 const nudgeHref = guestWhatsAppNudgeHref({
                   phone: response.phone,
                   respondentName: response.respondentName,
                   eventTitle,
                   inviteUrl,
                   replyByLine,
+                  missingSegmentLabels: missing,
                 });
                 return (
                   <li
@@ -389,13 +402,7 @@ export function RepliesPanel({
                             a.mealPreference ? ` (${a.mealPreference})` : ""
                           }`;
                         }),
-                        ...unansweredCeremonyIds(
-                          response.attendances,
-                          ceremonyIds,
-                        ).map(
-                          (id) =>
-                            `${ceremonies.find((c) => c.id === id)?.label ?? "Ceremony"}: no answer`,
-                        ),
+                        ...missing.map((label) => `${label}: no answer`),
                       ].join(" · ")}
                     </p>
                   </li>

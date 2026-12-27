@@ -112,6 +112,7 @@ Host browses curated vendors (and later: match by counts & budget)
 43. **v42 — Dashboard reply status** — event cards show reply counts and reply-by countdown *(shipped)*
 44. **v43 — Replies segment filter** — scope Yes / Maybe / No to one segment and nudge just those households *(shipped)*
 45. **v44 — No-answer filter** — find households with no reply for a segment added later, and nudge them *(shipped)*
+46. **v45 — New-segment replies** — returning guests must answer newly added segments, and nudges name them *(shipped)*
 
 ---
 

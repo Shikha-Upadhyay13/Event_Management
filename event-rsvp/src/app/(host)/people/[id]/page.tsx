@@ -7,7 +7,10 @@ import { GuestAttendancesForm } from "@/components/host/guest-attendances-form";
 import { GuestContactForm } from "@/components/host/guest-contact-form";
 import { Button } from "@/components/ui/button";
 import { absoluteUrl } from "@/lib/absolute-url";
-import { guestWhatsAppNudgeHref } from "@/lib/guest-nudge";
+import {
+  guestWhatsAppNudgeHref,
+  unansweredCeremonyIds,
+} from "@/lib/guest-nudge";
 import { replyDeadlineReminderLine } from "@/lib/reply-deadline";
 import { getEventAccess, roleAtLeast } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
@@ -76,6 +79,14 @@ export default async function PersonDetailPage({
     eventTitle: event.title,
     inviteUrl,
     replyByLine: replyDeadlineReminderLine(response.invite.replyBy),
+    missingSegmentLabels: unansweredCeremonyIds(
+      response.attendances,
+      event.ceremonies.map((ceremony) => ceremony.id),
+    ).map(
+      (ceremonyId) =>
+        event.ceremonies.find((ceremony) => ceremony.id === ceremonyId)
+          ?.label ?? "Ceremony",
+    ),
   });
 
   return (

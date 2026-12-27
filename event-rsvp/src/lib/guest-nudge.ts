@@ -13,21 +13,34 @@ export const ATTENDANCE_FILTERS: Array<{
   { id: "NONE", label: "No answer" },
 ];
 
+/** "Mehendi", "Mehendi and Haldi", "Mehendi, Haldi and Sangeet". */
+export function joinSegmentLabels(labels: string[]): string {
+  const clean = labels.map((label) => label.trim()).filter(Boolean);
+  if (clean.length <= 1) return clean[0] ?? "";
+  return `${clean.slice(0, -1).join(", ")} and ${clean[clean.length - 1]}`;
+}
+
 export function guestNudgeMessage(input: {
   respondentName: string;
   eventTitle: string;
   inviteUrl?: string | null;
   /** Optional "Please reply by …" line when a deadline is still open. */
   replyByLine?: string | null;
+  /** Segments this household has not answered yet (e.g. added later). */
+  missingSegmentLabels?: string[];
 }) {
   const name = input.respondentName.trim() || "there";
   const base = `Hi ${name}, quick check-in for ${input.eventTitle}.`;
+  const missing = joinSegmentLabels(input.missingSegmentLabels ?? []);
+  const missingBit = missing
+    ? ` We've added ${missing}. Please let us know if you can make it.`
+    : "";
   const deadline = input.replyByLine?.trim();
   const deadlineBit = deadline ? ` ${deadline}` : "";
   if (input.inviteUrl?.trim()) {
-    return `${base}${deadlineBit} If anything changed for your household, you can update the reply here: ${input.inviteUrl.trim()}`;
+    return `${base}${missingBit}${deadlineBit} If anything changed for your household, you can update the reply here: ${input.inviteUrl.trim()}`;
   }
-  return `${base}${deadlineBit} Reply here if your plans or meal preference changed.`;
+  return `${base}${missingBit}${deadlineBit} Reply here if your plans or meal preference changed.`;
 }
 
 export function guestWhatsAppNudgeHref(input: {
@@ -36,6 +49,7 @@ export function guestWhatsAppNudgeHref(input: {
   eventTitle: string;
   inviteUrl?: string | null;
   replyByLine?: string | null;
+  missingSegmentLabels?: string[];
 }) {
   if (!input.phone?.trim()) return null;
   if (toWhatsAppDigits(input.phone).length < 10) return null;
@@ -45,6 +59,7 @@ export function guestWhatsAppNudgeHref(input: {
       eventTitle: input.eventTitle,
       inviteUrl: input.inviteUrl,
       replyByLine: input.replyByLine,
+      missingSegmentLabels: input.missingSegmentLabels,
     }),
     input.phone,
   );
@@ -120,6 +135,7 @@ export function buildBulkNudgeListText(input: {
   responses: Array<{
     respondentName: string;
     phone: string | null | undefined;
+    missingSegmentLabels?: string[];
   }>;
 }) {
   const lines = [
@@ -138,7 +154,12 @@ export function buildBulkNudgeListText(input: {
   }
   for (const response of input.responses) {
     const phone = response.phone?.trim() || "no phone";
-    lines.push(`- ${response.respondentName.trim() || "Guest"} · ${phone}`);
+    const missing = joinSegmentLabels(response.missingSegmentLabels ?? []);
+    lines.push(
+      `- ${response.respondentName.trim() || "Guest"} · ${phone}${
+        missing ? ` · no answer for ${missing}` : ""
+      }`,
+    );
   }
   return lines.join("\n").trim();
 }

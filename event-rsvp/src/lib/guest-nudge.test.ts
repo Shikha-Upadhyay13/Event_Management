@@ -4,6 +4,7 @@ import {
   buildBulkNudgeListText,
   guestNudgeMessage,
   guestWhatsAppNudgeHref,
+  joinSegmentLabels,
   responseMatchesAttendanceFilter,
   responseMatchesQuery,
   responsesWithNudgePhone,
@@ -31,6 +32,39 @@ describe("guestNudgeMessage", () => {
     });
     assert.match(text, /Please reply by 10 Dec 2026/);
     assert.match(text, /gathercount\.vercel\.app\/i\/abc/);
+  });
+});
+
+describe("joinSegmentLabels", () => {
+  it("joins one, two and three labels naturally", () => {
+    assert.equal(joinSegmentLabels([]), "");
+    assert.equal(joinSegmentLabels(["Mehendi"]), "Mehendi");
+    assert.equal(joinSegmentLabels(["Mehendi", "Haldi"]), "Mehendi and Haldi");
+    assert.equal(
+      joinSegmentLabels(["Mehendi", " ", "Haldi", "Sangeet"]),
+      "Mehendi, Haldi and Sangeet",
+    );
+  });
+});
+
+describe("guestNudgeMessage missing segments", () => {
+  it("names segments the household has not answered", () => {
+    const text = guestNudgeMessage({
+      respondentName: "Priya",
+      eventTitle: "Wedding",
+      inviteUrl: "https://example.com/i/x",
+      missingSegmentLabels: ["Mehendi", "Haldi"],
+    });
+    assert.match(text, /We've added Mehendi and Haldi\. Please let us know/);
+  });
+
+  it("stays the plain check-in without missing segments", () => {
+    const text = guestNudgeMessage({
+      respondentName: "Priya",
+      eventTitle: "Wedding",
+      missingSegmentLabels: [],
+    });
+    assert.doesNotMatch(text, /We've added/);
   });
 });
 
@@ -203,5 +237,22 @@ describe("buildBulkNudgeListText", () => {
       responses: [{ respondentName: "Priya", phone: "+919876543210" }],
     });
     assert.match(text, /Please reply by 10 Dec 2026/);
+  });
+
+  it("notes missing segments per household", () => {
+    const text = buildBulkNudgeListText({
+      eventTitle: "Ananya & Rohan",
+      filterLabel: "No answer",
+      responses: [
+        {
+          respondentName: "Priya",
+          phone: "+919876543210",
+          missingSegmentLabels: ["Mehendi"],
+        },
+        { respondentName: "Aman", phone: "+919812345678" },
+      ],
+    });
+    assert.match(text, /- Priya · \+919876543210 · no answer for Mehendi/);
+    assert.match(text, /- Aman · \+919812345678$/m);
   });
 });
