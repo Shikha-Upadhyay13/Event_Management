@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { assertEventEditor } from "@/lib/ownership";
+import { findPhoneMatch, isSamePhone } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { parseRepliesCsv } from "@/lib/replies-csv";
 import {
@@ -83,12 +84,13 @@ export async function createGuestResponseAction(
 
     const phone = parsed.data.phone?.trim() || null;
     if (phone) {
-      const conflict = await withDbRetry(() =>
-        prisma.guestResponse.findFirst({
-          where: { inviteId: event.invite!.id, phone },
-          select: { id: true, respondentName: true },
+      const candidates = await withDbRetry(() =>
+        prisma.guestResponse.findMany({
+          where: { inviteId: event.invite!.id, phone: { not: null } },
+          select: { id: true, respondentName: true, phone: true },
         }),
       );
+      const conflict = findPhoneMatch(candidates, phone);
       if (conflict) {
         return {
           error: `That phone is already used by ${conflict.respondentName}.`,
@@ -249,13 +251,16 @@ export async function importGuestResponsesAction(
         let created = 0;
         let updated = 0;
 
+        // The CSV parser already merges rows that share a phone, so matching
+        // against replies saved before this import is enough.
+        const candidates = await tx.guestResponse.findMany({
+          where: { inviteId: event.invite!.id, phone: { not: null } },
+          select: { id: true, phone: true },
+          orderBy: { updatedAt: "desc" },
+        });
+
         for (const household of prepared) {
-          const existing = household.phone
-            ? await tx.guestResponse.findFirst({
-                where: { inviteId: event.invite!.id, phone: household.phone },
-                select: { id: true },
-              })
-            : null;
+          const existing = findPhoneMatch(candidates, household.phone);
 
           if (existing) {
             await tx.ceremonyAttendance.deleteMany({
@@ -343,6 +348,7 @@ export async function updateGuestResponseAction(
         select: {
           id: true,
           inviteId: true,
+          phone: true,
           invite: {
             select: {
               eventId: true,
@@ -366,17 +372,23 @@ export async function updateGuestResponseAction(
 
     const phone = parsed.data.phone?.trim() || null;
     if (phone) {
-      const conflict = await withDbRetry(() =>
-        prisma.guestResponse.findFirst({
+      const candidates = await withDbRetry(() =>
+        prisma.guestResponse.findMany({
           where: {
             inviteId: response.inviteId,
-            phone,
+            phone: { not: null },
             NOT: { id: response.id },
           },
-          select: { id: true, respondentName: true },
+          select: { id: true, respondentName: true, phone: true },
         }),
       );
-      if (conflict) {
+      const conflict = findPhoneMatch(candidates, phone);
+      // Older duplicates can share a number in different formats. Keep them
+      // editable as long as this household's own number is not changing.
+      if (
+        conflict &&
+        (conflict.phone === phone || !isSamePhone(response.phone, phone))
+      ) {
         return {
           error: `That phone is already used by ${conflict.respondentName}.`,
         };

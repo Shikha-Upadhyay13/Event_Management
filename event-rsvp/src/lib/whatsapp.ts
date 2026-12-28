@@ -1,3 +1,5 @@
+import { normalizePhoneDigits } from "@/lib/phone";
+
 export function whatsappCloudConfigured() {
   return Boolean(
     process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID,
@@ -5,7 +7,7 @@ export function whatsappCloudConfigured() {
 }
 
 export function toWhatsAppDigits(phone: string) {
-  return phone.replace(/\D/g, "");
+  return normalizePhoneDigits(phone);
 }
 
 export function waMeLink(text: string, phone?: string | null) {

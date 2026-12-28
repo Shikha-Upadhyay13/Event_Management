@@ -113,6 +113,7 @@ Host browses curated vendors (and later: match by counts & budget)
 44. **v43 — Replies segment filter** — scope Yes / Maybe / No to one segment and nudge just those households *(shipped)*
 45. **v44 — No-answer filter** — find households with no reply for a segment added later, and nudge them *(shipped)*
 46. **v45 — New-segment replies** — returning guests must answer newly added segments, and nudges name them *(shipped)*
+47. **v46 — Phone matching** — one household per number however it is typed, and WhatsApp links include the country code *(shipped)*
 
 ---
 

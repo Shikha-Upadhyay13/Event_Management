@@ -1,3 +1,5 @@
+import { normalizePhoneDigits } from "@/lib/phone";
+
 export type RepliesCsvAttendance = {
   ceremonyLabel: string;
   attending: string;
@@ -114,7 +116,7 @@ function householdKey(input: {
   notes: string | null;
 }) {
   const phone = input.phone?.trim() || "";
-  if (phone) return `phone:${phone}`;
+  if (phone) return `phone:${normalizePhoneDigits(phone) || phone}`;
   return `name:${input.respondentName.trim().toLowerCase()}|${input.partySize}|${(input.notes ?? "").trim()}`;
 }
 

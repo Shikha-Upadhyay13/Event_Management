@@ -113,4 +113,18 @@ describe("parseRepliesCsv", () => {
     assert.equal(grouped.households.length, 1);
     assert.equal(grouped.households[0]!.attendances.length, 2);
   });
+
+  it("groups rows that write the same phone differently", () => {
+    const grouped = parseRepliesCsv(
+      [
+        "Name,Phone,Party size,Notes,Updated at,Ceremony,Attending,Meal,Allergy note",
+        "Priya,+91 98765 43210,2,,2026-12-14T10:00:00.000Z,Haldi,YES,VEG,",
+        "Priya,9876543210,2,,2026-12-14T10:00:00.000Z,Reception,NO,,",
+      ].join("\n"),
+    );
+    assert.equal(grouped.ok, true);
+    if (!grouped.ok) return;
+    assert.equal(grouped.households.length, 1);
+    assert.equal(grouped.households[0]!.attendances.length, 2);
+  });
 });

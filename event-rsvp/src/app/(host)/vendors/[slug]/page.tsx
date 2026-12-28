@@ -12,6 +12,7 @@ import {
   formatStartingPrice,
 } from "@/lib/vendors";
 import { cn } from "@/lib/utils";
+import { waMeLink } from "@/lib/whatsapp";
 
 export default async function VendorDetailPage({
   params,
@@ -61,9 +62,10 @@ export default async function VendorDetailPage({
 
   const price = formatStartingPrice(vendor.startingPriceInr);
   const waLink = vendor.phone
-    ? `https://wa.me/${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
+    ? waMeLink(
         `Hi ${vendor.name}, I found you on GatherCount and wanted to ask about availability for our wedding.`,
-      )}`
+        vendor.phone,
+      )
     : null;
 
   return (

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { friendlyDbError, withDbRetry } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
 import { validatePartySize } from "@/lib/party-size";
+import { findPhoneMatch } from "@/lib/phone";
 import { rateLimit } from "@/lib/rate-limit";
 import { isReplyDeadlinePassed } from "@/lib/reply-deadline";
 import { rsvpSchema } from "@/lib/validations";
@@ -48,9 +49,19 @@ export async function lookupRsvpAction(
       return { error: "The reply deadline for this invite has passed." };
     }
 
+    const candidates = await withDbRetry(() =>
+      prisma.guestResponse.findMany({
+        where: { inviteId: invite.id, phone: { not: null } },
+        select: { id: true, phone: true },
+        orderBy: { updatedAt: "desc" },
+      }),
+    );
+    const match = findPhoneMatch(candidates, cleaned);
+    if (!match) return { found: false };
+
     const existing = await withDbRetry(() =>
-      prisma.guestResponse.findFirst({
-        where: { inviteId: invite.id, phone: cleaned },
+      prisma.guestResponse.findUnique({
+        where: { id: match.id },
         include: { attendances: true },
       }),
     );
@@ -143,9 +154,12 @@ export async function submitRsvpAction(input: unknown) {
     const response = await withDbRetry(() =>
       prisma.$transaction(async (tx) => {
         if (phone) {
-          const existing = await tx.guestResponse.findFirst({
-            where: { inviteId: invite.id, phone },
+          const candidates = await tx.guestResponse.findMany({
+            where: { inviteId: invite.id, phone: { not: null } },
+            select: { id: true, phone: true },
+            orderBy: { updatedAt: "desc" },
           });
+          const existing = findPhoneMatch(candidates, phone);
           if (existing) {
             await tx.ceremonyAttendance.deleteMany({
               where: { guestResponseId: existing.id },

@@ -376,6 +376,12 @@ Optional env:
 - When a returning guest looks up their reply by phone and the hosts have added a segment since, the invite flags it as **New**, leaves it unselected, and asks them to choose before continuing. It no longer silently defaults to “Coming · Veg”.
 - WhatsApp check-ins from Replies and the guest page name the missing segments (“We've added Mehendi. Please let us know if you can make it.”), and the copied check-in list notes “no answer for Mehendi” per household.
 
+## Phone matching (v46)
+
+- `98765 43210`, `098765 43210` and `+91 98765 43210` now count as the same household when guests update a reply, and when hosts add a household, edit a contact, or import a CSV. Numbers written with another country code keep it.
+- WhatsApp links and Cloud sends add `91` to bare 10-digit Indian mobiles, so check-ins reach the right chat.
+- Phones are stored as typed. Duplicates saved before v46 are not merged; delete the extra reply from the Replies tab.
+
 ## Still later
 
 Payments.
