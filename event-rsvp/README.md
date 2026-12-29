@@ -373,7 +373,7 @@ Optional env:
 
 ## New-segment replies (v45)
 
-- When a returning guest looks up their reply by phone and the hosts have added a segment since, the invite flags it as **New**, leaves it unselected, and asks them to choose before continuing. It no longer silently defaults to “Coming · Veg”.
+- When a returning guest looks up their reply by phone and the hosts have added a segment since, the invite flags it as **New**, leaves it unselected, and asks them to choose before continuing. It no longer silently defaults to Coming · Veg. First replies also start blank (v48).
 - WhatsApp check-ins from Replies and the guest page name the missing segments (“We've added Mehendi. Please let us know if you can make it.”), and the copied check-in list notes “no answer for Mehendi” per household.
 
 ## Phone matching (v46)
@@ -387,6 +387,11 @@ Optional env:
 - Replies flags households that share a phone number typed in different formats, e.g. `98765 43210` and `+91 98765 43210`.
 - The banner suggests keeping the latest reply. Hosts with edit access can delete each extra from the banner. Plate counts stay inflated until those extras are gone.
 - Matching rows also show a **Duplicate phone** badge.
+
+## Explicit RSVP answers (v48)
+
+- The public invite no longer pre-selects **Coming · Veg** for a first reply. Guests choose Coming, Maybe, or Can't make it for each segment, and Coming still needs a meal.
+- Continue stays blocked until every segment has an answer. Returning guests keep their earlier answers, and newly added segments still start blank.
 
 ## Still later
 

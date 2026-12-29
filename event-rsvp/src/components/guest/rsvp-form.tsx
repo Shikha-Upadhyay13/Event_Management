@@ -13,6 +13,11 @@ import {
   downloadIcsFile,
 } from "@/lib/ics";
 import { validatePartySize } from "@/lib/party-size";
+import {
+  blankRsvpDrafts,
+  rsvpCeremoniesStepError,
+  type RsvpAttendanceChoice,
+} from "@/lib/rsvp-draft";
 
 type Ceremony = {
   id: string;
@@ -22,18 +27,21 @@ type Ceremony = {
 };
 
 type AttendanceDraft = {
-  attending: "YES" | "NO" | "MAYBE";
+  attending: RsvpAttendanceChoice;
   mealPreference: "VEG" | "NON_VEG" | "JAIN" | "CHILD" | "OTHER" | "";
   allergyNote: string;
 };
 
-function defaultAttendance(ceremonies: Ceremony[]) {
+function defaultAttendance(
+  ceremonies: Ceremony[],
+): Record<string, AttendanceDraft> {
+  const blanks = blankRsvpDrafts(ceremonies.map((ceremony) => ceremony.id));
   return Object.fromEntries(
-    ceremonies.map((c) => [
-      c.id,
+    ceremonies.map((ceremony) => [
+      ceremony.id,
       {
-        attending: "YES" as const,
-        mealPreference: "VEG" as const,
+        attending: blanks[ceremony.id]!.attending,
+        mealPreference: "",
         allergyNote: "",
       },
     ]),
@@ -83,10 +91,29 @@ export function RsvpForm({
   );
 
   function updateAttendance(id: string, patch: Partial<AttendanceDraft>) {
-    setAttendance((prev) => ({
-      ...prev,
-      [id]: { ...prev[id], ...patch },
-    }));
+    setAttendance((prev) => {
+      const current = prev[id] ?? {
+        attending: "" as const,
+        mealPreference: "" as const,
+        allergyNote: "",
+      };
+      const next = { ...current, ...patch };
+      if (patch.attending && patch.attending !== "YES") {
+        next.mealPreference = "";
+        next.allergyNote = "";
+      }
+      return { ...prev, [id]: next };
+    });
+  }
+
+  function continueFromCeremonies() {
+    const stepError = rsvpCeremoniesStepError(ceremonies, attendance);
+    if (stepError) {
+      setError(stepError);
+      return;
+    }
+    setError(null);
+    setStep((s) => s + 1);
   }
 
   async function continueFromHousehold() {
@@ -117,8 +144,8 @@ export function RsvpForm({
         setPhone(result.phone);
         setPartySize(result.partySize);
         setNotes(result.notes);
-        setAttendance((prev) => {
-          const next = { ...prev };
+        setAttendance(() => {
+          const next = defaultAttendance(ceremonies);
           for (const a of result.attendances) {
             next[a.ceremonyId] = {
               attending: a.attending,
@@ -137,6 +164,7 @@ export function RsvpForm({
       } else {
         setIsUpdate(false);
         setNewSegmentIds([]);
+        setAttendance(defaultAttendance(ceremonies));
       }
       setStep(1);
     } finally {
@@ -145,6 +173,12 @@ export function RsvpForm({
   }
 
   function submit() {
+    const stepError = rsvpCeremoniesStepError(ceremonies, attendance);
+    if (stepError) {
+      setError(stepError);
+      setStep(1);
+      return;
+    }
     setError(null);
     startTransition(async () => {
       const result = await submitRsvpAction({
@@ -155,7 +189,7 @@ export function RsvpForm({
         notes,
         attendances: ceremonies.map((c) => ({
           ceremonyId: c.id,
-          attending: attendance[c.id].attending,
+          attending: attendance[c.id].attending as "YES" | "NO" | "MAYBE",
           mealPreference:
             attendance[c.id].attending === "YES"
               ? attendance[c.id].mealPreference || null
@@ -313,6 +347,11 @@ export function RsvpForm({
                 Choose an answer for {newSegmentIds.length === 1 ? "it" : "each"}{" "}
                 to continue.
               </p>
+            ) : !isUpdate ? (
+              <p className="rounded-md bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--muted)]">
+                Choose Coming, Maybe, or Can&apos;t make it for each segment.
+                Coming also needs a meal.
+              </p>
             ) : null}
             {ceremonies.map((ceremony) => {
               const draft = attendance[ceremony.id];
@@ -367,9 +406,7 @@ export function RsvpForm({
                           }
                         }}
                         className={`gc-chip px-3 py-2 text-sm ${
-                          !isNew && draft.attending === value
-                            ? "gc-chip-active"
-                            : ""
+                          draft.attending === value ? "gc-chip-active" : ""
                         }`}
                       >
                         {value === "YES"
@@ -380,7 +417,7 @@ export function RsvpForm({
                       </button>
                     ))}
                   </div>
-                  {!isNew && draft.attending === "YES" && (
+                  {draft.attending === "YES" && (
                     <div className="mt-3 space-y-3">
                       <div>
                         <Label>Food preference</Label>
@@ -494,17 +531,7 @@ export function RsvpForm({
               {lookingUp ? "Looking up…" : "Continue"}
             </Button>
           ) : step < 2 ? (
-            <Button
-              type="button"
-              onClick={() => {
-                if (newSegmentLabels) {
-                  setError(`Choose an answer for ${newSegmentLabels}.`);
-                  return;
-                }
-                setError(null);
-                setStep((s) => s + 1);
-              }}
-            >
+            <Button type="button" onClick={continueFromCeremonies}>
               Continue
             </Button>
           ) : (
