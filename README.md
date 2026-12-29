@@ -114,6 +114,7 @@ Host browses curated vendors (and later: match by counts & budget)
 45. **v44 — No-answer filter** — find households with no reply for a segment added later, and nudge them *(shipped)*
 46. **v45 — New-segment replies** — returning guests must answer newly added segments, and nudges name them *(shipped)*
 47. **v46 — Phone matching** — one household per number however it is typed, and WhatsApp links include the country code *(shipped)*
+48. **v47 — Duplicate households** — Replies flags extras that share a phone so hosts can delete them and stop double-counting plates *(shipped)*
 
 ---
 

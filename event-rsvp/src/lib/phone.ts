@@ -28,6 +28,61 @@ export function isSamePhone(
   return digits !== "" && digits === normalizePhoneDigits(right);
 }
 
+/** Grouping key for a household phone. Blank and digit-free values stay out. */
+export function phoneMatchKey(phone: string | null | undefined): string | null {
+  const cleaned = phone?.trim() ?? "";
+  if (!cleaned) return null;
+  const digits = normalizePhoneDigits(cleaned);
+  return digits ? `d:${digits}` : `t:${cleaned}`;
+}
+
+export type DuplicatePhoneGroup<T> = {
+  key: string;
+  keepId: string;
+  members: T[];
+};
+
+/**
+ * Households that share a phone number, even if it was typed differently.
+ * The most recently updated reply is suggested as the one to keep.
+ */
+export function groupDuplicatePhoneResponses<
+  T extends {
+    id: string;
+    phone: string | null;
+    updatedAt?: Date | string | null;
+  },
+>(responses: T[]): DuplicatePhoneGroup<T>[] {
+  const groups = new Map<string, T[]>();
+  for (const response of responses) {
+    const key = phoneMatchKey(response.phone);
+    if (!key) continue;
+    const list = groups.get(key);
+    if (list) list.push(response);
+    else groups.set(key, [response]);
+  }
+
+  return [...groups.entries()]
+    .filter(([, members]) => members.length > 1)
+    .map(([key, members]) => {
+      const sorted = [...members].sort(
+        (a, b) => updatedMs(b.updatedAt) - updatedMs(a.updatedAt),
+      );
+      return { key, keepId: sorted[0]!.id, members: sorted };
+    })
+    .sort((a, b) => a.members[0]!.id.localeCompare(b.members[0]!.id));
+}
+
+export function duplicatePhoneCount<T>(groups: DuplicatePhoneGroup<T>[]): number {
+  return groups.reduce((sum, group) => sum + group.members.length - 1, 0);
+}
+
+function updatedMs(value: Date | string | null | undefined): number {
+  if (!value) return 0;
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 /** Find a household by phone: identical text wins, then the same number. */
 export function findPhoneMatch<T extends { phone: string | null }>(
   candidates: T[],

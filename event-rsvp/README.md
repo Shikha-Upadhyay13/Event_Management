@@ -380,7 +380,13 @@ Optional env:
 
 - `98765 43210`, `098765 43210` and `+91 98765 43210` now count as the same household when guests update a reply, and when hosts add a household, edit a contact, or import a CSV. Numbers written with another country code keep it.
 - WhatsApp links and Cloud sends add `91` to bare 10-digit Indian mobiles, so check-ins reach the right chat.
-- Phones are stored as typed. Duplicates saved before v46 are not merged; delete the extra reply from the Replies tab.
+- Phones are stored as typed. Duplicates saved before v46 are not merged; Replies now lists them (v47).
+
+## Duplicate households (v47)
+
+- Replies flags households that share a phone number typed in different formats, e.g. `98765 43210` and `+91 98765 43210`.
+- The banner suggests keeping the latest reply. Hosts with edit access can delete each extra from the banner. Plate counts stay inflated until those extras are gone.
+- Matching rows also show a **Duplicate phone** badge.
 
 ## Still later
 

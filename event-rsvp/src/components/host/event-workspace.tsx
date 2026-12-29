@@ -54,6 +54,7 @@ type Response = {
   respondentName: string;
   phone: string | null;
   partySize: number;
+  updatedAt?: Date | string | null;
   attendances: Attendance[];
 };
 

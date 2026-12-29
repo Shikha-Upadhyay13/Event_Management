@@ -20,6 +20,10 @@ import {
   type AttendanceFilter,
 } from "@/lib/guest-nudge";
 import {
+  duplicatePhoneCount,
+  groupDuplicatePhoneResponses,
+} from "@/lib/phone";
+import {
   replyDeadlineCountdownLabel,
   replyDeadlineReminderLine,
 } from "@/lib/reply-deadline";
@@ -36,6 +40,7 @@ type Response = {
   respondentName: string;
   phone: string | null;
   partySize: number;
+  updatedAt?: Date | string | null;
   attendances: Attendance[];
 };
 
@@ -107,6 +112,19 @@ export function RepliesPanel({
     () => responsesWithNudgePhone(filtered),
     [filtered],
   );
+
+  const duplicateGroups = useMemo(
+    () => groupDuplicatePhoneResponses(responses),
+    [responses],
+  );
+  const duplicateIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const group of duplicateGroups) {
+      for (const member of group.members) ids.add(member.id);
+    }
+    return ids;
+  }, [duplicateGroups]);
+  const extraDuplicateCount = duplicatePhoneCount(duplicateGroups);
 
   const statusLabel =
     ATTENDANCE_FILTERS.find((item) => item.id === filter)?.label ?? "All";
@@ -233,6 +251,71 @@ export function RepliesPanel({
             ? " Check-in WhatsApp messages include “Please reply by …” while the deadline is still open."
             : " Guest replies on the invite are closed."}
         </p>
+      ) : null}
+
+      {duplicateGroups.length > 0 ? (
+        <div className="space-y-3 rounded-xl border border-red-200 bg-[var(--danger-soft)] p-4">
+          <div>
+            <p className="text-sm font-medium text-[var(--danger)]">
+              {extraDuplicateCount} extra{" "}
+              {extraDuplicateCount === 1 ? "reply" : "replies"} share a phone
+              number
+            </p>
+            <p className="mt-1 text-sm text-[var(--danger)]">
+              Plate counts include every copy. Keep the latest reply and delete
+              the extras.
+            </p>
+          </div>
+          <ul className="space-y-3">
+            {duplicateGroups.map((group) => (
+              <li
+                key={group.key}
+                className="rounded-lg border border-red-200 bg-[var(--surface)] p-3"
+              >
+                <p className="text-xs text-[var(--muted)]">
+                  Same number as {group.members[0]!.phone}
+                </p>
+                <ul className="mt-2 space-y-2">
+                  {group.members.map((member) => {
+                    const keep = member.id === group.keepId;
+                    return (
+                      <li
+                        key={member.id}
+                        className="flex flex-wrap items-center justify-between gap-2 text-sm"
+                      >
+                        <div>
+                          <Link
+                            href={`/people/${member.id}`}
+                            className="font-medium text-[var(--accent-hover)] hover:underline"
+                          >
+                            {member.respondentName}
+                          </Link>
+                          <span className="text-[var(--muted)]">
+                            {" "}
+                            · {member.partySize}{" "}
+                            {member.partySize === 1 ? "person" : "people"}
+                            {member.phone ? ` · ${member.phone}` : ""}
+                          </span>
+                          {keep ? (
+                            <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent-hover)]">
+                              Latest reply
+                            </span>
+                          ) : null}
+                        </div>
+                        {canEdit && !keep ? (
+                          <DeleteGuestResponseButton
+                            responseId={member.id}
+                            respondentName={member.respondentName}
+                          />
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
 
       {canEdit ? (
@@ -362,12 +445,19 @@ export function RepliesPanel({
                     className="px-4 py-3 text-sm transition-colors hover:bg-[var(--surface-hover)]"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Link
-                        href={`/people/${response.id}`}
-                        className="font-medium text-[var(--accent-hover)] hover:underline"
-                      >
-                        {response.respondentName}
-                      </Link>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/people/${response.id}`}
+                          className="font-medium text-[var(--accent-hover)] hover:underline"
+                        >
+                          {response.respondentName}
+                        </Link>
+                        {duplicateIds.has(response.id) ? (
+                          <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-xs font-medium text-[var(--danger)]">
+                            Duplicate phone
+                          </span>
+                        ) : null}
+                      </span>
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="text-[var(--muted)]">
                           {response.partySize}{" "}

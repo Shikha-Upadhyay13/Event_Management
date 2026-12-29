@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { findPhoneMatch, isSamePhone, normalizePhoneDigits } from "./phone";
+import {
+  duplicatePhoneCount,
+  findPhoneMatch,
+  groupDuplicatePhoneResponses,
+  isSamePhone,
+  normalizePhoneDigits,
+} from "./phone";
 import { waMeLink } from "./whatsapp";
 
 describe("normalizePhoneDigits", () => {
@@ -59,6 +65,44 @@ describe("findPhoneMatch", () => {
   it("returns null without a match", () => {
     assert.equal(findPhoneMatch(households, "9000000000"), null);
     assert.equal(findPhoneMatch(households, " "), null);
+  });
+});
+
+describe("groupDuplicatePhoneResponses", () => {
+  it("groups the same number typed differently and keeps the latest reply", () => {
+    const groups = groupDuplicatePhoneResponses([
+      {
+        id: "old",
+        phone: "98765 43210",
+        updatedAt: "2026-12-01T00:00:00.000Z",
+      },
+      {
+        id: "new",
+        phone: "+91 98765 43210",
+        updatedAt: "2026-12-20T00:00:00.000Z",
+      },
+      { id: "other", phone: "9123456780", updatedAt: "2026-12-10T00:00:00.000Z" },
+      { id: "blank", phone: null },
+    ]);
+
+    assert.equal(groups.length, 1);
+    assert.equal(groups[0]!.keepId, "new");
+    assert.deepEqual(
+      groups[0]!.members.map((member) => member.id),
+      ["new", "old"],
+    );
+    assert.equal(duplicatePhoneCount(groups), 1);
+  });
+
+  it("ignores blanks and unique numbers", () => {
+    assert.deepEqual(
+      groupDuplicatePhoneResponses([
+        { id: "a", phone: null },
+        { id: "b", phone: "" },
+        { id: "c", phone: "9876543210" },
+      ]),
+      [],
+    );
   });
 });
 
