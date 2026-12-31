@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { responseMatchesQuery } from "@/lib/guest-nudge";
 import { accessibleEventsWhere } from "@/lib/ownership";
 import { prisma } from "@/lib/prisma";
 
@@ -32,21 +33,18 @@ export default async function PeoplePage({
           ...(eventId ? { id: eventId } : {}),
         },
       },
-      ...(q
-        ? {
-            OR: [
-              { respondentName: { contains: q, mode: "insensitive" } },
-              { phone: { contains: q } },
-            ],
-          }
-        : {}),
     },
     include: {
       invite: { include: { event: { select: { id: true, title: true } } } },
     },
     orderBy: { updatedAt: "desc" },
-    take: 100,
+    ...(q ? {} : { take: 100 }),
   });
+  const visible = (
+    q
+      ? responses.filter((response) => responseMatchesQuery(response, q))
+      : responses
+  ).slice(0, 100);
 
   return (
     <div className="space-y-6">
@@ -99,13 +97,13 @@ export default async function PeoplePage({
         </Button>
       </form>
 
-      {responses.length === 0 ? (
+      {visible.length === 0 ? (
         <p className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">
           No matching households. Share an invite from an event.
         </p>
       ) : (
         <ul className="gc-panel divide-y divide-[var(--border)] overflow-hidden">
-          {responses.map((response) => (
+          {visible.map((response) => (
             <li
               key={response.id}
               className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm transition-colors hover:bg-[var(--surface-hover)]"

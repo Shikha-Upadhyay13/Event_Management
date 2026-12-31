@@ -116,6 +116,7 @@ Host browses curated vendors (and later: match by counts & budget)
 47. **v46 — Phone matching** — one household per number however it is typed, and WhatsApp links include the country code *(shipped)*
 48. **v47 — Duplicate households** — Replies flags extras that share a phone so hosts can delete them and stop double-counting plates *(shipped)*
 49. **v48 — Explicit RSVP answers** — first replies start blank so guests must choose attendance and a meal, instead of defaulting to Coming · Veg *(shipped)*
+50. **v49 — People phone search** — find a household by phone even when the number was typed in a different format *(shipped)*
 
 ---
 

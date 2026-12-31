@@ -196,6 +196,16 @@ describe("responseMatchesQuery", () => {
     assert.equal(responseMatchesQuery(response, "91 98765"), true);
     assert.equal(responseMatchesQuery(response, "11111"), false);
   });
+
+  it("matches a bare stored mobile against a +91 search", () => {
+    assert.equal(
+      responseMatchesQuery(
+        { respondentName: "Priya Sharma", phone: "9876543210" },
+        "+91 98765 43210",
+      ),
+      true,
+    );
+  });
 });
 
 describe("responsesWithNudgePhone", () => {

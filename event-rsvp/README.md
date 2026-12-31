@@ -393,6 +393,11 @@ Optional env:
 - The public invite no longer pre-selects **Coming · Veg** for a first reply. Guests choose Coming, Maybe, or Can't make it for each segment, and Coming still needs a meal.
 - Continue stays blocked until every segment has an answer. Returning guests keep their earlier answers, and newly added segments still start blank.
 
+## People phone search (v49)
+
+- People search matches a household phone however it was typed. Searching `98765 43210` finds `+91 98765 43210`, and the other way around.
+- Name search is unchanged. Results still cap at 100 households.
+
 ## Still later
 
 Payments.
