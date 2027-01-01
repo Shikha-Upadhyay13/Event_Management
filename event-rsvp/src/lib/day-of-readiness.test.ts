@@ -18,12 +18,16 @@ describe("computeDayOfReadiness", () => {
       peakGuarantee: 0,
     });
 
-    assert.equal(readiness.totalCount, 9);
+    assert.equal(readiness.totalCount, 10);
+    assert.equal(
+      readiness.items.find((item) => item.id === "duplicates")?.status,
+      "ok",
+    );
     assert.equal(
       readiness.items.find((item) => item.id === "capacity")?.status,
       "ok",
     );
-    assert.ok(readiness.readyCount < 3);
+    assert.ok(readiness.readyCount < 4);
     assert.equal(
       readiness.items.find((item) => item.id === "schedule")?.status,
       "todo",
@@ -84,6 +88,31 @@ describe("computeDayOfReadiness", () => {
     assert.equal(item?.status, "warn");
     assert.match(item?.detail ?? "", /Over capacity: Reception/);
     assert.equal(item?.tab, "catering");
+  });
+
+  it("warns when extra replies share a phone", () => {
+    const readiness = computeDayOfReadiness({
+      ceremonies: [
+        {
+          startsAt: "2026-12-12T04:30:00.000Z",
+          venue: "Home courtyard",
+        },
+      ],
+      inviteActive: true,
+      responseCount: 12,
+      vendorCount: 2,
+      memberCount: 2,
+      hasNonHostEditor: true,
+      startsOn: "2026-12-12T00:00:00.000Z",
+      peakGuarantee: 86,
+      duplicatePhoneExtras: 2,
+    });
+
+    const item = readiness.items.find((entry) => entry.id === "duplicates");
+    assert.equal(item?.status, "warn");
+    assert.match(item?.detail ?? "", /2 extra replies share a phone/);
+    assert.equal(item?.tab, "replies");
+    assert.ok(readiness.readyCount < readiness.totalCount);
   });
 });
 

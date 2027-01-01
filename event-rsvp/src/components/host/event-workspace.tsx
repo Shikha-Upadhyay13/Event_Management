@@ -27,6 +27,10 @@ import type {
 } from "@/lib/catering";
 import { EVENT_TYPE_LABELS } from "@/lib/ceremonies";
 import { computeDayOfReadiness } from "@/lib/day-of-readiness";
+import {
+  duplicatePhoneCount,
+  groupDuplicatePhoneResponses,
+} from "@/lib/phone";
 import { formatEventDateRange } from "@/lib/event-dates";
 import { inviteReplyStatus } from "@/lib/reply-deadline";
 import type { TimelineContact, TimelineVendor } from "@/lib/timeline";
@@ -182,6 +186,9 @@ export function EventWorkspace({
       confirmedGuests: summary.confirmedGuests,
       maybeGuests: summary.maybeGuests,
     })),
+    duplicatePhoneExtras: duplicatePhoneCount(
+      groupDuplicatePhoneResponses(responses),
+    ),
   });
 
   const eventDate = formatEventDateRange(event.startsOn, event.endsOn);

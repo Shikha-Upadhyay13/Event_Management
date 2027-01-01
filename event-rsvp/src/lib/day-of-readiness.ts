@@ -7,7 +7,8 @@ export type ReadinessTab =
   | "catering"
   | "vendors"
   | "team"
-  | "overview";
+  | "overview"
+  | "replies";
 
 export type ReadinessItem = {
   id: string;
@@ -43,7 +44,28 @@ export type DayOfReadinessInput = {
     confirmedGuests: number;
     maybeGuests: number;
   }>;
+  /** Extra replies that share a phone with another household. */
+  duplicatePhoneExtras?: number;
 };
+
+function duplicatePhoneReadinessItem(extras: number): ReadinessItem {
+  if (extras <= 0) {
+    return {
+      id: "duplicates",
+      label: "One reply per phone",
+      detail: "No duplicate phone numbers.",
+      status: "ok",
+      tab: "replies",
+    };
+  }
+  return {
+    id: "duplicates",
+    label: "One reply per phone",
+    detail: `${extras} extra ${extras === 1 ? "reply shares" : "replies share"} a phone. Delete them on Replies so plate counts stay accurate.`,
+    status: "warn",
+    tab: "replies",
+  };
+}
 
 function capacityReadinessItem(
   segments: NonNullable<DayOfReadinessInput["capacitySegments"]>,
@@ -197,6 +219,7 @@ export function computeDayOfReadiness(
       tab: "invite",
     },
     capacityReadinessItem(input.capacitySegments ?? []),
+    duplicatePhoneReadinessItem(input.duplicatePhoneExtras ?? 0),
     {
       id: "catering",
       label: "Plate counts available",

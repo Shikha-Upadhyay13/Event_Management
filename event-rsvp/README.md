@@ -398,6 +398,11 @@ Optional env:
 - People search matches a household phone however it was typed. Searching `98765 43210` finds `+91 98765 43210`, and the other way around.
 - Name search is unchanged. Results still cap at 100 households.
 
+## Duplicate readiness (v50)
+
+- Day-of readiness adds **One reply per phone**. Extra households that share a number warn and open the Replies tab.
+- Events with no duplicate phones keep the check green. Copy / WhatsApp readiness summary includes the same line.
+
 ## Still later
 
 Payments.
