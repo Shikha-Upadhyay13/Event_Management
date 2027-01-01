@@ -118,6 +118,7 @@ Host browses curated vendors (and later: match by counts & budget)
 49. **v48 — Explicit RSVP answers** — first replies start blank so guests must choose attendance and a meal, instead of defaulting to Coming · Veg *(shipped)*
 50. **v49 — People phone search** — find a household by phone even when the number was typed in a different format *(shipped)*
 51. **v50 — Duplicate readiness** — day-of checklist warns when extra replies share a phone and opens Replies *(shipped)*
+52. **v51 — CSV unanswered segments** — import leaves missing segments unanswered instead of defaulting them to Maybe *(shipped)*
 
 ---
 

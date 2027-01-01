@@ -156,23 +156,30 @@ export default async function PersonDetailPage({
             Ceremonies
           </h2>
           <ul className="mt-3 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-            {response.attendances
-              .slice()
-              .sort((a, b) => a.ceremony.sortOrder - b.ceremony.sortOrder)
-              .map((attendance) => (
-                <li key={attendance.id} className="px-4 py-3 text-sm">
-                  <p className="font-medium">{attendance.ceremony.label}</p>
+            {event.ceremonies.map((ceremony) => {
+              const attendance = response.attendances.find(
+                (row) => row.ceremonyId === ceremony.id,
+              );
+              return (
+                <li key={ceremony.id} className="px-4 py-3 text-sm">
+                  <p className="font-medium">{ceremony.label}</p>
                   <p className="text-[var(--muted)]">
-                    {attendance.attending}
-                    {attendance.attending === "YES" && attendance.mealPreference
-                      ? ` · ${attendance.mealPreference}`
-                      : ""}
-                    {attendance.allergyNote
-                      ? ` · allergy: ${attendance.allergyNote}`
-                      : ""}
+                    {attendance
+                      ? `${attendance.attending}${
+                          attendance.attending === "YES" &&
+                          attendance.mealPreference
+                            ? ` · ${attendance.mealPreference}`
+                            : ""
+                        }${
+                          attendance.allergyNote
+                            ? ` · allergy: ${attendance.allergyNote}`
+                            : ""
+                        }`
+                      : "No answer"}
                   </p>
                 </li>
-              ))}
+              );
+            })}
           </ul>
         </div>
       )}

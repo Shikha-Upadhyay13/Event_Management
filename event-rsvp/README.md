@@ -287,7 +287,7 @@ Optional env:
 ## Guest-list CSV import (v30)
 
 - Replies tab imports the same guest-list CSV that Download CSV produces.
-- Groups rows into households; matching phones update existing replies; missing segments default to Maybe.
+- Groups rows into households; matching phones update existing replies. Missing segments stay unanswered (see v51).
 - Coming rows need a meal; unknown ceremony labels are rejected.
 
 ## Replies search (v31)
@@ -402,6 +402,12 @@ Optional env:
 
 - Day-of readiness adds **One reply per phone**. Extra households that share a number warn and open the Replies tab.
 - Events with no duplicate phones keep the check green. Copy / WhatsApp readiness summary includes the same line.
+
+## CSV unanswered segments (v51)
+
+- Guest-list CSV import no longer fills missing segments as Maybe. A household that only has a Haldi row stays unanswered for the other segments.
+- A ceremony row with a blank Attending cell is rejected. The guest page leaves unanswered segments blank, and saving keeps them unanswered until a host chooses.
+- Replies still lists those gaps under **No answer**.
 
 ## Still later
 

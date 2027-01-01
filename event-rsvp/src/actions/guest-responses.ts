@@ -225,18 +225,6 @@ export async function importGuestResponsesAction(
         });
       }
 
-      const seen = new Set(attendances.map((row) => row.ceremonyId));
-      for (const ceremony of event.ceremonies) {
-        if (!seen.has(ceremony.id)) {
-          attendances.push({
-            ceremonyId: ceremony.id,
-            attending: "MAYBE",
-            mealPreference: null,
-            allergyNote: null,
-          });
-        }
-      }
-
       prepared.push({
         respondentName: household.respondentName,
         phone: household.phone,

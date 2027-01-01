@@ -18,7 +18,7 @@ type Ceremony = {
 };
 
 type AttendanceDraft = {
-  attending: Attending;
+  attending: Attending | "";
   mealPreference: MealPreference | null;
   allergyNote: string;
 };
@@ -52,7 +52,7 @@ export function GuestAttendancesForm({
         (row) => row.ceremonyId === ceremony.id,
       );
       map[ceremony.id] = {
-        attending: existing?.attending ?? "MAYBE",
+        attending: existing?.attending ?? "",
         mealPreference: existing?.mealPreference ?? null,
         allergyNote: existing?.allergyNote ?? "",
       };
@@ -71,7 +71,7 @@ export function GuestAttendancesForm({
   ) {
     setAttendance((prev) => {
       const current = prev[ceremonyId] ?? {
-        attending: "MAYBE" as const,
+        attending: "" as const,
         mealPreference: null,
         allergyNote: "",
       };
@@ -85,21 +85,41 @@ export function GuestAttendancesForm({
   }
 
   function save() {
+    const answered = ceremonies.flatMap((ceremony) => {
+      const draft = attendance[ceremony.id];
+      if (!draft?.attending) return [];
+      return [
+        {
+          ceremonyId: ceremony.id,
+          attending: draft.attending,
+          mealPreference:
+            draft.attending === "YES" ? draft.mealPreference : null,
+          allergyNote:
+            draft.attending === "YES" ? draft.allergyNote.trim() : "",
+        },
+      ];
+    });
+    if (answered.length === 0) {
+      setTone("error");
+      setMessage("Choose an answer for at least one segment.");
+      return;
+    }
+    const missingMeal = answered.find(
+      (row) => row.attending === "YES" && !row.mealPreference,
+    );
+    if (missingMeal) {
+      const label =
+        ceremonies.find((ceremony) => ceremony.id === missingMeal.ceremonyId)
+          ?.label ?? "that segment";
+      setTone("error");
+      setMessage(`Choose a meal for ${label}.`);
+      return;
+    }
     setMessage(null);
     startTransition(async () => {
       const result = await updateGuestAttendancesAction({
         responseId,
-        attendances: ceremonies.map((ceremony) => {
-          const draft = attendance[ceremony.id]!;
-          return {
-            ceremonyId: ceremony.id,
-            attending: draft.attending,
-            mealPreference:
-              draft.attending === "YES" ? draft.mealPreference : null,
-            allergyNote:
-              draft.attending === "YES" ? draft.allergyNote.trim() : "",
-          };
-        }),
+        attendances: answered,
       });
       if (result?.error) {
         setTone("error");
@@ -118,8 +138,9 @@ export function GuestAttendancesForm({
           Ceremony replies
         </h2>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Correct yes / maybe / no, meals, and allergy notes. Catering counts
-          update after you save.
+          Correct yes / maybe / no, meals, and allergy notes. Segments with no
+          answer stay blank until you choose. Catering counts update after you
+          save.
         </p>
       </div>
 
@@ -133,6 +154,11 @@ export function GuestAttendancesForm({
             >
               <legend className="px-1 text-sm font-semibold">
                 {ceremony.label}
+                {!draft.attending ? (
+                  <span className="ml-2 text-xs font-medium text-[var(--muted)]">
+                    No answer
+                  </span>
+                ) : null}
               </legend>
               <div className="flex flex-wrap gap-2">
                 {(

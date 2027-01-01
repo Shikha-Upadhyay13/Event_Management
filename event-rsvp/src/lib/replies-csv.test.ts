@@ -127,4 +127,29 @@ describe("parseRepliesCsv", () => {
     assert.equal(grouped.households.length, 1);
     assert.equal(grouped.households[0]!.attendances.length, 2);
   });
+
+  it("rejects a ceremony row with no attending value", () => {
+    const parsed = parseRepliesCsv(
+      [
+        "Name,Phone,Party size,Notes,Updated at,Ceremony,Attending,Meal,Allergy note",
+        "Priya,+919876543210,2,,2026-12-14T10:00:00.000Z,Haldi,,VEG,",
+      ].join("\n"),
+    );
+    assert.equal(parsed.ok, false);
+    if (parsed.ok) return;
+    assert.match(parsed.error, /attending is required/);
+  });
+
+  it("keeps only the segments named in the CSV", () => {
+    const parsed = parseRepliesCsv(
+      [
+        "Name,Phone,Party size,Notes,Updated at,Ceremony,Attending,Meal,Allergy note",
+        "Priya,+919876543210,2,,2026-12-14T10:00:00.000Z,Haldi,YES,VEG,",
+      ].join("\n"),
+    );
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.households[0]!.attendances.length, 1);
+    assert.equal(parsed.households[0]!.attendances[0]!.ceremonyLabel, "Haldi");
+  });
 });

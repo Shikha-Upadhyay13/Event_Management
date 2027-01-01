@@ -236,7 +236,11 @@ export function parseRepliesCsv(csv: string): ParseRepliesCsvResult {
       return { ok: false, error: `Row ${line}: ceremony name is required.` };
     }
 
-    const attending = parseAttending(attendingRaw || "MAYBE");
+    if (!attendingRaw) {
+      return { ok: false, error: `Row ${line}: attending is required.` };
+    }
+
+    const attending = parseAttending(attendingRaw);
     if (!attending) {
       return {
         ok: false,
